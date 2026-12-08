@@ -34,10 +34,12 @@ jobs:
     env:
       DEEG_TEXT: ${{ inputs.texte }}
       DEEG_SPEED: ${{ inputs.vitesse }}
-      DEEG_REFERENCE_PATH: ${{ runner.temp }}/eboule_philo_reference.wav
       HF_HUB_DISABLE_TELEMETRY: "1"
       OMP_NUM_THREADS: "4"
     steps:
+      - name: Definir le chemin prive de reference
+        shell: bash
+        run: printf 'DEEG_REFERENCE_PATH=%s/eboule_philo_reference.wav\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
