@@ -54,16 +54,29 @@ jobs:
         shell: bash
         env:
           PHILO_URL: ${{ secrets.DEEG_PHILO_REFERENCE_URL }}
+          PHILO_PART_1: ${{ secrets.DEEG_PHILO_REFERENCE_1 }}
+          PHILO_PART_2: ${{ secrets.DEEG_PHILO_REFERENCE_2 }}
         run: |
           set -euo pipefail
-          if [[ "${PHILO_URL}" != https://* ]]; then
-            echo "::error::Configurer le secret DEEG_PHILO_REFERENCE_URL avec une URL HTTPS de telechargement prive."
-            exit 1
-          fi
+          umask 077
           src="$(mktemp)"
           trap 'rm -f "$src"' EXIT
-          if ! curl --fail --silent --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 16000000 --output "$src" "${PHILO_URL}"; then
-            echo "::error::La reference privee n'a pas pu etre recuperee."
+          if [[ -n "$PHILO_PART_1" || -n "$PHILO_PART_2" ]]; then
+            if [[ -z "$PHILO_PART_1" || -z "$PHILO_PART_2" ]]; then
+              echo "::error::Les deux secrets DEEG_PHILO_REFERENCE_1 et DEEG_PHILO_REFERENCE_2 sont requis."
+              exit 1
+            fi
+            if ! printf '%s%s' "$PHILO_PART_1" "$PHILO_PART_2" | base64 --decode > "$src"; then
+              echo "::error::La reference codee est invalide."
+              exit 1
+            fi
+          elif [[ "$PHILO_URL" == https://* ]]; then
+            if ! curl --fail --silent --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 16000000 --output "$src" "$PHILO_URL"; then
+              echo "::error::La reference privee n'a pas pu etre recuperee."
+              exit 1
+            fi
+          else
+            echo "::error::Configurer les deux secrets de reference ou DEEG_PHILO_REFERENCE_URL."
             exit 1
           fi
           ffmpeg -hide_banner -loglevel error -y -i "$src" -ar 24000 -ac 1 -c:a pcm_s16le "$DEEG_REFERENCE_PATH"
