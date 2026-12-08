@@ -1,0 +1,93 @@
+name: PHILO CHALLENGE - Essai de voix personnelle
+
+on:
+  workflow_dispatch:
+    inputs:
+      texte:
+        description: "Texte de synthese"
+        required: true
+        type: string
+        default: "Chers philosophes, voici votre prochaine question. Formidable ! Formidable ! Excellente reponse !"
+      vitesse:
+        description: "Vitesse naturelle en pourcentage"
+        required: true
+        type: choice
+        options:
+          - "100"
+          - "95"
+          - "90"
+        default: "100"
+      autoriser_sortie:
+        description: "Autoriser le fichier synthetique dans les artefacts de ce depot public (jamais la reference)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  philo-voix:
+    if: ${{ inputs.autoriser_sortie == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DEEG_TEXT: ${{ inputs.texte }}
+      DEEG_SPEED: ${{ inputs.vitesse }}
+      DEEG_REFERENCE_PATH: ${{ runner.temp }}/eboule_philo_reference.wav
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      OMP_NUM_THREADS: "4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installer FFmpeg avant les tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Tests du studio
+        run: |
+          python -m pip install pytest
+          python -m pytest -q tests
+      - name: Charger la nouvelle reference sans la publier
+        shell: bash
+        env:
+          PHILO_URL: ${{ secrets.DEEG_PHILO_REFERENCE_URL }}
+        run: |
+          set -euo pipefail
+          if [[ "${PHILO_URL}" != https://* ]]; then
+            echo "::error::Configurer le secret DEEG_PHILO_REFERENCE_URL avec une URL HTTPS de telechargement prive."
+            exit 1
+          fi
+          src="$(mktemp)"
+          trap 'rm -f "$src"' EXIT
+          if ! curl --fail --silent --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 16000000 --output "$src" "${PHILO_URL}"; then
+            echo "::error::La reference privee n'a pas pu etre recuperee."
+            exit 1
+          fi
+          ffmpeg -hide_banner -loglevel error -y -i "$src" -ar 24000 -ac 1 -c:a pcm_s16le "$DEEG_REFERENCE_PATH"
+          test -s "$DEEG_REFERENCE_PATH"
+      - name: Installer Chatterbox V3
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0+cpu torchaudio==2.6.0+cpu
+          python -m pip install -r requirements-clonage.txt
+      - name: Generer un premier essai
+        run: |
+          python scripts/cloner_voix.py
+          mkdir -p sorties-philo
+          cp sorties-clonage/narrateur_deeg.mp3 sorties-philo/EBOULE_PHILO_CHALLENGE_essai.mp3
+          cp sorties-clonage/narrateur_deeg.wav sorties-philo/EBOULE_PHILO_CHALLENGE_essai.wav
+          cp sorties-clonage/rapport.json sorties-philo/rapport.json
+          cp sorties-clonage/texte_narre.txt sorties-philo/texte_narre.txt
+      - name: Effacer la reference du runner
+        if: always()
+        run: rm -f "$DEEG_REFERENCE_PATH"
+      - name: Publier uniquement la synthese
+        uses: actions/upload-artifact@v4
+        with:
+          name: eboule-philo-essai-${{ github.run_number }}
+          path: sorties-philo/
+          if-no-files-found: error
+          retention-days: 3
