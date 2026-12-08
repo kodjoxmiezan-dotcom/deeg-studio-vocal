@@ -53,6 +53,11 @@ jobs:
         with:
           python-version: '3.11'
 
+      - name: Installer FFmpeg
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+
       - name: Tester les outils sans modele IA
         run: |
           python -m pip install pytest
@@ -73,11 +78,6 @@ jobs:
             echo "::error::debut_reference doit etre un nombre entier en secondes."
             exit 1
           fi
-
-      - name: Installer FFmpeg
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y ffmpeg
 
       - name: Recuperer la reference sans la publier
         shell: bash
