@@ -1,0 +1,88 @@
+name: PHILO CHALLENGE - Production des 40 interventions
+
+on:
+  workflow_dispatch:
+    inputs:
+      autoriser_sortie:
+        description: "Autoriser les 40 repliques synthetiques dans les artefacts du depot public (jamais la reference)"
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  philo-voix:
+    if: ${{ inputs.autoriser_sortie == true }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      DEEG_SPEED: "100"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      OMP_NUM_THREADS: "4"
+    steps:
+      - name: Definir le chemin prive de reference
+        shell: bash
+        run: printf 'DEEG_REFERENCE_PATH=%s/eboule_philo_reference.wav\n' "$RUNNER_TEMP" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installer FFmpeg avant les tests
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y ffmpeg
+      - name: Tests du studio
+        run: |
+          python -m pip install pytest
+          python -m pytest -q tests
+          PHILO_VALIDATION_SEULE=1 python scripts/produire_avatar_philo.py
+      - name: Charger la nouvelle reference sans la publier
+        shell: bash
+        env:
+          PHILO_URL: ${{ secrets.DEEG_PHILO_REFERENCE_URL }}
+          PHILO_PART_1: ${{ secrets.DEEG_PHILO_REFERENCE_1 }}
+          PHILO_PART_2: ${{ secrets.DEEG_PHILO_REFERENCE_2 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          src="$(mktemp)"
+          trap 'rm -f "$src"' EXIT
+          if [[ -n "$PHILO_PART_1" || -n "$PHILO_PART_2" ]]; then
+            if [[ -z "$PHILO_PART_1" || -z "$PHILO_PART_2" ]]; then
+              echo "::error::Les deux secrets DEEG_PHILO_REFERENCE_1 et DEEG_PHILO_REFERENCE_2 sont requis."
+              exit 1
+            fi
+            if ! printf '%s%s' "$PHILO_PART_1" "$PHILO_PART_2" | base64 --decode > "$src"; then
+              echo "::error::La reference codee est invalide."
+              exit 1
+            fi
+          elif [[ "$PHILO_URL" == https://* ]]; then
+            if ! curl --fail --silent --location --proto '=https' --proto-redir '=https' --max-time 120 --max-filesize 16000000 --output "$src" "$PHILO_URL"; then
+              echo "::error::La reference privee n'a pas pu etre recuperee."
+              exit 1
+            fi
+          else
+            echo "::error::Configurer les deux secrets de reference ou DEEG_PHILO_REFERENCE_URL."
+            exit 1
+          fi
+          ffmpeg -hide_banner -loglevel error -y -i "$src" -ar 24000 -ac 1 -c:a pcm_s16le "$DEEG_REFERENCE_PATH"
+          test -s "$DEEG_REFERENCE_PATH"
+      - name: Installer Chatterbox V3
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0+cpu torchaudio==2.6.0+cpu
+          python -m pip install -r requirements-clonage.txt
+      - name: Generer les 40 interventions
+        run: python scripts/produire_avatar_philo.py
+      - name: Effacer la reference du runner
+        if: always()
+        run: rm -f "$DEEG_REFERENCE_PATH"
+      - name: Publier uniquement la synthese
+        uses: actions/upload-artifact@v4
+        with:
+          name: eboule-philo-avatar-40-${{ github.run_number }}
+          path: sorties-philo-avatar/
+          if-no-files-found: error
+          retention-days: 3
