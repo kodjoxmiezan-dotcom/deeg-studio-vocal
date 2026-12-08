@@ -1,0 +1,330 @@
+{
+  "version": 1,
+  "profil": "EBOULE_PHILO_CHALLENGE",
+  "validation": "2026-12-08",
+  "source_run": 48186356076,
+  "langue": "fr",
+  "vitesse": 100,
+  "items": [
+    {
+      "id": "AV01",
+      "event": "accueil",
+      "texte": "Bienvenue dans PHILO CHALLENGE !",
+      "expression": "Grand sourire",
+      "mp3": "AV01.mp3",
+      "wav": "AV01.wav"
+    },
+    {
+      "id": "AV02",
+      "event": "accueil",
+      "texte": "Chers philosophes, êtes-vous prêts ?",
+      "expression": "Enthousiasme",
+      "mp3": "AV02.mp3",
+      "wav": "AV02.wav"
+    },
+    {
+      "id": "AV03",
+      "event": "accueil",
+      "texte": "Dix questions pour faire la différence !",
+      "expression": "Détermination",
+      "mp3": "AV03.mp3",
+      "wav": "AV03.wav"
+    },
+    {
+      "id": "AV04",
+      "event": "accueil",
+      "texte": "Que le meilleur gagne !",
+      "expression": "Sourire complice",
+      "mp3": "AV04.mp3",
+      "wav": "AV04.wav"
+    },
+    {
+      "id": "AV05",
+      "event": "accueil",
+      "texte": "Attention, c'est parti !",
+      "expression": "Dynamisme",
+      "mp3": "AV05.mp3",
+      "wav": "AV05.wav"
+    },
+    {
+      "id": "AV06",
+      "event": "question",
+      "texte": "Voici votre première question.",
+      "expression": "Concentration",
+      "mp3": "AV06.mp3",
+      "wav": "AV06.wav"
+    },
+    {
+      "id": "AV07",
+      "event": "question",
+      "texte": "À vous de jouer !",
+      "expression": "Encouragement",
+      "mp3": "AV07.mp3",
+      "wav": "AV07.wav"
+    },
+    {
+      "id": "AV08",
+      "event": "question",
+      "texte": "Qui sera le plus rapide ?",
+      "expression": "Curiosité",
+      "mp3": "AV08.mp3",
+      "wav": "AV08.wav"
+    },
+    {
+      "id": "AV09",
+      "event": "question",
+      "texte": "Concentration, chers philosophes !",
+      "expression": "Sérieux",
+      "mp3": "AV09.mp3",
+      "wav": "AV09.wav"
+    },
+    {
+      "id": "AV10",
+      "event": "question",
+      "texte": "Alors, que pensez-vous de cette citation ?",
+      "expression": "Interrogation",
+      "mp3": "AV10.mp3",
+      "wav": "AV10.wav"
+    },
+    {
+      "id": "AV11",
+      "event": "relance",
+      "texte": "On hésite, on hésite ?",
+      "expression": "Sourire taquin",
+      "mp3": "AV11.mp3",
+      "wav": "AV11.wav"
+    },
+    {
+      "id": "AV12",
+      "event": "relance",
+      "texte": "Ah ! Je vois que vous réfléchissez !",
+      "expression": "Amusement",
+      "mp3": "AV12.mp3",
+      "wav": "AV12.wav"
+    },
+    {
+      "id": "AV13",
+      "event": "relance",
+      "texte": "Les philosophes prennent-ils toujours autant de temps ?",
+      "expression": "Humour",
+      "mp3": "AV13.mp3",
+      "wav": "AV13.wav"
+    },
+    {
+      "id": "AV14",
+      "event": "relance",
+      "texte": "Le temps avance !",
+      "expression": "Suspense",
+      "mp3": "AV14.mp3",
+      "wav": "AV14.wav"
+    },
+    {
+      "id": "AV15",
+      "event": "relance",
+      "texte": "Attention aux dernières secondes !",
+      "expression": "Vigilance",
+      "mp3": "AV15.mp3",
+      "wav": "AV15.wav"
+    },
+    {
+      "id": "AV16",
+      "event": "relance",
+      "texte": "Il va falloir se décider !",
+      "expression": "Impatience amusée",
+      "mp3": "AV16.mp3",
+      "wav": "AV16.wav"
+    },
+    {
+      "id": "AV17",
+      "event": "relance",
+      "texte": "Qui va prendre l'avantage ?",
+      "expression": "Suspense",
+      "mp3": "AV17.mp3",
+      "wav": "AV17.wav"
+    },
+    {
+      "id": "AV18",
+      "event": "relance",
+      "texte": "Ne vous laissez pas impressionner !",
+      "expression": "Encouragement",
+      "mp3": "AV18.mp3",
+      "wav": "AV18.wav"
+    },
+    {
+      "id": "AV19",
+      "event": "felicitation",
+      "texte": "Formidable ! Formidable !",
+      "expression": "Enthousiasme",
+      "mp3": "AV19.mp3",
+      "wav": "AV19.wav"
+    },
+    {
+      "id": "AV20",
+      "event": "felicitation",
+      "texte": "Excellente réponse !",
+      "expression": "Satisfaction",
+      "mp3": "AV20.mp3",
+      "wav": "AV20.wav"
+    },
+    {
+      "id": "AV21",
+      "event": "felicitation",
+      "texte": "Quelle rapidité !",
+      "expression": "Étonnement",
+      "mp3": "AV21.mp3",
+      "wav": "AV21.wav"
+    },
+    {
+      "id": "AV22",
+      "event": "felicitation",
+      "texte": "Bravo, cher philosophe !",
+      "expression": "Fierté",
+      "mp3": "AV22.mp3",
+      "wav": "AV22.wav"
+    },
+    {
+      "id": "AV23",
+      "event": "felicitation",
+      "texte": "Voilà une belle maîtrise !",
+      "expression": "Approbation",
+      "mp3": "AV23.mp3",
+      "wav": "AV23.wav"
+    },
+    {
+      "id": "AV24",
+      "event": "felicitation",
+      "texte": "Impressionnant !",
+      "expression": "Admiration",
+      "mp3": "AV24.mp3",
+      "wav": "AV24.wav"
+    },
+    {
+      "id": "AV25",
+      "event": "felicitation",
+      "texte": "Un point bien mérité !",
+      "expression": "Satisfaction",
+      "mp3": "AV25.mp3",
+      "wav": "AV25.wav"
+    },
+    {
+      "id": "AV26",
+      "event": "felicitation",
+      "texte": "Quel duel passionnant !",
+      "expression": "Enthousiasme",
+      "mp3": "AV26.mp3",
+      "wav": "AV26.wav"
+    },
+    {
+      "id": "AV27",
+      "event": "erreur",
+      "texte": "Dommage, ce n'est pas la bonne réponse.",
+      "expression": "Bienveillance",
+      "mp3": "AV27.mp3",
+      "wav": "AV27.wav"
+    },
+    {
+      "id": "AV28",
+      "event": "erreur",
+      "texte": "Rien n'est encore joué !",
+      "expression": "Encouragement",
+      "mp3": "AV28.mp3",
+      "wav": "AV28.wav"
+    },
+    {
+      "id": "AV29",
+      "event": "erreur",
+      "texte": "Ton adversaire peut encore répondre.",
+      "expression": "Neutralité",
+      "mp3": "AV29.mp3",
+      "wav": "AV29.wav"
+    },
+    {
+      "id": "AV30",
+      "event": "temps_ecoule",
+      "texte": "Le temps est écoulé !",
+      "expression": "Sérieux",
+      "mp3": "AV30.mp3",
+      "wav": "AV30.wav"
+    },
+    {
+      "id": "AV31",
+      "event": "temps_ecoule",
+      "texte": "Personne ne marque de point cette fois-ci.",
+      "expression": "Neutralité",
+      "mp3": "AV31.mp3",
+      "wav": "AV31.wav"
+    },
+    {
+      "id": "AV32",
+      "event": "transition",
+      "texte": "Passons à la question suivante.",
+      "expression": "Dynamisme",
+      "mp3": "AV32.mp3",
+      "wav": "AV32.wav"
+    },
+    {
+      "id": "AV33",
+      "event": "transition",
+      "texte": "Nous sommes à mi-parcours !",
+      "expression": "Enthousiasme",
+      "mp3": "AV33.mp3",
+      "wav": "AV33.wav"
+    },
+    {
+      "id": "AV34",
+      "event": "transition",
+      "texte": "Tout peut encore changer !",
+      "expression": "Suspense",
+      "mp3": "AV34.mp3",
+      "wav": "AV34.wav"
+    },
+    {
+      "id": "AV35",
+      "event": "transition",
+      "texte": "Voici la dernière question !",
+      "expression": "Solennité",
+      "mp3": "AV35.mp3",
+      "wav": "AV35.wav"
+    },
+    {
+      "id": "AV36",
+      "event": "palmares",
+      "texte": "Quel magnifique affrontement philosophique !",
+      "expression": "Admiration",
+      "mp3": "AV36.mp3",
+      "wav": "AV36.wav"
+    },
+    {
+      "id": "AV37",
+      "event": "palmares",
+      "texte": "Nous avons notre vainqueur !",
+      "expression": "Joie",
+      "mp3": "AV37.mp3",
+      "wav": "AV37.wav"
+    },
+    {
+      "id": "AV38",
+      "event": "palmares",
+      "texte": "Félicitations pour cette belle victoire !",
+      "expression": "Applaudissements",
+      "mp3": "AV38.mp3",
+      "wav": "AV38.wav"
+    },
+    {
+      "id": "AV39",
+      "event": "palmares",
+      "texte": "Égalité parfaite ! Quel duel !",
+      "expression": "Surprise",
+      "mp3": "AV39.mp3",
+      "wav": "AV39.wav"
+    },
+    {
+      "id": "AV40",
+      "event": "palmares",
+      "texte": "Continuez à apprendre, à réfléchir et à philosopher !",
+      "expression": "Sourire chaleureux",
+      "mp3": "AV40.mp3",
+      "wav": "AV40.wav"
+    }
+  ]
+}
