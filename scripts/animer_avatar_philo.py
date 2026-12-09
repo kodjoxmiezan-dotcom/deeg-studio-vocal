@@ -15,6 +15,19 @@ import zipfile
 PILOT = ("AV01", "AV11", "AV19")
 ALLOWED = {f"AV{i:02d}" for i in range(1, 41)}
 
+# Hypotheses de reglage a controler a l'image, sans garantie de sourire.
+EXPRESSIVE = {"AV01": 1.20, "AV11": 1.15, "AV19": 1.35}
+def animation_options(ident, style):
+    options = ["--preprocess", "full", "--size", "512", "--batch_size", "1"]
+    if style == "stable":
+        return options + ["--still"], {"expression_scale": 1.0, "still": True}
+    if style != "expressif" or ident not in EXPRESSIVE:
+        raise ValueError("Le mode expressif est reserve aux trois pilotes.")
+    scale = EXPRESSIVE[ident]
+    return options + ["--expression_scale", str(scale)], {
+        "expression_scale": scale, "still": False
+    }
+
 def selection(value):
     ids = tuple(value.split(","))
     if not ids or len(set(ids)) != len(ids) or not set(ids) <= ALLOWED:
@@ -63,8 +76,11 @@ def main():
     p.add_argument("--python", default=sys.executable)
     p.add_argument("--ids", default=",".join(PILOT))
     p.add_argument("--output", required=True, type=Path)
+    p.add_argument("--style", choices=("stable", "expressif"), default="stable")
     args = p.parse_args()
     ids = selection(args.ids)
+    for ident in ids:
+        animation_options(ident, args.style)
     portrait, root, output = (x.resolve() for x in (args.portrait, args.sadtalker, args.output))
     if not portrait.is_file() or not (root / "inference.py").is_file():
         raise FileNotFoundError("Portrait ou installation SadTalker introuvable.")
@@ -78,9 +94,9 @@ def main():
             ident = item["id"]
             target = tmp / ident
             target.mkdir()
+            options, settings = animation_options(ident, args.style)
             run(args.python, root / "inference.py", "--source_image", portrait,
-                "--driven_audio", wav, "--result_dir", target,
-                "--preprocess", "full", "--still", "--size", "512", "--batch_size", "1", cwd=root)
+                "--driven_audio", wav, "--result_dir", target, *options, cwd=root)
             candidates = sorted(target.glob("*.mp4"))
             if len(candidates) != 1:
                 raise RuntimeError("SadTalker doit produire un MP4 final unique : " + ident)
@@ -101,11 +117,12 @@ def main():
             results.append({"id": ident, "texte": item["texte"], "expression_attendue": item["expression"],
                             "video": clip.name, "duree_secondes": round(duration, 3),
                             "octets": clip.stat().st_size, "sha256": hashlib.sha256(clip.read_bytes()).hexdigest(),
-                            "validation_visuelle": "A_VALIDER"})
+                            "reglages_animation": settings, "validation_visuelle": "A_VALIDER"})
     (output / "manifest_video.json").write_text(json.dumps({
         "profil": "EBOULE_PHILO_CHALLENGE", "moteur": "SadTalker",
         "portrait_sha256": hashlib.sha256(portrait.read_bytes()).hexdigest(),
         "mode": "pilote" if ids == PILOT else "selection",
+        "style": args.style,
         "items": results}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 if __name__ == "__main__":
