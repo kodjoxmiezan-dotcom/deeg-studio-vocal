@@ -1,0 +1,450 @@
+[
+  {
+    "id": "HOM-ANIM-01-01",
+    "texte": "Un élève regarde un arbre. Sa conscience est dirigée vers cet arbre, qui devient l’objet de sa perception."
+  },
+  {
+    "id": "HOM-ANIM-01-02",
+    "texte": "La flèche représente cette relation entre le sujet et ce dont il a conscience. En phénoménologie, cette orientation est appelée intentionnalité."
+  },
+  {
+    "id": "HOM-ANIM-01-03",
+    "texte": "L’objet de la conscience peut aussi être absent. L’élève peut se souvenir de son école ou imaginer un projet futur."
+  },
+  {
+    "id": "HOM-ANIM-01-04",
+    "texte": "Retenons que la conscience est toujours conscience de quelque chose. Cette orientation ne suppose pas forcément une décision volontaire."
+  },
+  {
+    "id": "HOM-ANIM-02-01",
+    "texte": "Imaginons un élève qui désire satisfaire une envie immédiate, mais qui sait que cette conduite enfreint une règle."
+  },
+  {
+    "id": "HOM-ANIM-02-02",
+    "texte": "Freud distingue le ça, siège des pulsions, le surmoi, qui représente notamment les exigences intériorisées, et le moi, qui tient compte de la réalité."
+  },
+  {
+    "id": "HOM-ANIM-02-03",
+    "texte": "Le moi cherche à composer avec ces exigences parfois contradictoires. Il peut différer la satisfaction d’un désir ou trouver un compromis."
+  },
+  {
+    "id": "HOM-ANIM-02-04",
+    "texte": "Ce schéma représente un modèle psychanalytique du fonctionnement psychique. Il ne s’agit pas de trois organes distincts du cerveau."
+  },
+  {
+    "id": "HOM-ANIM-03-01",
+    "texte": "Il arrive qu’une personne ne parvienne pas à rappeler un souvenir pénible. Cette situation invite à interroger les limites de la conscience."
+  },
+  {
+    "id": "HOM-ANIM-03-02",
+    "texte": "Dans la théorie de Freud, le refoulement maintient hors de la conscience certaines représentations liées à des conflits psychiques."
+  },
+  {
+    "id": "HOM-ANIM-03-03",
+    "texte": "Ces représentations peuvent, selon la psychanalyse, se manifester indirectement, par exemple dans un rêve. Cette interprétation n’est pas automatique."
+  },
+  {
+    "id": "HOM-ANIM-03-04",
+    "texte": "Le refoulement n’est donc pas l’oubli volontaire. Un souvenir inaccessible ne suffit cependant pas à établir qu’il a été refoulé."
+  },
+  {
+    "id": "HOM-ANIM-04-01",
+    "texte": "L’enfance, les expériences scolaires et la vie présente constituent autant de moments de notre histoire personnelle."
+  },
+  {
+    "id": "HOM-ANIM-04-02",
+    "texte": "Grâce à la mémoire, nous pouvons relier certaines expériences passées à la personne que nous sommes aujourd’hui."
+  },
+  {
+    "id": "HOM-ANIM-04-03",
+    "texte": "Mais nos souvenirs peuvent être incomplets ou transformés. La mémoire ne garantit pas une restitution parfaitement fidèle du passé."
+  },
+  {
+    "id": "HOM-ANIM-04-04",
+    "texte": "La mémoire contribue à la continuité de notre identité, sans être nécessairement son unique fondement."
+  },
+  {
+    "id": "SOC-ANIM-01-01",
+    "texte": "Imaginons des individus qui ne reconnaissent encore aucune autorité politique commune. C’est une manière de poser le problème de la vie sociale."
+  },
+  {
+    "id": "SOC-ANIM-01-02",
+    "texte": "Lorsque deux personnes revendiquent une même ressource, leurs intérêts peuvent entrer en conflit. Comment assurer la sécurité de chacun ?"
+  },
+  {
+    "id": "SOC-ANIM-01-03",
+    "texte": "Hobbes insiste sur l’insécurité sans pouvoir commun. Rousseau construit une hypothèse différente, dans laquelle les inégalités sociales ne sont pas originelles."
+  },
+  {
+    "id": "SOC-ANIM-01-04",
+    "texte": "L’état de nature est une construction philosophique permettant d’interroger l’origine ou la justification de la société politique."
+  },
+  {
+    "id": "SOC-ANIM-02-01",
+    "texte": "Des individus souhaitent vivre ensemble tout en bénéficiant d’une protection commune. Ils doivent déterminer à quelles règles ils consentent."
+  },
+  {
+    "id": "SOC-ANIM-02-02",
+    "texte": "Le contrat social représente un accord fondateur qui permet de justifier l’existence d’une autorité politique et d’obligations communes."
+  },
+  {
+    "id": "SOC-ANIM-02-03",
+    "texte": "Hobbes insiste sur la sécurité garantie par le pouvoir souverain. Rousseau cherche à concilier l’association politique et la liberté par la volonté générale."
+  },
+  {
+    "id": "SOC-ANIM-02-04",
+    "texte": "Le contrat social est un modèle de légitimation du pouvoir. Sa signification varie selon les philosophes et ne suppose pas toujours un événement historique."
+  },
+  {
+    "id": "SOC-ANIM-03-01",
+    "texte": "Lorsque le même pouvoir fait les lois, les applique et juge les litiges, le risque d’arbitraire peut devenir considérable."
+  },
+  {
+    "id": "SOC-ANIM-03-02",
+    "texte": "Montesquieu distingue les fonctions législative, exécutive et judiciaire. Leur répartition contribue à protéger la liberté politique."
+  },
+  {
+    "id": "SOC-ANIM-03-03",
+    "texte": "Des institutions distinctes peuvent exercer des contrôles et limiter les abus, selon les règles propres à chaque système politique."
+  },
+  {
+    "id": "SOC-ANIM-03-04",
+    "texte": "La séparation des pouvoirs vise à empêcher une concentration abusive de l’autorité. Elle ne signifie pas nécessairement une indépendance absolue de toutes les institutions."
+  },
+  {
+    "id": "SOC-ANIM-04-01",
+    "texte": "Une règle peut avoir été régulièrement adoptée tout en produisant des effets défavorables pour certaines personnes."
+  },
+  {
+    "id": "SOC-ANIM-04-02",
+    "texte": "Ce qui est légal est conforme au droit en vigueur. Ce qui est juste correspond à une exigence de justice que l’on peut discuter et justifier."
+  },
+  {
+    "id": "SOC-ANIM-04-03",
+    "texte": "Appliquer la même règle à tous n’assure pas toujours des résultats équitables. Certaines différences de situation peuvent être pertinentes."
+  },
+  {
+    "id": "SOC-ANIM-04-04",
+    "texte": "La légalité et la justice ne se confondent donc pas. Cette distinction permet notamment de soumettre les lois à un examen critique."
+  },
+  {
+    "id": "REL-ANIM-01-01",
+    "texte": "Une personne exprime une conviction religieuse. Demandons-nous sur quoi repose son adhésion et comment elle pourrait en rendre compte."
+  },
+  {
+    "id": "REL-ANIM-01-02",
+    "texte": "La foi implique une adhésion confiante. La raison recherche des justifications, examine les arguments et en éprouve la cohérence."
+  },
+  {
+    "id": "REL-ANIM-01-03",
+    "texte": "Foi et raison peuvent entrer en tension, mais elles peuvent aussi dialoguer. Plusieurs traditions philosophiques ont exploré cette relation."
+  },
+  {
+    "id": "REL-ANIM-01-04",
+    "texte": "Il convient de distinguer ces deux démarches sans conclure d’avance que toute foi est irrationnelle ou que la raison démontre toute croyance."
+  },
+  {
+    "id": "REL-ANIM-02-01",
+    "texte": "La preuve ontologique prend pour point de départ l’idée d’un être absolument parfait. Elle ne part pas de l’observation du monde."
+  },
+  {
+    "id": "REL-ANIM-02-02",
+    "texte": "Certains philosophes ont soutenu que l’existence appartient nécessairement à l’être ainsi conçu. Ils cherchent à passer de son concept à son existence."
+  },
+  {
+    "id": "REL-ANIM-02-03",
+    "texte": "Kant conteste cette inférence. Selon lui, l’existence n’est pas une propriété réelle qui enrichit le concept d’une chose."
+  },
+  {
+    "id": "REL-ANIM-02-04",
+    "texte": "La preuve ontologique reste donc un argument philosophique discuté. Il faut comprendre son raisonnement et ses objections plutôt que présenter sa conclusion comme acquise."
+  },
+  {
+    "id": "REL-ANIM-03-01",
+    "texte": "Un phénomène observé appelle une explication. On peut rechercher ce qui l’a produit et quelles conditions ont rendu son apparition possible."
+  },
+  {
+    "id": "REL-ANIM-03-02",
+    "texte": "En remontant de cause en cause, certains philosophes s’interrogent sur la possibilité d’une origine ou d’un fondement premier."
+  },
+  {
+    "id": "REL-ANIM-03-03",
+    "texte": "Une preuve cosmologique cherche à établir un tel fondement. Mais la nécessité d’une cause première et son identification à Dieu font l’objet de débats."
+  },
+  {
+    "id": "REL-ANIM-03-04",
+    "texte": "Une explication causale en physique ne suffit pas, à elle seule, à établir une conclusion métaphysique sur l’existence de Dieu."
+  },
+  {
+    "id": "HIS-ANIM-01-01",
+    "texte": "Un événement historique se produit dans une situation donnée. Des conditions économiques, politiques et sociales peuvent contribuer à l’expliquer."
+  },
+  {
+    "id": "HIS-ANIM-01-02",
+    "texte": "Ces conditions interagissent avec les institutions et les décisions humaines. L’explication historique cherche à comprendre leurs relations."
+  },
+  {
+    "id": "HIS-ANIM-01-03",
+    "texte": "Imaginons qu’une décision ait été différente. Ce raisonnement permet de réfléchir aux autres possibilités, sans prétendre connaître ce qui se serait réellement passé."
+  },
+  {
+    "id": "HIS-ANIM-01-04",
+    "texte": "Reconnaître des déterminations historiques ne revient pas nécessairement à affirmer que tout était inévitable. La question de l’action humaine reste ouverte."
+  },
+  {
+    "id": "HIS-ANIM-02-01",
+    "texte": "La domination coloniale prive un peuple de la pleine maîtrise de ses institutions et peut aussi affecter sa culture et son économie."
+  },
+  {
+    "id": "HIS-ANIM-02-02",
+    "texte": "L’indépendance politique permet de mettre fin à l’administration coloniale et de constituer des institutions souveraines."
+  },
+  {
+    "id": "HIS-ANIM-02-03",
+    "texte": "Mais une indépendance juridique n’efface pas automatiquement les dépendances économiques ni les effets de l’aliénation culturelle."
+  },
+  {
+    "id": "HIS-ANIM-02-04",
+    "texte": "La décolonisation invite donc à réfléchir à la souveraineté, à la maîtrise des ressources et à l’appropriation critique de son héritage culturel."
+  },
+  {
+    "id": "HIS-ANIM-03-01",
+    "texte": "Deux États peuvent être juridiquement indépendants tout en disposant de moyens économiques et politiques très inégaux."
+  },
+  {
+    "id": "HIS-ANIM-03-02",
+    "texte": "Lorsque des mécanismes de dépendance limitent durablement la liberté de décision d’un État, ils peuvent entretenir une domination indirecte."
+  },
+  {
+    "id": "HIS-ANIM-03-03",
+    "texte": "Il faut distinguer ces mécanismes d’une coopération librement négociée. Une différence de richesse ne suffit pas à elle seule à caractériser le néocolonialisme."
+  },
+  {
+    "id": "HIS-ANIM-03-04",
+    "texte": "Le néocolonialisme désigne des formes de domination indirecte après l’indépendance. L’analyse doit porter sur les rapports de pouvoir concrets."
+  },
+  {
+    "id": "PHI-ANIM-01-01",
+    "texte": "Dans l’allégorie de Platon, des prisonniers enchaînés ne voient que des ombres projetées sur une paroi. Ils les prennent pour la réalité."
+  },
+  {
+    "id": "PHI-ANIM-01-02",
+    "texte": "L’un d’eux se retourne et découvre ce qui produit ces ombres. Sa sortie vers la lumière figure un apprentissage difficile."
+  },
+  {
+    "id": "PHI-ANIM-01-03",
+    "texte": "Il apprend progressivement à distinguer les apparences des réalités qu’elles représentent. La connaissance exige ici une transformation du regard."
+  },
+  {
+    "id": "PHI-ANIM-01-04",
+    "texte": "Cette allégorie illustre l’éducation philosophique et l’accès progressif à la connaissance. Elle invite à examiner les opinions que nous tenons pour évidentes."
+  },
+  {
+    "id": "PHI-ANIM-02-01",
+    "texte": "Un élève affirme par exemple que la justice consiste à traiter tout le monde de la même manière. Socrate demanderait ce que cette affirmation signifie."
+  },
+  {
+    "id": "PHI-ANIM-02-02",
+    "texte": "Une question ou un contre-exemple peut révéler les limites de la définition. Il ne s’agit pas de ridiculiser celui qui répond."
+  },
+  {
+    "id": "PHI-ANIM-02-03",
+    "texte": "L’élève précise sa pensée, examine les objections et reformule sa définition. Le dialogue lui permet de découvrir ses propres difficultés."
+  },
+  {
+    "id": "PHI-ANIM-02-04",
+    "texte": "La maïeutique est une démarche de questionnement qui aide à élaborer et à éprouver une idée. Elle ne consiste pas à dicter une réponse."
+  },
+  {
+    "id": "PHI-ANIM-03-01",
+    "texte": "Un récit mythique peut expliquer symboliquement l’origine d’une coutume, d’un peuple ou d’un phénomène du monde."
+  },
+  {
+    "id": "PHI-ANIM-03-02",
+    "texte": "La raison interroge les justifications d’une affirmation. Le récit peut aussi être étudié pour son sens symbolique et sa fonction sociale."
+  },
+  {
+    "id": "PHI-ANIM-03-03",
+    "texte": "Comprendre le sens d’un mythe ne revient pas à accepter sans examen toutes les affirmations qu’il contient."
+  },
+  {
+    "id": "PHI-ANIM-03-04",
+    "texte": "Le mythe et la raison peuvent remplir des fonctions différentes. La recherche de la vérité exige un examen critique des affirmations."
+  },
+  {
+    "id": "PRO-ANIM-01-01",
+    "texte": "Une personne transforme une matière en fabriquant un objet. Son travail mobilise des connaissances, des gestes et une organisation."
+  },
+  {
+    "id": "PRO-ANIM-01-02",
+    "texte": "Qui décide de la manière de travailler, de la destination du produit et de ses conditions de production ? Ces questions éclairent la maîtrise du travail."
+  },
+  {
+    "id": "PRO-ANIM-01-03",
+    "texte": "Un travail peut développer des capacités et permettre l’autonomie. À l’inverse, certaines conditions peuvent rendre le travailleur étranger à son activité et à son produit."
+  },
+  {
+    "id": "PRO-ANIM-01-04",
+    "texte": "Le travail peut donc contribuer à l’émancipation ou à l’aliénation. Il faut examiner ses conditions sociales et la liberté réelle du travailleur."
+  },
+  {
+    "id": "PRO-ANIM-02-01",
+    "texte": "Dans le Gorgias de Platon, Socrate compare deux façons de vivre à deux récipients. L’un conserve ce qu’il reçoit, l’autre est percé."
+  },
+  {
+    "id": "PRO-ANIM-02-02",
+    "texte": "Le récipient percé perd continuellement ce qu’on y verse. Il faut sans cesse le remplir pour compenser cette perte."
+  },
+  {
+    "id": "PRO-ANIM-02-03",
+    "texte": "Cette image oppose une vie qui peut trouver la satisfaction à une recherche incessante de plaisirs toujours renouvelés."
+  },
+  {
+    "id": "PRO-ANIM-02-04",
+    "texte": "Socrate interroge la valeur de l’insatiabilité, tandis que Calliclès défend une autre conception du plaisir. Leur débat porte sur la vie heureuse."
+  },
+  {
+    "id": "PRO-ANIM-03-01",
+    "texte": "Nous éprouvons des désirs variés. Certains correspondent à des besoins essentiels, d’autres à des plaisirs supplémentaires, d’autres encore à des ambitions sans limite."
+  },
+  {
+    "id": "PRO-ANIM-03-02",
+    "texte": "Épicure distingue les désirs naturels et nécessaires, les désirs naturels non nécessaires, et les désirs vains."
+  },
+  {
+    "id": "PRO-ANIM-03-03",
+    "texte": "Cette distinction permet d’examiner les conséquences de leur satisfaction. Un plaisir immédiat peut parfois entraîner davantage de trouble que de bien-être."
+  },
+  {
+    "id": "PRO-ANIM-03-04",
+    "texte": "La sagesse épicurienne recherche une vie heureuse et tranquille par un choix réfléchi des désirs, plutôt que par leur multiplication indéfinie."
+  },
+  {
+    "id": "PRO-ANIM-04-01",
+    "texte": "Une machine peut accroître la quantité de biens produits. Le progrès technique ouvre ainsi des possibilités nouvelles pour satisfaire des besoins."
+  },
+  {
+    "id": "PRO-ANIM-04-02",
+    "texte": "Il faut aussi examiner ses effets sur le temps libre, la santé, l’autonomie et la répartition des richesses."
+  },
+  {
+    "id": "PRO-ANIM-04-03",
+    "texte": "Deux sociétés ayant une production comparable peuvent offrir des conditions de vie différentes selon l’usage de leurs ressources et leur organisation."
+  },
+  {
+    "id": "PRO-ANIM-04-04",
+    "texte": "Le progrès matériel peut contribuer au bonheur, sans suffire à le définir. L’épanouissement humain dépend également des conditions sociales et personnelles."
+  },
+  {
+    "id": "LAN-ANIM-01-01",
+    "texte": "Voici le mot arbre et un dessin d’arbre. Il convient de distinguer le mot, ce qu’il signifie et l’objet que nous pouvons observer."
+  },
+  {
+    "id": "LAN-ANIM-01-02",
+    "texte": "Chez Saussure, le signe linguistique unit un signifiant, ou image acoustique, et un signifié, c’est-à-dire un concept."
+  },
+  {
+    "id": "LAN-ANIM-01-03",
+    "texte": "Le référent, par exemple un arbre réellement présent, ne se confond ni avec la forme sonore du mot ni avec le concept."
+  },
+  {
+    "id": "LAN-ANIM-01-04",
+    "texte": "Le signe linguistique associe deux faces inséparables. Leur relation repose généralement sur une convention propre à la langue."
+  },
+  {
+    "id": "LAN-ANIM-02-01",
+    "texte": "Une personne formule un message destiné à une autre. La communication suppose que ce message puisse être reçu et interprété."
+  },
+  {
+    "id": "LAN-ANIM-02-02",
+    "texte": "Le canal permet sa transmission. Un code partagé facilite sa compréhension, et le retour du destinataire peut renseigner sur sa réception."
+  },
+  {
+    "id": "LAN-ANIM-02-03",
+    "texte": "Une ambiguïté peut toutefois modifier le sens compris. Demander une précision ou reformuler permet parfois de lever le malentendu."
+  },
+  {
+    "id": "LAN-ANIM-02-04",
+    "texte": "La communication n’est pas une simple transmission mécanique. Le contexte, les intentions et l’interprétation contribuent au sens du message."
+  },
+  {
+    "id": "LAN-ANIM-03-01",
+    "texte": "Une idée peut d’abord nous apparaître de manière confuse. Nous cherchons alors des mots pour la rendre plus précise."
+  },
+  {
+    "id": "LAN-ANIM-03-02",
+    "texte": "Une première formulation met en évidence certains éléments de la pensée, mais peut aussi révéler ses ambiguïtés."
+  },
+  {
+    "id": "LAN-ANIM-03-03",
+    "texte": "En reformulant les mots et les relations logiques, nous pouvons approfondir ce que nous voulions exprimer."
+  },
+  {
+    "id": "LAN-ANIM-03-04",
+    "texte": "Le langage contribue ainsi à clarifier la pensée, sans nécessairement épuiser toute l’expérience vécue ou toutes ses nuances."
+  },
+  {
+    "id": "SCI-ANIM-02-01",
+    "texte": "Nous pourrions spontanément croire qu’un objet lourd tombe toujours plus vite qu’un objet léger. Une telle intuition semble parfois évidente."
+  },
+  {
+    "id": "SCI-ANIM-02-02",
+    "texte": "Une expérience contrôlée, notamment en l’absence de résistance de l’air, permet de mettre cette idée à l’épreuve."
+  },
+  {
+    "id": "SCI-ANIM-02-03",
+    "texte": "Si les observations contredisent notre explication initiale, il faut en examiner les présupposés et construire une explication plus rigoureuse."
+  },
+  {
+    "id": "SCI-ANIM-02-04",
+    "texte": "Pour Bachelard, un obstacle épistémologique peut se trouver dans les habitudes de pensée elles-mêmes. La connaissance scientifique implique leur rectification."
+  },
+  {
+    "id": "SCI-ANIM-03-01",
+    "texte": "Une théorie scientifique peut permettre de formuler une prédiction concernant un phénomène observable."
+  },
+  {
+    "id": "SCI-ANIM-03-02",
+    "texte": "Dans la perspective de Popper, une théorie empirique doit pouvoir être confrontée à des observations susceptibles de la contredire."
+  },
+  {
+    "id": "SCI-ANIM-03-03",
+    "texte": "Si un résultat incompatible apparaît, examinons la fiabilité des mesures et les conditions du test avant de conclure."
+  },
+  {
+    "id": "SCI-ANIM-03-04",
+    "texte": "La réfutabilité ne signifie pas qu’une théorie est déjà fausse. Elle désigne la possibilité de la soumettre à des tests potentiellement contradictoires."
+  },
+  {
+    "id": "SCI-ANIM-04-01",
+    "texte": "Une aile présente des caractéristiques qui permettent à certains oiseaux de voler. On peut étudier la relation entre sa structure et sa fonction."
+  },
+  {
+    "id": "SCI-ANIM-04-02",
+    "texte": "L’histoire évolutive, notamment la sélection naturelle, contribue à expliquer certaines adaptations observées chez les êtres vivants."
+  },
+  {
+    "id": "SCI-ANIM-04-03",
+    "texte": "Une structure peut remplir une fonction sans avoir été consciemment conçue par l’organisme ni par la nature elle-même."
+  },
+  {
+    "id": "SCI-ANIM-04-04",
+    "texte": "La téléonomie désigne cette organisation fonctionnelle des êtres vivants, sans présupposer un projet conscient préalable."
+  },
+  {
+    "id": "SCI-ANIM-05-01",
+    "texte": "Commençons par plusieurs observations particulières. Nous cherchons à savoir si elles permettent de proposer une relation plus générale."
+  },
+  {
+    "id": "SCI-ANIM-05-02",
+    "texte": "L’induction consiste à passer de cas particuliers à une généralisation. Cette généralisation reste susceptible d’être révisée."
+  },
+  {
+    "id": "SCI-ANIM-05-03",
+    "texte": "La déduction, en revanche, établit une conséquence à partir de prémisses selon des règles logiques. Si le raisonnement est valide et les prémisses vraies, la conclusion est vraie."
+  },
+  {
+    "id": "SCI-ANIM-05-04",
+    "texte": "Induction et déduction participent à la recherche scientifique, mais n’offrent pas les mêmes garanties. Une généralisation empirique doit rester ouverte à de nouveaux tests."
+  }
+]
