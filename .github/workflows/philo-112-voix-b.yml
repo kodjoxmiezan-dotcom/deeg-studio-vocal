@@ -1,0 +1,93 @@
+name: PHILO - 112 narrations voix B
+on:
+  push:
+    branches: [philo-narration-b-pilote]
+    paths: ['.github/workflows/philo-112-voix-b.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  production:
+    strategy:
+      fail-fast: false
+      max-parallel: 4
+      matrix:
+        lot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    env:
+      LOT: "${{ matrix.lot }}"
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      OMP_NUM_THREADS: "4"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Installer FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y ffmpeg
+      - name: Préparer la référence B privée existante
+        env:
+          DEEG_REF_URL: ${{ secrets.DEEG_TANGUY_REFERENCE_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "${DEEG_REF_URL}" == https://* ]] || { echo "::error::Secret de référence B absent"; exit 1; }
+          src="$(mktemp)"
+          trap 'rm -f "$src"' EXIT
+          curl --fail --silent --location --proto '=https' --proto-redir '=https' --retry 2 --max-time 120 --max-filesize 16000000 -o "$src" "$DEEG_REF_URL"
+          ffmpeg -hide_banner -loglevel error -y -ss 43.16 -t 9.40 -i "$src" -ar 24000 -ac 1 -c:a pcm_s16le "$RUNNER_TEMP/voix_b.wav"
+          test -s "$RUNNER_TEMP/voix_b.wav"
+      - name: Installer le moteur verrouillé du Studio
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.6.0+cpu torchaudio==2.6.0+cpu
+          python -m pip install -r requirements-clonage.txt
+      - name: Générer sept segments pédagogiques
+        shell: bash
+        run: |
+          python - <<'PY'
+          import os, json, hashlib, pathlib, tempfile, subprocess
+          import torch, torchaudio
+          from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+          rows = json.loads(pathlib.Path("narrations/philo-tableaux-blancs-b.json").read_text(encoding="utf-8"))
+          assert len(rows)==112 and len({r["id"] for r in rows})==112
+          lot=int(os.environ["LOT"])
+          texts=rows[lot*7:(lot+1)*7]
+          ref = pathlib.Path(os.environ["RUNNER_TEMP"]) / "voix_b.wav"
+          sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+          refhash = sha(ref)
+          torch.set_num_threads(4)
+          model = ChatterboxMultilingualTTS.from_pretrained(device="cpu", t3_model="v3")
+          model.prepare_conditionals(str(ref), exaggeration=0.26)
+          out = pathlib.Path("sorties-philo-production") / "narration"
+          out.mkdir(parents=True, exist_ok=True)
+          history = {}
+          with tempfile.TemporaryDirectory() as temp:
+              raw = pathlib.Path(temp) / "raw.wav"
+              for i, row in enumerate(texts, 1):
+                  ident, txt = row["id"], row["texte"]
+                  torch.manual_seed(2200+lot*7+i)
+                  with torch.inference_mode():
+                      x = model.generate(txt, language_id="fr", exaggeration=0.26, cfg_weight=0.30, temperature=0.68, repetition_penalty=1.16)
+                  torchaudio.save(str(raw), x.detach().cpu(), model.sr)
+                  mp3 = out / f"{ident}.mp3"
+                  subprocess.run(["ffmpeg","-hide_banner","-loglevel","error","-y","-i",str(raw),"-af","atempo=0.850,highpass=f=65,loudnorm=I=-18:TP=-2.5:LRA=11","-ac","1","-ar","24000","-b:a","64k",str(mp3)],check=True)
+                  duration=float(subprocess.check_output(["ffprobe","-v","error","-show_entries","format=duration","-of","default=nw=1:nk=1",str(mp3)],text=True))
+                  assert duration > 0
+                  history[ident] = {"texte_sha256":hashlib.sha256(txt.encode()).hexdigest(),"reference_sha256":refhash,"profil":"B_institutionnel","vitesse":0.85,"cfg_weight":0.30,"exaggeration":0.26,"temperature":0.68,"repetition_penalty":1.16,"duree_s":duration,"mp3_sha256":sha(mp3),"validation_auditive":False}
+                  print(ident, round(duration,2), "secondes",flush=True)
+          (out/"production.json").write_text(json.dumps(history,ensure_ascii=False,indent=2),encoding="utf-8")
+          assert len(history)==7
+          PY
+      - name: Effacer la référence privée
+        if: always()
+        run: rm -f "$RUNNER_TEMP/voix_b.wav"
+      - name: Déposer seulement les sept synthèses et leur manifeste
+        uses: actions/upload-artifact@v4
+        with:
+          name: philo-112-voix-b-lot-${{ matrix.lot }}
+          path: sorties-philo-production/narration/
+          if-no-files-found: error
+          retention-days: 7
