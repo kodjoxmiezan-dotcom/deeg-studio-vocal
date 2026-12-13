@@ -16,7 +16,7 @@ jobs:
           python-version: '3.11'
       - name: Syntaxe et tests sans corpus prive
         run: |
-          python -m py_compile scripts/produire_feedbacks_philo_gpu.py
+          python -m py_compile scripts/produire_feedbacks_philo_gpu.py scripts/assembler_feedbacks_philo.py
           python - <<'PY'
           import importlib.util, json, tempfile
           from pathlib import Path
@@ -39,4 +39,25 @@ jobs:
               q.write_bytes(b"changed")
               assert not m.valid(q,rec,sig)
           print("Tests rapides OK (aucune synthese GPU)")
+          PY
+      - name: Assemblage MP3 et reprise sur deux segments synthetiques
+        run: |
+          python - <<'PY'
+          import importlib.util,json,tempfile,subprocess
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location("assembly","scripts/assembler_feedbacks_philo.py")
+          m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+          with tempfile.TemporaryDirectory() as t:
+              root=Path(t);(root/"cache").mkdir();(root/"tableaux").mkdir()
+              for n in [1,2]:
+                  subprocess.run(["ffmpeg","-v","error","-f","lavfi","-i","sine=frequency=400:duration=0.3","-ar","24000","-ac","1",str(root/"cache"/f"{n}.mp3")],check=True)
+              board=dict(id="F001",question="TEST",original_duration_s=30,segments=[dict(id=f"S{n}",kind="explication",visual_index=n-1,audio=f"../cache/{n}.mp3") for n in [1,2]])
+              (root/"tableaux"/"F001.json").write_text(json.dumps(board))
+              m.assemble(root)
+              out=root/"MP3_tableaux";data=json.loads((out/"F001.json").read_text())
+              assert abs(data["duration_s"]-.6)<.05
+              assert data["segments"][0]["end_sample"]==data["segments"][1]["start_sample"]
+              stamp=(out/"F001.mp3").stat().st_mtime_ns
+              m.assemble(root)
+              assert stamp==(out/"F001.mp3").stat().st_mtime_ns
           PY
