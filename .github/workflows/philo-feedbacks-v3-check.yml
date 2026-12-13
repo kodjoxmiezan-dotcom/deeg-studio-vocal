@@ -40,6 +40,8 @@ jobs:
               assert not m.valid(q,rec,sig)
           print("Tests rapides OK (aucune synthese GPU)")
           PY
+      - name: Installer FFmpeg si absent
+        run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
       - name: Assemblage MP3 et reprise sur deux segments synthetiques
         run: |
           python - <<'PY'
