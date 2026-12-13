@@ -1,0 +1,42 @@
+name: Philo V3 - Controle rapide GPU batch
+on:
+  push:
+    branches: [philo-feedbacks-v3-gpu]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Syntaxe et tests sans corpus prive
+        run: |
+          python -m py_compile scripts/produire_feedbacks_philo_gpu.py
+          python - <<'PY'
+          import importlib.util, json, tempfile
+          from pathlib import Path
+          spec=importlib.util.spec_from_file_location("batch", "scripts/produire_feedbacks_philo_gpu.py")
+          m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+          assert m.chunks("Une phrase de test.") == ["Une phrase de test."]
+          text=" ".join(["mot"]*100)
+          assert " ".join(m.chunks(text))==text
+          assert all(len(x)<=180 for x in m.chunks(text))
+          assert m.signature("a","r")!=m.signature("b","r")
+          with tempfile.TemporaryDirectory() as t:
+              p=Path(t)/"manifest.json"
+              rows=[dict(id=f"F{i:03d}",references=["test"]*(5 if i<=80 else 1),segments=[dict(id=f"F{i:03d}-E01",text="test")]) for i in range(1,401)]
+              m.atomic_json(p,dict(boards=rows))
+              assert len(m.load(p)["boards"])==400
+              q=Path(t)/"clip.mp3";q.write_bytes(b"test")
+              sig=m.signature("test","r")
+              rec=dict(signature=sig,sha256=m.sha(q.read_bytes()),duration_s=1)
+              assert m.valid(q,rec,sig)
+              q.write_bytes(b"changed")
+              assert not m.valid(q,rec,sig)
+          print("Tests rapides OK (aucune synthese GPU)")
+          PY
