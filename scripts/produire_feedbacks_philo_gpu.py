@@ -68,7 +68,12 @@ def main():
     import torch,torchaudio
     from chatterbox.mtl_tts import ChatterboxMultilingualTTS as C
     if not torch.cuda.is_available():raise SystemExit("GPU CUDA requis : pas de repli CPU.")
+    from assembler_feedbacks_philo import assemble
     model=None; start=time.monotonic()
+    # All durations are measured; estimate only from newly synthesized segments.
+    pending={signature(s["text"],refhash) for r in rows[a.start-1:a.end] for s in r["segments"]}
+    pending={sig for sig in pending if not valid(cache/(sig+".mp3"),hist.get(sig,{}),sig)}
+    planned=len(pending); synth_times=[]
     with tempfile.TemporaryDirectory() as td:
         tmp=Path(td);ref=tmp/"ref.wav";shutil.copyfile(a.reference,ref)
         for r in rows[a.start-1:a.end]:
@@ -79,6 +84,7 @@ def main():
                     if model is None:
                         model=C.from_pretrained(device="cuda",t3_model="v3")
                         model.prepare_conditionals(str(ref),exaggeration=.26)
+                    synth_start=time.monotonic()
                     clips=[]
                     for j,part in enumerate(chunks(s["text"])):
                         torch.manual_seed(int(sig[:8],16)+j)
@@ -96,13 +102,19 @@ def main():
                     part=dst.with_suffix(".tmp");shutil.copyfile(mp3,part);os.replace(part,dst)
                     rec=dict(signature=sig,sha256=sha(dst.read_bytes()),duration_s=sec,validation_auditive=False)
                     hist[sig]=rec;atomic_json(report,hist)
+                    synth_times.append(time.monotonic()-synth_start)
+                    pending.discard(sig)
                 else: sec=rec["duration_s"]
                 timeline.append(dict(id=s["id"],kind=s["kind"],text=s["text"],audio="../cache/"+dst.name,start_s=round(elapsed,3),duration_s=sec,visual_index=s["visual_index"]))
                 elapsed+=sec
                 print(r["id"],s["id"],round(sec,2),"s",flush=True)
             # Segment playlist is the timing authority; do not speed up speech to fit old duration.
             atomic_json(boards/(r["id"]+".json"),dict(id=r["id"],question=r["question"],original_duration_s=r["duration"],audio_duration_s=round(elapsed,3),segments=timeline,validation_auditive=False))
-            print("TABLEAU TERMINÉ",r["id"],"audio",round(elapsed,1),"s; calcul",round(time.monotonic()-t0,1),"s",flush=True)
+            assemble(a.out, r["id"])
+            eta=round(sum(synth_times)/len(synth_times)*len(pending)) if synth_times else None
+            progress=dict(dernier_tableau=r["id"],mp3_presents=len(list((a.out/"MP3_tableaux").glob("F*.mp3"))),total_tableaux=400,nouvelles_syntheses=len(synth_times),syntheses_initialement_manquantes=planned,syntheses_restantes=len(pending),eta_synthese_estimee_s=eta,calcul_tableau_s=round(time.monotonic()-t0,1),audio_tableau_s=round(elapsed,1))
+            atomic_json(a.out/"progression.json",progress)
+            print("TABLEAU TERMINÉ",json.dumps(progress,ensure_ascii=False),flush=True)
         audit()
     print("Temps de session",round(time.monotonic()-start,1),"s",flush=True)
 if __name__=="__main__":main()
