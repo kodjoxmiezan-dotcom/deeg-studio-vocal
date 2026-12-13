@@ -5,10 +5,11 @@ RATE=24000
 def sha(data): return hashlib.sha256(data).hexdigest()
 def atomic_json(p,obj):
     t=p.with_suffix(".tmp");t.write_text(json.dumps(obj,ensure_ascii=False,indent=2),encoding="utf-8");os.replace(t,p)
-def assemble(root):
+def assemble(root, board_id=None):
     out=root/"MP3_tableaux";out.mkdir(exist_ok=True)
     cache=(root/"cache").resolve()
     for f in sorted((root/"tableaux").glob("F*.json")):
+        if board_id is not None and f.stem != board_id: continue
         board=json.loads(f.read_text(encoding="utf-8"))
         items=board["segments"]
         files=[(f.parent/s["audio"]).resolve() for s in items]
@@ -34,6 +35,6 @@ def assemble(root):
             pending=dst.with_suffix(".tmp");pending.write_bytes(encoded.read_bytes());os.replace(pending,dst)
         atomic_json(meta,dict(id=board["id"],question=board["question"],original_duration_s=board["original_duration_s"],duration_s=cursor/RATE,sample_rate=RATE,segments=timeline,signature=signature,mp3_sha256=sha(dst.read_bytes()),validation_auditive=False))
         print("MP3 COMPLET",board["id"],round(cursor/RATE,2),"s",flush=True)
-    print("MP3 complets sur disque :",len(list(out.glob("F*.mp3"))),"/ 400")
+    if board_id is None: print("MP3 complets sur disque :",len(list(out.glob("F*.mp3"))),"/ 400")
 if __name__=="__main__":
     p=argparse.ArgumentParser();p.add_argument("--out",type=Path,required=True);a=p.parse_args();assemble(a.out)
