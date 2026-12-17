@@ -72,11 +72,13 @@ def normalize(video,audio,frames,target):
         "-map","0:v:0","-an","-vf",f"fps=25,scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2,setsar=1",
         "-frames:v",str(frames),"-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p",str(target)])
 
-def audio_part(audio,frames,target):
+def audio_part(audio,frames,target,ambient_db=None):
     args=["ffmpeg","-nostdin","-v","error"]
-    if audio:args+=["-protocol_whitelist","file,pipe","-i",str(audio)]
+    if audio:
+        if ambient_db is not None:args+=["-stream_loop","-1"]
+        args+=["-protocol_whitelist","file,pipe","-i",str(audio)]
     else:args+=["-f","lavfi","-i","anullsrc=r=48000:cl=mono"]
-    m.run(args+["-map","0:a:0","-af","apad","-t",str(frames/FPS),"-ar","48000","-ac","1","-c:a","pcm_s16le",str(target)])
+    m.run(args+["-map","0:a:0","-af",f"volume={ambient_db}dB,apad" if ambient_db is not None else "apad","-t",str(frames/FPS),"-ar","48000","-ac","1","-c:a","pcm_s16le",str(target)])
 
 def phase_shots(key,path,phase):
     x=s.read_storyboard(key,path)
@@ -85,7 +87,7 @@ def phase_shots(key,path,phase):
     if not shots:raise ValueError("Phase absente.")
     return x,shots
 
-def assemble(key,path,phase,job,activity_clips,illustrated,consent):
+def assemble(key,path,phase,job,activity_clips,illustrated,consent,ambience=None,ambient_db=-30):
     if consent is not True:raise ValueError("Autorisation de montage requise.")
     x,shots=phase_shots(key,path,phase)
     r=cinema.read(job)
@@ -97,6 +99,13 @@ def assemble(key,path,phase,job,activity_clips,illustrated,consent):
         if clips:raise ValueError("Choisissez soit les plans d'activité filmés, soit le mode illustré.")
     elif len(clips)!=len(actions):raise ValueError("Un plan vidéo par activité, dans l'ordre du storyboard, est requis.")
     if sum(v["frames"] for v in shots)>MAX_FRAMES:raise ValueError("Phase limitée à cinq minutes.")
+    ambient_hash=None
+    if ambience:
+        if illustrated:raise ValueError("Ambiance réservée aux plans filmés.")
+        ambience=Path(ambience).resolve(strict=True)
+        if ambience.suffix.lower() not in (".wav",".mp3",".flac",".m4a") or not 0<ambience.stat().st_size<=64*1024**2:raise ValueError("Fichier d’ambiance non conforme.")
+        if not -40<=float(ambient_db)<=-20 or not 1<=cinema.probe(ambience,"audio")<=300:raise ValueError("Ambiance de 1 à 300 s et niveau de -40 à -20 dB requis.")
+        ambient_db=float(ambient_db);ambient_hash=pm.digest(ambience)
     output=c.destination("capsule-phase","mp4")
     cursor=0;spoken=0;action=0;records=[];captions=[]
     last_question=""
@@ -122,7 +131,7 @@ def assemble(key,path,phase,job,activity_clips,illustrated,consent):
                     if video.suffix.lower() not in (".mp4",".mov",".mkv",".webm") or not 0<video.stat().st_size<=256*1024**2:raise ValueError("Plan d'activité non conforme.")
                     normalize(video,None,n,target);src_hash=pm.digest(video);mode="activite_importee";action+=1
                 if abs(cinema.probe(target,"video")-n/FPS)>.04:raise ValueError("Durée de plan non conforme.")
-                wav=folder/f"audio-{v['id']}.wav";audio_part(audio,n,wav);sounds.append("file "+wav.name)
+                wav=folder/f"audio-{v['id']}.wav";audio_part(ambience if mode=="activite_importee" and ambience else audio,n,wav,ambient_db if mode=="activite_importee" and ambience else None);sounds.append("file "+wav.name)
                 records.append({"id":v["id"],"kind":v["kind"],"mode":mode,"start_frame":cursor,"frames":n,"source_sha256":src_hash})
                 cursor+=n
                 if cursor>MAX_FRAMES:raise ValueError("Durée effective supérieure à cinq minutes.")
@@ -134,7 +143,8 @@ def assemble(key,path,phase,job,activity_clips,illustrated,consent):
         if abs(cinema.probe(output,"video")-cursor/FPS)>.15 or abs(cinema.probe(output,"audio")-cursor/FPS)>.3:
             raise ValueError("Durée finale non conforme.")
         caption_file=c.destination("capsule-phase","srt");caption_file.write_text("\n\n".join(captions)+"\n",encoding="utf8")
-        report={"project":key,"fiche_sha256":x["fiche_sha256"],"storyboard_sha256":pm.digest(path),"phase":int(phase),
+        if ambience and pm.digest(ambience)!=ambient_hash:raise ValueError("Ambiance modifiée pendant le montage.")
+        report={"ambience": {"sha256":ambient_hash,"gain_db":ambient_db,"plans":"activites_importees"} if ambience else None,"project":key,"fiche_sha256":x["fiche_sha256"],"storyboard_sha256":pm.digest(path),"phase":int(phase),
                 "cinema_job":job,"seconds":cursor/FPS,"plans":records,"output_sha256":pm.digest(output),
                 "state":"a_valider","note":"Contrôle technique uniquement. Continuité, synchronisation labiale et qualité pédagogique à examiner. Les plans illustrés ne représentent pas des élèves filmés."}
         evidence=c.destination("capsule-phase","json");storage.write_json(evidence,report)
