@@ -190,3 +190,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - PED.06 consolidé : tests réussis (50128318438).
 - Mission persistante sur projet neuf, pièces choisies, contexte documentaire local, analyse et validations, préparation storyboard + Word/PDF + deux banques, reprise et journal. Tests du lot à confirmer.
 - Préproduction uniquement : pas de casting/film automatique, qualification réelle ni EXE. Voir GUIDE_DIRECTEUR_PEDAGOGIQUE.md.
+
+## PED.07B — Régie pédagogique
+- PED.07 directeur : recette 50130091521 réussie.
+- Régie par phase, distribution et provenance des lots fixées, rattachement des plans collectifs approuvés, montage local, avis et publication conditionnelle. Reprise sans refaire les montages intacts, révision ciblée et conservation des versions. Tests nouveaux à confirmer.
+- Calcul neuronal et validation visuelle restent dans les ateliers spécialisés. Aucun EXE. Voir GUIDE_REGIE_PEDAGOGIQUE.md.
