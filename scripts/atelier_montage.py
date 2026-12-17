@@ -80,6 +80,8 @@ def installer(gr):
             keep_s = gr.Checkbox(value=True, label="Conserver le SRT restauré")
         gr.Markdown("Les pistes sont facultatives. La musique se répète et finit en fondu. "
                     "La dernière image reste visible jusqu’à la fin de la voix et des sous-titres.")
+        encoder = gr.Radio(["CPU", "Automatique GPU"], value="CPU",
+                           label="Encodage MP4 (le GPU accélère la compression, pas tous les effets)")
         render = gr.Button("Exporter en MP4", variant="primary")
         status = gr.Textbox(label="État du montage", interactive=False)
         with gr.Row():
@@ -120,6 +122,7 @@ def installer(gr):
                 raise gr.Error(str(exc)) from None
 
         def generate(*values):
+            encoding_mode, values = values[-1], values[:-1]
             try:
                 paths, tracks, settings = collect(*values)
                 raw = values[8]
@@ -127,7 +130,8 @@ def installer(gr):
                     raise ValueError("Ajoutez vos médias à la timeline.")
                 path, info = m.export(paths, *tracks, default=settings["default"],
                                       ratio=settings["ratio"], voice_gain=settings["vg"],
-                                      music_gain=settings["mg"], frise=raw, clip_gain=settings["cg"])
+                                      music_gain=settings["mg"], frise=raw, clip_gain=settings["cg"],
+                                      encoding_mode=encoding_mode)
                 return info, path, path
             except (ValueError, OSError, OverflowError, KeyError, TypeError) as exc:
                 return f"Montage interrompu. {exc}", None, None
@@ -176,7 +180,7 @@ def installer(gr):
               trigger_mode="always_last",concurrency_id="frise",concurrency_limit=1)
         demo.click(demo_project,outputs=fields,api_visibility="private").then(
             synchronize,fields,track,api_visibility="private")
-        render.click(generate,fields,[status,movie,download],concurrency_limit=1,
+        render.click(generate,[*fields,encoder],[status,movie,download],concurrency_limit=1,
                      trigger_mode="once",api_visibility="private")
         save_button.click(save_project,[title,*fields],[restored,revisions,project_status],
                           concurrency_limit=1,api_visibility="private")
