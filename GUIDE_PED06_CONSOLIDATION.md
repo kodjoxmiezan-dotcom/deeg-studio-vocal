@@ -1,0 +1,15 @@
+# PED.06 consolidé — Dossier de mission, documents et conformité
+
+La branche PED.06 existait déjà avec des travaux parallèles. Cette branche de consolidation part de studio-hybrid-pedagogie-tutoiement (2a8a054) et reprend le remplissage DOCX annoté, la qualification humaine et l'ambiance sonore de la révision c792f7e de studio-hybrid-pedagogie-06. Elle conserve le lecteur exportable, les banques et les consignes au singulier de la branche tutoiement. Les branches d'origine ne sont pas modifiées ; le lecteur structuré parallèle n'est pas importé pour éviter une seconde interface concurrente. Aucune fusion dans main.
+
+## Dossier de mission
+Inventaire local des documents, images, audio, vidéo et ZIP joints à un projet, par rôle et avec consignes. Lots de 12 pièces maximum, 512 Mio cumulés, 25 Mio par image/document et 256 Mio par média/archive. Les fichiers restent des données : pas d'exécution, décompression ZIP, analyse automatique de tous les formats ni envoi réseau. Lecture explicite des DOCX/PDF textuels/TXT/MD ; les autres fichiers sont conservés pour réutilisation manuelle. Les pièces complémentaires ne modifient pas la fiche ni son corpus validé, et ne sont pas automatiquement transmises aux agents. Les originaux du cours et du modèle sont préservés. Les références de storyboard, banques et parcours sont consultables depuis un tableau de progression, avec prochaine étape suggérée. Les ateliers existants restent des actions distinctes, pas une chaîne entièrement autonome.
+
+## Documents
+Export standard A4 Word modifiable (Arial 11, texte justifié, interligne 1,15) et PDF (police Vera incorporée pour les caractères pris en charge), rubriques et déroulement de séance approuvés. Aucune reproduction graphique exacte d'un modèle particulier par cet export standard. Pour une reproduction structurelle du canevas Word : utiliser Conformité pédagogique, insérer les marqueurs [[R1]], [[R2]] etc. dans une copie du modèle autorisé ; conservation des tableaux et styles, contrôle des empreintes, vérification visuelle de la pagination indispensable. La conversion PDF fidèle du canevas reste à développer. Le modèle réel de l'utilisateur reste nécessaire.
+
+## Ambiance et qualification
+Import audio autorisé facultatif, atténuation -40 à -20 dB, boucle sur les activités filmées uniquement ; la parole n'est pas recouverte. Le rapport conserve l'empreinte de l'audio. Pas d'ambiance de salle générée automatiquement. Examen humain de la fidélité au cours, questionnement, lisibilité, son, continuité, gestes et synchronisation. Rapport de qualification lié à la vidéo et au storyboard ; non-observable ou réserve ne vaut pas homologation. Pas de publication automatique.
+
+## Tests
+Tests de régression du tutoiement, contrôles Word, PDF, pièces altérées, qualification et boucle FFmpeg, montage et export précédents. Tests du lot à confirmer ; aucun véritable modèle pédagogique institutionnel ou film neuronal qualifié. Aucun nouvel EXE, aucun service payant. La centralisation générale des missions non pédagogiques, le directeur entièrement autonome, la qualification réelle des moteurs et l'installation intégrale restent à compléter.
