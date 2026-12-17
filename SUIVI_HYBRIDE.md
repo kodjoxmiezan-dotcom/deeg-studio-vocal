@@ -177,3 +177,9 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 ## PED.05 — Export et activités complémentaires
 - Branche distincte issue du premier commit des plans collectifs PED.05, préservant le travail existant.
 - Activités appariement, ordre, phrases à compléter ; approbation et export HTML/ZIP avec vidéos, traces, corrections, bilan hors connexion. Tests Chromium à confirmer. Tuteur génératif uniquement dans le studio. Aucun EXE, aucune qualification neuronale collective. Voir GUIDE_LECONS_HORS_CONNEXION.md.
+
+## PED.06 — Conformité pédagogique
+- PED.04 et PED.05 export : recettes réussies (50124453208, 50125888219).
+- Réunion des deux branches PED.05 sans supprimer leurs formats de banques : plans collectifs, réflexion libre, deux exports compatibles avec leurs banques respectives.
+- Remplissage Word sur modèle DOCX annoté, conservation des styles et tableaux, rapport d'intégrité ; ambiance importée atténuée ; grille humaine de qualification par phase. Tests à vérifier.
+- Modèle réel, pagination Word/PDF, gestes et génération collective réelle, installation intégrale et EXE restent à qualifier. Voir GUIDE_CONFORMITE_PEDAGOGIQUE.md.
