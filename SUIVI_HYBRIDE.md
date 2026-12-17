@@ -71,3 +71,9 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 04 G.2 : CI réussie (50074365751).
 - 05 A : serveur de partage en lecture seule, jeton privé, HTTPS réseau, contrôle SHA-256 et réception d'une copie modifiable ; protection des références originales par empreinte. Tests du lot à vérifier.
 - 05 B : comptes, rôles, découverte réseau, coédition et synchronisation restent ouverts. Les appareils physiques et accès distants ne sont pas qualifiés. Lots 04 G.3/H et 06–07 restent ouverts. Voir GUIDE_COLLABORATION.md.
+
+## Lot 05 B — espaces d'équipe et versions
+- 05 A : CI réussie (50075820655).
+- 05 B : membres individuels, jetons stockés par empreinte, lecteurs/éditeurs, révocation, historique immuable et contrôle des conflits HTTP 409, publication/réception d'archives. Tests du nouveau lot à vérifier.
+- Limites : administration locale, accès à tous les espaces pour les membres de cette instance, rapprochement manuel, 128 Mio par archive, aucun réseau physique qualifié.
+- 05 C : ACL par projet, coédition, découverte réseau et synchronisation hors ligne. 04 G.3/H et 06–07 restent ouverts. Voir GUIDE_EQUIPES.md.

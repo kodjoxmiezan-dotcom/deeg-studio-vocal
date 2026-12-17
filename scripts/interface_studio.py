@@ -241,6 +241,8 @@ def creer_interface():
             panneau_file_missions.installer(gr)
             import panneau_collaboration
             panneau_collaboration.installer(gr)
+            import panneau_equipes
+            panneau_equipes.installer(gr)
     return demo
 
 
