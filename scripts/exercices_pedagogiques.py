@@ -32,7 +32,7 @@ def checked(x,course):
 def generate(key,model,count):
     r=s.approved(key)
     if int(count)!=count or not 2<=count<=12:raise ValueError("Nombre d'exercices invalide.")
-    x=p.ask(model,SCHEMA,"Crée des QCM à quatre options et des vrai/faux à deux options (Vrai, Faux). Une seule réponse juste par exercice. Varie les raisonnements et les positions des réponses ; feedback explicatif et extrait exact du cours. Ne pose pas de question extérieure au contenu validé.",{"cours":r["content"]["cours"],"fiche":r["approved"],"niveau":r["level"],"nombre":int(count)})
+    x=p.ask(model,SCHEMA,"Crée des QCM à quatre options et des vrai/faux à deux options (Vrai, Faux). Une seule réponse juste par exercice. Varie les raisonnements et les positions des réponses ; feedback explicatif et extrait exact du cours. Ne pose pas de question extérieure au contenu validé. Adresse-toi à un seul élève à la deuxième personne du singulier (tu, te, ton, ta, tes), y compris dans les consignes, les questions, les indices, les feedbacks, les corrigés et les exercices de remédiation. Emploie l'impératif singulier (choisis, associe, complète, explique, justifie). Ne vouvoie pas l'élève. Conserve les citations et extraits du cours à l'identique.",{"cours":r["content"]["cours"],"fiche":r["approved"],"niveau":r["level"],"nombre":int(count)})
     checked(x,r["content"]["cours"])
     if len(x["exercices"])!=count:raise ValueError("Nombre d'exercices incorrect.")
     return json.dumps(x,ensure_ascii=False,indent=2)
@@ -66,7 +66,7 @@ def answer(state,option):
     pos=state["position"]
     if pos>=len(state["order"]):raise ValueError("Exercice terminé.")
     e=x["exercices"][state["order"][pos]]
-    if option not in e["options"]:raise ValueError("Choisissez une réponse.")
+    if option not in e["options"]:raise ValueError("Choisis une réponse.")
     ok=e["options"][e["correct"]]==option
     state={**state,"position":pos+1,"score":state["score"]+int(ok),"answers":[*state["answers"],ok]}
     result={"correct":ok,"feedback":e["feedback"],"reponse_attendue":e["options"][e["correct"]],"extrait_cours":e["extrait_cours"]}
