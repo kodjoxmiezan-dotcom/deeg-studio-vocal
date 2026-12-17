@@ -13,6 +13,8 @@ def build(out=OUT,legacy=True):
                 paths[p.relative_to(ROOT).as_posix()]=p
     for pattern in ("requirements-*.txt","GUIDE_*.md","README.md","SUIVI_HYBRIDE.md","ARCHITECTURE_AGENTS.md","INTEGRATIONS_AUDIOVISUEL.md"):
         for p in ROOT.glob(pattern):paths[p.name]=p
+    for name in ("podcasts/exemple_dialogue.txt","podcasts/exemple_source.txt"):
+        paths[name]=ROOT/name
     if legacy:
         for name in ("preparer_studio.cmd","lancer_studio.cmd"):
             paths[name]=ROOT/"clients/installateur"/name
