@@ -11,6 +11,7 @@ def installer(gr):
         with gr.Row():
             profile=gr.Dropdown(c.profiles(),label="Profil installé",interactive=True)
             reload=gr.Button("Actualiser les profils")
+            ace=gr.Button("Ajouter le profil ACE-Step")
         gr.Markdown("Le dossier local des profils est décrit dans GUIDE_COMFY.md. "
                     "Aucun modèle ni nœud n'est téléchargé automatiquement.")
         prompt=gr.Textbox(label="Description",lines=3,max_length=2000)
@@ -46,6 +47,10 @@ def installer(gr):
                 return text,paths,False
             except (OSError,ValueError,KeyError,TypeError) as exc:
                 return str(exc),[],False
+        def add_ace():
+            name=c.install_ace()
+            return gr.update(choices=c.profiles(),value=name)
+        ace.click(add_ace,outputs=profile,api_visibility="private")
         reload.click(lambda:gr.update(choices=c.profiles()),outputs=profile,api_visibility="private")
         refresh.click(lambda:gr.update(choices=c.jobs()),outputs=job,api_visibility="private")
         health.click(verify,[mode,consent],diagnostic,api_visibility="private")
