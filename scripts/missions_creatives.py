@@ -17,6 +17,7 @@ import ace_music_local as ace
 import chant_personnel as personal
 import retouches_locales as retouches
 import controle_paroles as paroles
+import pool_calcul as pool
 
 STRATEGIES={"Express":2,"Équilibre":4,"Qualité":6}
 CAPS={"image":"image","music":"audio","animation":"video"}
@@ -80,7 +81,7 @@ def estimate(strategy,duration,image,music,video,model=None,chant=None,personal_
         except (ValueError,OSError,KeyError,TypeError):
             continue
     return {"plans":n,"generations_image":n,"generations_musique":1,
-            "generations_video":n if video else 0,"conversion_vocale":bool(personal_voice),"ordre":"GPU séquentiel (VRAM partagée), montage final",
+            "generations_video":n if video else 0,"conversion_vocale":bool(personal_voice),"ordre":"Images réparties sur les GPU privés, puis autres étapes locales" if image=="Pool GPU privé" else "GPU séquentiel (VRAM partagée), montage final",
             "cout_api":"0 ; aucun appel API commercial",
             "delai_secondes":[round(min(values)*.8,1),round(max(values)*1.5,1)] if values else None,
             "mesures":len(values),"note":"Fourchette indicative de missions comparables ; sinon calibration nécessaire."}
@@ -91,7 +92,7 @@ def create(brief,model,strategy,duration,chant,image,music,video,consent,persona
         raise ValueError("Confirmez les profils locaux de confiance et les droits sur le contenu.")
     duration=int(duration)
     n=count_scenes(strategy,duration)
-    if image!="SD-Turbo local" and image not in profile_choices("image"):
+    if image not in ("SD-Turbo local","Pool GPU privé") and image not in profile_choices("image"):
         raise ValueError("Profil image local indisponible.")
     if music not in music_choices():
         raise ValueError("Installez et choisissez un profil musical local.")
@@ -197,7 +198,19 @@ def execute(key):
         plan=reviewed["plan"]
         # Sequential GPU tasks avoid overcommitting VRAM.
         assets=[]
-        for i,scene in enumerate(plan["scenes"]):
+        if spec["image"]=="Pool GPU privé":
+            def distribute():
+                key="pool-images"
+                if key in rec["jobs"]:
+                    raise ValueError("Lot distant déjà soumis ou incertain ; aucune nouvelle soumission automatique.")
+                rec["jobs"][key]={"state":"uncertain"};write(rec)
+                rows=pool.batch([(plan["continuity"]+" "+s["image"])[:500] for s in plan["scenes"]],42,True)
+                rec["jobs"][key]={"state":"returned","results":rows};write(rec)
+                if any("file" not in r for r in rows):
+                    raise ValueError("Lot partiel ; les images réussies restent disponibles, aucun renvoi automatique.")
+                return [pm.store(r["file"]) for r in rows]
+            assets=stage(rec,"graphistes_distants",distribute)
+        for i,scene in enumerate(plan["scenes"] if spec["image"]!="Pool GPU privé" else []):
             prompt=(plan["continuity"]+" "+scene["image"])[:2000]
             def image():
                 if spec["image"]=="SD-Turbo local":
