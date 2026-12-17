@@ -159,3 +159,7 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - Recette ergonomique précédente réussie (50115967941), captures 17145352198.
 - Huitième univers Pédagogie, import cours/modèle variable et références de classe, validation rubriques, fiche à phases actives, narration structurée, tuteur avec feedback et exercice suivant. Tests avec modèle simulé à vérifier.
 - Aucun modèle institutionnel fourni ni capsule vidéo réelle. DOCX/PDF de sortie fidèles, mise en scène, exercices variés, espace apprenant exportable et dépôt général de pièces jointes restent à compléter. Aucun EXE compilé. Voir GUIDE_STUDIO_PEDAGOGIQUE.md.
+
+## PED.02 — Scénarisation de classe
+- Bibliothèque des modèles validés, storyboard déterministe avec temps de recherche, prise de notes et exercices, empreinte de fiche, validation et lot cinéma parlé sans réécriture. Code publié, tests à vérifier.
+- Le lot cinéma ne constitue pas une capsule complète ; décors collectifs, gestes et montage de pauses restent à intégrer. Aucun EXE ni production neuronale réelle. Voir GUIDE_SCENARISATION_PEDAGOGIQUE.md.
