@@ -1,0 +1,38 @@
+name: Tests montage local
+on:
+  push:
+    branches: [studio-projets-previsualisation, studio-hybrid-lot01]
+  pull_request:
+    paths:
+      - 'scripts/**'
+      - 'tests/**'
+      - 'requirements-interface.txt'
+      - '.github/workflows/tests-montage.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-interface.txt pytest
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python -m compileall -q scripts
+      - run: node --check scripts/previsualisation_montage.js
+      - run: pytest -q tests/test_projets_montage.py tests/test_hybride.py tests/test_creation.py tests/test_montage.py tests/test_regie.py
+      - run: |
+          python - <<'PY'
+          import sys
+          sys.path.insert(0, 'scripts')
+          import gradio as gr
+          import atelier_montage, panneau_hybride, ateliers
+          with gr.Blocks():
+              with gr.Tabs() as tabs:
+                  atelier_montage.installer(gr)
+                  panneau_hybride.installer(gr)
+                  ateliers.installer(gr, tabs)
+          PY

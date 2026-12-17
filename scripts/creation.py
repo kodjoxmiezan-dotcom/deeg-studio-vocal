@@ -147,26 +147,37 @@ def affiche(title, palette, ratio):
 
 
 @lru_cache(maxsize=1)
-def pipeline():
+def pipeline(device="cpu"):
     import torch
     from diffusers import StableDiffusionPipeline
     return StableDiffusionPipeline.from_pretrained(
         str(MODEL), variant="fp16", local_files_only=True, use_safetensors=True,
-        torch_dtype=torch.float32).to("cpu")
+        torch_dtype=torch.float16 if device.startswith("cuda") else torch.float32).to(device)
 
 
-def illustrer(prompt, seed):
+def generate_image(prompt, seed, mode="Automatique local"):
     if not prompt.strip():
         raise ValueError("Décrivez une image.")
     if not (MODEL / "model_index.json").is_file():
         raise ValueError("SD-Turbo absent. Le mode affiche reste disponible hors ligne.")
     import torch
-    result = pipeline()(prompt.strip(), num_inference_steps=1, guidance_scale=0.,
+    from hybride import choose_device
+    device = choose_device(mode)
+    result = pipeline(device)(prompt.strip(), num_inference_steps=1, guidance_scale=0.,
                         generator=torch.Generator().manual_seed(int(seed)))
     if result.nsfw_content_detected and result.nsfw_content_detected[0]:
         raise ValueError("Image non disponible.")
+    return result.images[0]
+
+
+def illustrer(prompt, seed, mode="Automatique local", consent=False):
+    if mode == "Serveur GPU distant":
+        import serveur_hybride
+        image = serveur_hybride.image(prompt, seed, consent)
+    else:
+        image = generate_image(prompt, seed, mode)
     path = destination("images", "png")
-    result.images[0].save(path)
+    image.save(path)
     return str(path)
 
 

@@ -207,12 +207,16 @@ def creer_interface():
             import ateliers
             reload_list, filters, fields = ateliers.installer(gr, tabs)
             library_button.then(reload_list, filters, fields, api_visibility="private")
+            import panneau_hybride
+            panneau_hybride.installer(gr)
     return demo
 
 
 def main() -> None:
     os.environ.setdefault("GRADIO_ANALYTICS_ENABLED", "False")
     OUTPUT.mkdir(parents=True, exist_ok=True)
+    import projets_montage
+    projets_montage.assets().mkdir(parents=True, exist_ok=True)
     app = creer_interface()
     # Ne jamais changer l'hôte pour 0.0.0.0 ni activer share=True :
     # cela exposerait des échantillons sensibles sur le réseau.
@@ -221,7 +225,7 @@ def main() -> None:
         css=couleurs,
         server_name="127.0.0.1", server_port=7860,
         inbrowser=True, share=False,
-        allowed_paths=[str(OUTPUT.resolve())],
+        allowed_paths=[str(OUTPUT.resolve()), str(projets_montage.assets().resolve())],
         show_error=True,
     )
 
