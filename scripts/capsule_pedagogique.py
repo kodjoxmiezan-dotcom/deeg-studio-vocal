@@ -60,21 +60,23 @@ def render_board(folder,title,body,frames,target):
         image=folder/f"board-{i}.png";board_image(title,body,i+1)[0].save(image)
         clip=folder/f"board-{i}.mp4"
         m.run(["ffmpeg","-nostdin","-v","error","-loop","1","-framerate","25","-i",str(image),
-               "-f","lavfi","-i","anullsrc=r=48000:cl=mono","-t",str(n/25),"-frames:v",str(n),
-               "-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p","-c:a","aac",str(clip)])
+               "-an","-frames:v",str(n),
+               "-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p",str(clip)])
         names.append("file "+clip.name)
     (folder/"board-list.txt").write_text("\n".join(names)+"\n",encoding="ascii")
     m.run(["ffmpeg","-nostdin","-v","error","-f","concat","-safe","1","-i","board-list.txt","-c","copy",str(target)],folder)
 
 def normalize(video,audio,frames,target):
     cinema.check_clip(video,frames/FPS)
-    args=["ffmpeg","-nostdin","-v","error","-protocol_whitelist","file,pipe","-i",str(video)]
+    m.run(["ffmpeg","-nostdin","-v","error","-protocol_whitelist","file,pipe","-i",str(video),
+        "-map","0:v:0","-an","-vf",f"fps=25,scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2,setsar=1",
+        "-frames:v",str(frames),"-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p",str(target)])
+
+def audio_part(audio,frames,target):
+    args=["ffmpeg","-nostdin","-v","error"]
     if audio:args+=["-protocol_whitelist","file,pipe","-i",str(audio)]
     else:args+=["-f","lavfi","-i","anullsrc=r=48000:cl=mono"]
-    args+=["-map","0:v:0","-map","1:a:0","-vf",f"fps=25,scale={W}:{H}:force_original_aspect_ratio=decrease,pad={W}:{H}:(ow-iw)/2:(oh-ih)/2,setsar=1",
-           "-af","apad","-t",str(frames/FPS),"-frames:v",str(frames),"-c:v","libx264","-preset","veryfast","-pix_fmt","yuv420p",
-           "-ar","48000","-ac","1","-c:a","aac",str(target)]
-    m.run(args)
+    m.run(args+["-map","0:a:0","-af","apad","-t",str(frames/FPS),"-ar","48000","-ac","1","-c:a","pcm_s16le",str(target)])
 
 def phase_shots(key,path,phase):
     x=s.read_storyboard(key,path)
@@ -100,9 +102,9 @@ def assemble(key,path,phase,job,activity_clips,illustrated,consent):
     last_question=""
     try:
         with tempfile.TemporaryDirectory(prefix="eboule-classe-") as tmp:
-            folder=Path(tmp);names=[]
+            folder=Path(tmp);names=[];sounds=[]
             for v in shots:
-                target=folder/f"plan-{v['id']}.mp4";n=v["frames"];src_hash=None
+                target=folder/f"plan-{v['id']}.mp4";n=v["frames"];src_hash=None;audio=None
                 if v["kind"]=="parole":
                     track=r["stages"][f"voix-{spoken}"]["value"]
                     video=pm.resolve_asset(r["stages"][f"animation-{spoken}"]["value"])
@@ -120,12 +122,14 @@ def assemble(key,path,phase,job,activity_clips,illustrated,consent):
                     if video.suffix.lower() not in (".mp4",".mov",".mkv",".webm") or not 0<video.stat().st_size<=256*1024**2:raise ValueError("Plan d'activité non conforme.")
                     normalize(video,None,n,target);src_hash=pm.digest(video);mode="activite_importee";action+=1
                 if abs(cinema.probe(target,"video")-n/FPS)>.04:raise ValueError("Durée de plan non conforme.")
+                wav=folder/f"audio-{v['id']}.wav";audio_part(audio,n,wav);sounds.append("file "+wav.name)
                 records.append({"id":v["id"],"kind":v["kind"],"mode":mode,"start_frame":cursor,"frames":n,"source_sha256":src_hash})
                 cursor+=n
                 if cursor>MAX_FRAMES:raise ValueError("Durée effective supérieure à cinq minutes.")
                 names.append("file "+target.name)
             (folder/"list.txt").write_text("\n".join(names)+"\n",encoding="ascii")
-            m.run(["ffmpeg","-nostdin","-v","error","-f","concat","-safe","1","-i","list.txt","-c","copy","-movflags","+faststart",str(output)],folder)
+            (folder/"audio-list.txt").write_text("\n".join(sounds)+"\n",encoding="ascii")
+            m.run(["ffmpeg","-nostdin","-v","error","-f","concat","-safe","1","-i","list.txt","-f","concat","-safe","1","-i","audio-list.txt","-map","0:v:0","-map","1:a:0","-c:v","copy","-c:a","aac","-movflags","+faststart",str(output)],folder)
         cinema.check_clip(output,cursor/FPS)
         if abs(cinema.probe(output,"video")-cursor/FPS)>.15 or abs(cinema.probe(output,"audio")-cursor/FPS)>.3:
             raise ValueError("Durée finale non conforme.")
