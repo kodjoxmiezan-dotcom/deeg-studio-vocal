@@ -185,3 +185,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - PED.04 : tests réussis (50124453208). La branche parallèle PED.06 (c792f7e) contient des travaux distincts ; reprise sélective sur la branche tutoiement, sans écraser les sources ni dupliquer le lecteur.
 - Dossier de mission et pièces complémentaires privées, état des livrables, export Word/PDF standard, remplissage de canevas DOCX annoté, ambiance importée sur les activités et grille de qualification humaine. Tests à confirmer.
 - Le dossier ne transmet pas automatiquement toutes les pièces aux agents ; pas de PDF fidèle au canevas, de production neuronale réelle ou de compilation EXE. Voir GUIDE_PED06_CONSOLIDATION.md.
+
+## PED.07 — Directeur pédagogique
+- PED.06 consolidé : tests réussis (50128318438).
+- Mission persistante sur projet neuf, pièces choisies, contexte documentaire local, analyse et validations, préparation storyboard + Word/PDF + deux banques, reprise et journal. Tests du lot à confirmer.
+- Préproduction uniquement : pas de casting/film automatique, qualification réelle ni EXE. Voir GUIDE_DIRECTEUR_PEDAGOGIQUE.md.
