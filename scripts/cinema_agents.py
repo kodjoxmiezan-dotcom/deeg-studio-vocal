@@ -45,6 +45,9 @@ def fingerprint(key):
         return pm.digest(voice.preferred())
     if key=="personnelle-animation":
         return pm.digest(voice.preferred("animation"))
+    if key.startswith("AF-"):
+        import voix_afrique
+        return pm.digest(voix_afrique.resolve(key)[1])
     return pm.digest(heritage.resolve(key)[1])
 
 def create(brief,model,voices,portraits,profile,consent):
@@ -54,7 +57,7 @@ def create(brief,model,voices,portraits,profile,consent):
         raise ValueError("Deux à quatre voix et portraits correspondants requis.")
     if {"personnelle","personnelle-animation"}<=set(voices):
         raise ValueError("Les deux styles personnels représentent une même personne.")
-    if profile not in profiles():
+    if profile not in profiles() or comfy.profile(profile).get("purpose")=="dance":
         raise ValueError("Installez un profil vidéo image et audio compatible.")
     if not isinstance(brief,str) or not 1<=len(brief.strip())<=2000:
         raise ValueError("Décrivez le dialogue.")
@@ -63,6 +66,10 @@ def create(brief,model,voices,portraits,profile,consent):
     available={key for _,key in cast.choices()}
     if not set(voices)<=available:
         raise ValueError("Voix indisponible.")
+    import voix_afrique
+    speakers=[voix_afrique.resolve(k)[0]["speaker"] for k in voices if k.startswith("AF-")]
+    if len(speakers)!=len(set(speakers)):
+        raise ValueError("Les voix africaines doivent correspondre à des locuteurs distincts.")
     from PIL import Image
     for path in portraits:
         with Image.open(path) as im:
