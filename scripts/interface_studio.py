@@ -275,10 +275,19 @@ def main() -> None:
     # Ne jamais changer l'hôte pour 0.0.0.0 ni activer share=True :
     # cela exposerait des échantillons sensibles sur le réseau.
     couleurs = (SCRIPTS / "studio.css").read_text(encoding="utf8")
+    import protection_studio as protection
+    managed=(SCRIPTS.parent/".installation-eboule.json").exists()
+    protected=managed or protection.location().exists()
+    if protected and not protection.location().is_file():
+        raise RuntimeError("Protection locale absente. Réparation de l’installation requise.")
+    port=int(os.environ.get("EBOULE_STUDIO_PORT","7860")) if managed else 7860
+    if not 1024<=port<=65535:raise ValueError("Port local invalide.")
     app.launch(
+        auth=protection.authenticate if protected else None,
+        auth_message="Accès personnel — identifiant studio et votre mot de passe." if protected else None,
         css=couleurs,
-        server_name="127.0.0.1", server_port=7860,
-        inbrowser=True, share=False,
+        server_name="127.0.0.1", server_port=port,
+        inbrowser=not managed, share=False,
         allowed_paths=[str(OUTPUT.resolve()), str(projets_montage.assets().resolve()), str(exchanges.resolve())],
         show_error=True,
     )
