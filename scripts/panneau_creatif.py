@@ -75,8 +75,8 @@ def installer(gr):
             except (ValueError,OSError,KeyError,TypeError) as exc:
                 raise gr.Error(str(exc)) from None
         refresh.click(detect,outputs=[model,image,music,video,asr,critic],api_visibility="private")
-        compare.click(lambda d,i,a,v,l,s,pv,w:{q:m.estimate(q,d,i,a,v,l,s,pv,w) for q in m.STRATEGIES},
-                      [duration,image,music,video,model,chant,personal,asr],estimates,api_visibility="private")
+        compare.click(lambda d,i,a,v,l,s,pv,w,cm,ar:{q:m.estimate(q,d,i,a,v,l,s,pv,w,cm,ar) for q in m.STRATEGIES},
+                      [duration,image,music,video,model,chant,personal,asr,critic,repair],estimates,api_visibility="private")
         launch.click(run,[brief,model,strategy,duration,chant,image,music,video,consent,personal,asr,critic,repair],
                      [job,status,product],concurrency_id="creative",concurrency_limit=1,trigger_mode="once",api_visibility="private")
         reload.click(lambda:gr.update(choices=m.list_missions()),outputs=job,api_visibility="private")

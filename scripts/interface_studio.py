@@ -259,6 +259,8 @@ def creer_interface():
             panneau_voix_afrique.installer(gr)
             import panneau_conseil_qualite
             panneau_conseil_qualite.installer(gr)
+            import panneau_recette
+            panneau_recette.installer(gr)
     return demo
 
 
