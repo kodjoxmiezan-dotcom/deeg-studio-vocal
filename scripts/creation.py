@@ -167,8 +167,17 @@ def generate_image(prompt, seed, mode="Automatique local"):
                         generator=torch.Generator().manual_seed(int(seed)))
     if result.nsfw_content_detected and result.nsfw_content_detected[0]:
         raise ValueError("Image non disponible.")
+    return result.images[0]
+
+
+def illustrer(prompt, seed, mode="Automatique local", consent=False):
+    if mode == "Serveur GPU distant":
+        import serveur_hybride
+        image = serveur_hybride.image(prompt, seed, consent)
+    else:
+        image = generate_image(prompt, seed, mode)
     path = destination("images", "png")
-    result.images[0].save(path)
+    image.save(path)
     return str(path)
 
 
