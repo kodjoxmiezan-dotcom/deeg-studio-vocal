@@ -154,7 +154,8 @@ def execute(key):
     t=time.monotonic()
     spec=rec["spec"];n=rec["count"];total=rec["duration"]
     try:
-        plan=stage(rec,"scenariste",lambda:planner.plan(rec["brief"],rec["model"],n,total,rec["chant"]))
+        reviewed=stage(rec,"scenariste_et_critique",lambda:planner.reviewed_plan(rec["brief"],rec["model"],n,total,rec["chant"]))
+        plan=reviewed["plan"]
         # Sequential GPU tasks avoid overcommitting VRAM.
         assets=[]
         for i,scene in enumerate(plan["scenes"]):
