@@ -1,0 +1,2 @@
+onnxruntime>=1.20,<2
+# Installer Demucs séparément dans un environnement compatible avec PyTorch.
