@@ -82,3 +82,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 05 B : CI réussie (50076999027).
 - Pool de 8 serveurs privés configurés, diagnostics consentis, génération image parallèle, réservations persistantes et classement par temps mesurés. Atelier et réalisateur raccordés, tests du lot à vérifier.
 - Pas de GPU physique distant qualifié, de verrou global ou de répartition audio/vidéo. 05 C, 04 H et 06–07 restent ouverts. Voir GUIDE_POOL_CALCUL.md.
+
+## Lot 06 A — client Web mobile
+- 04 G.3 : CI réussie (50078113523).
+- Client Web responsive, publication explicite de MP4, accès par jeton et TLS, décision distante liée à SHA-256, application locale contrôlée et retrait. Tests du nouveau lot à vérifier.
+- Pas de lancement distant de missions, de PWA installable ni d'APK/EXE/DMG/iOS natifs. Essais physiques et lots 04 D ter/E/F.2/G.4/H, 05 C, 06 B et 07 restent ouverts. Voir GUIDE_CLIENT_MOBILE.md.
