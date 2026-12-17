@@ -173,3 +173,7 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - PED.03 : recette réussie (50122935387).
 - Bibliothèque de salles multiangles, copie au projet, distribution secondaire et références de plans ; parcours local avec vidéos de toutes les phases, banque validée, exercices et tuteur, contrôle des empreintes et approbation humaine. Tests à vérifier.
 - Pas de génération de classe collective, ambiance, gestes, éducateurs, diffusion réseau ou application apprenant autonome ; aucun EXE. Voir GUIDE_CLASSE_APPRENANT.md.
+
+## PED.05 — Activités filmées et export
+- Connecteur local classroom sur référence de scène fournie, soumission unique et validation du plan, quatre familles complémentaires, export ZIP HTML des parcours approuvés avec vidéos et corrections hors ligne. Tests à vérifier.
+- Pas de moteur classroom réel qualifié, de composition automatique de scènes ni d'ambiance sonore, de tuteur embarqué ou d'EXE. Voir GUIDE_PEDAGOGIE_EXPORT.md.
