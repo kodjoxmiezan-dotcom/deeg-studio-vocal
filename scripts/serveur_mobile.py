@@ -8,6 +8,7 @@ import ssl
 from pathlib import Path
 from http.server import BaseHTTPRequestHandler, HTTPServer
 import validation_mobile as v
+import pilotage_mobile as pilot
 import collaboration as share
 
 PAGE=Path(__file__).with_name("client_mobile.html")
@@ -42,6 +43,10 @@ def server(host,port,secret,cert=None,keyfile=None):
                 data=PAGE.read_bytes()
                 self.headers_for(200,"text/html; charset=utf-8",len(data));self.wfile.write(data);return
             if not self.auth():return
+            if self.path=="/api/options":
+                self.reply(200,pilot.options());return
+            if self.path=="/api/missions":
+                self.reply(200,pilot.listing());return
             if self.path=="/api/reviews":
                 self.reply(200,v.public_items());return
             match=re.fullmatch(r"/api/reviews/([a-f0-9]{32})/video",self.path)
@@ -57,6 +62,16 @@ def server(host,port,secret,cert=None,keyfile=None):
                 except OSError:pass
         def do_POST(self):
             if not self.auth():return
+            if self.path in ("/api/missions","/api/estimate"):
+                try:
+                    n=int(self.headers.get("Content-Length","0"))
+                    if not 0<n<=16000:raise ValueError()
+                    x=json.loads(self.rfile.read(n))
+                    result=pilot.submit(x) if self.path=="/api/missions" else pilot.estimate(x)
+                    self.reply(200,result)
+                except (ValueError,OSError,TypeError,KeyError):
+                    self.reply(400,{"error":"Demande refusée ou non confirmée. Vérifiez le suivi avant toute nouvelle demande."})
+                return
             match=re.fullmatch(r"/api/reviews/([a-f0-9]{32})/decision",self.path)
             if not match:self.reply(404,{"error":"Route inconnue."});return
             try:

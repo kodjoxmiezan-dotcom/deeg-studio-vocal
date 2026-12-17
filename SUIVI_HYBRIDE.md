@@ -87,3 +87,9 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 04 G.3 : CI réussie (50078113523).
 - Client Web responsive, publication explicite de MP4, accès par jeton et TLS, décision distante liée à SHA-256, application locale contrôlée et retrait. Tests du nouveau lot à vérifier.
 - Pas de lancement distant de missions, de PWA installable ni d'APK/EXE/DMG/iOS natifs. Essais physiques et lots 04 D ter/E/F.2/G.4/H, 05 C, 06 B et 07 restent ouverts. Voir GUIDE_CLIENT_MOBILE.md.
+
+## Lots 06 B / 04 H — pilotage mobile et fournisseur gratuit
+- 06 A : CI réussie (50079832604).
+- 06 B : demandes créatives via presets locaux, estimation, suivi, corrections sous forme de nouvelle mission et file persistante, contrôle d'idempotence. Tests du lot à vérifier.
+- 04 H : connecteur SDXL-Lightning Cloudflare manuel désactivé par défaut, confirmation quotidienne du plan Free, plafond local de trois tentatives, blocage sur erreur, aucun repli facturable. Plan réel non vérifié, aucun appel externe effectué.
+- Films mobiles, publication automatique, PWA et clients natifs, GPU physiques, catalogue vocal et qualification artistique restent ouverts. Voir GUIDE_PILOTAGE_MOBILE.md.
