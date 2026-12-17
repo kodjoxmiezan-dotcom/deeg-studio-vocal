@@ -13,7 +13,7 @@ from PIL import Image, ImageDraw, ImageFont
 
 OUT = Path(__file__).resolve().parents[1] / "sorties-video-local"
 MODEL = OUT.parent / ".modeles" / "sd-turbo"
-TYPES = {"Audio": {".mp3", ".wav"}, "Images": {".png", ".jpg", ".webp"},
+TYPES = {"Audio": {".mp3", ".wav"}, "Images": {".png", ".jpg", ".jpeg", ".webp"},
          "Vidéos": {".mp4"}, "Documents": {".srt", ".txt", ".json"}}
 PALETTES = {"Lagune": ("#103a41", "#137570", "#64bca4", "#ffb36f"),
             "Crépuscule": ("#30254a", "#704572", "#cf727b", "#ffcd80"),
