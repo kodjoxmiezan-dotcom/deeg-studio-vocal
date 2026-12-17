@@ -15,6 +15,7 @@ import urllib.request
 from pathlib import Path
 from zipfile import ZipFile
 from setup_studio import install, payload
+from protection_studio import write_password, verify
 
 DOWNLOADS={
  "uv":("https://github.com/astral-sh/uv/releases/download/0.9.30/uv-x86_64-pc-windows-msvc.zip",
@@ -82,7 +83,7 @@ def run(args,root,progress,timeout=3600):
 
 def state(root,status):
     temp=root/(MARKER+".tmp")
-    temp.write_text(json.dumps({"schema":1,"edition":"pilote-07D","status":status,"remaining":REMAINING},ensure_ascii=False),encoding="utf8")
+    temp.write_text(json.dumps({"schema":1,"edition":"pilote-07D","status":status,"payload_sha256":digest(payload()),"remaining":REMAINING},ensure_ascii=False),encoding="utf8")
     os.replace(temp,root/MARKER)
 
 def provision(root,password,progress):
@@ -90,17 +91,19 @@ def provision(root,password,progress):
     if sys.platform!="win32" or platform.machine().lower() not in ("amd64","x86_64"):
         raise ValueError("Cette édition pilote cible Windows x64.")
     if not 10<=len(password)<=128:raise ValueError("Mot de passe de 10 à 128 caractères.")
-    if root.exists():
-        raise ValueError("Choisissez un nouveau dossier vide/non existant. Aucune installation existante n'est écrasée.")
     root.parent.mkdir(parents=True,exist_ok=True)
     if shutil.disk_usage(root.parent).free<8*1024**3:raise ValueError("Au moins 8 Gio libres sont requis pour le socle pilote.")
-    install(payload(),root)
-    state(root,"socle_en_cours")
-    sys.path.insert(0,str(root/"scripts"))
-    try:
-        from protection_studio import write_password
+    if root.exists():
+        try:old=json.loads((root/MARKER).read_text(encoding="utf8"))
+        except (OSError,ValueError):raise ValueError("Dossier existant non reconnu ; aucune modification.")
+        if old.get("edition")!="pilote-07D" or old.get("payload_sha256")!=digest(payload()) or old.get("status") not in ("socle_en_cours","installation_incomplete","socle_verifie_moteurs_restants"):
+            raise ValueError("Installation différente : choisissez un nouveau dossier.")
+        if not verify(root/".studio-auth.json",password):raise ValueError("Mot de passe incorrect ; reprise refusée.")
+        if old["status"]=="socle_verifie_moteurs_restants":return root
+    else:
+        install(payload(),root)
         write_password(root/".studio-auth.json",password)
-    finally:sys.path.pop(0)
+    state(root,"socle_en_cours")
     try:
         bins=root/"runtime"/"bin";cache=root/"cache"
         uv=bins/"uv.exe";extract_exe(download("uv",cache,progress),"uv.exe",uv)
@@ -108,7 +111,8 @@ def provision(root,password,progress):
         for name in ("ffmpeg.exe","ffprobe.exe"):extract_exe(arc,name,bins/name)
         progress("Installation de Python privé")
         run([uv,"python","install","3.11","--no-bin"],root,progress)
-        run([uv,"venv","--managed-python","--python","3.11",root/".venv"],root,progress)
+        if not (root/".venv"/"Scripts"/"python.exe").is_file():
+            run([uv,"venv","--managed-python","--python","3.11",root/".venv"],root,progress)
         py=root/".venv"/"Scripts"/"python.exe"
         progress("Installation des bibliothèques du studio")
         run([uv,"pip","install","--python",py,"--index-url","https://pypi.org/simple",
@@ -133,6 +137,13 @@ def launch(root):
         process=subprocess.Popen([str(py),str(root/"scripts"/"interface_studio.py")],cwd=root,env=env,
               stdout=log,stderr=log,stdin=subprocess.DEVNULL,creationflags=getattr(subprocess,"CREATE_NO_WINDOW",0))
     return process,port
+
+def shortcut(exe):
+    import win32com.client
+    folder=Path(os.environ["APPDATA"])/"Microsoft"/"Windows"/"Start Menu"/"Programs"/"Eboule Studio"
+    folder.mkdir(parents=True,exist_ok=True)
+    link=win32com.client.Dispatch("WScript.Shell").CreateShortcut(str(folder/"Eboule Studio - pilote.lnk"))
+    link.TargetPath=str(exe);link.WorkingDirectory=str(exe.parent);link.Save()
 
 def main():
     import tkinter as tk
@@ -176,7 +187,12 @@ def main():
             try:
                 p=provision(root,secret,lambda msg:events.put(("progress",msg)))
                 exe=p/"EBOULE_STUDIO.exe"
-                if getattr(sys,"frozen",False):shutil.copy2(sys.executable,exe)
+                if getattr(sys,"frozen",False):
+                    shutil.copy2(sys.executable,exe)
+                    import pythoncom
+                    pythoncom.CoInitialize()
+                    try:shortcut(exe)
+                    finally:pythoncom.CoUninitialize()
                 events.put(("done",str(p)))
             except Exception as exc:events.put(("error",str(exc)))
         threading.Thread(target=work,daemon=False).start()
@@ -193,7 +209,12 @@ def main():
                     else:messagebox.showerror("Installation interrompue",msg)
         except queue.Empty:pass
         app.after(150,tick)
-    btn=ttk.Button(panel,text="Installer automatiquement le socle pilote",command=start);btn.pack(fill="x",pady=12)
+    btn=ttk.Button(panel,text="Installer ou reprendre le socle pilote",command=start);btn.pack(fill="x",pady=12)
+    def open_log():
+        log=Path(dest.get())/"installation.log"
+        if log.is_file():os.startfile(log)
+        else:messagebox.showinfo("Journal","Aucun journal disponible.")
+    ttk.Button(panel,text="Consulter le journal",command=open_log).pack(anchor="w")
     app.protocol("WM_DELETE_WINDOW",lambda:messagebox.showinfo("Installation","Une étape est en cours.") if busy else app.destroy())
     app.after(150,tick);app.mainloop()
 
@@ -232,5 +253,8 @@ def desktop():
     app.protocol("WM_DELETE_WINDOW",close);app.mainloop()
 
 if __name__=="__main__":
+    if sys.platform=="win32":
+        import ctypes
+        ctypes.windll.kernel32.SetDllDirectoryW(None)
     if getattr(sys,"frozen",False) and Path(sys.executable).name.lower()=="eboule_studio.exe":desktop()
     else:main()
