@@ -1,5 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-192.png"><meta name="theme-color" content="#123b3b">
 <title>Éboulé Studio — Validation</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#173530;font:16px system-ui,sans-serif}
@@ -13,7 +14,7 @@ h2{font-size:1.15rem;margin:0 0 8px}p{line-height:1.45}small{color:#52645f}#stat
 @media(prefers-color-scheme:dark){body{background:#132420;color:#edf5f1}section,article{background:#203732;border-color:#42615a}small{color:#bbd3ca}button.secondary{background:#203732;color:#fff}input{background:#132420;color:#fff}}
 </style></head><body>
 <header><h1>ÉBOULÉ STUDIO</h1><p>Pilotage et validation des productions</p></header>
-<main><section><label for="token">Jeton privé du studio</label><input id="token" type="password" autocomplete="off" spellcheck="false">
+<main><section><p id="network" role="status"></p><button id="install" hidden>Installer Éboulé Studio</button><small> Sur iPhone ou iPad : utiliser Ajouter à l’écran d’accueil dans Safari.</small></section><section><label for="token">Jeton privé du studio</label><input id="token" type="password" autocomplete="off" spellcheck="false">
 <div class="actions"><button id="connect">Consulter les productions</button><button class="secondary" id="logout">Déconnexion</button></div>
 <p id="status" role="status" aria-live="polite">Connexion au studio requise.</p><small>Le jeton reste en mémoire de cette page. Aucune référence vocale originale n'est consultable ici.</small></section>
 <section id="pilot" hidden><h2>Nouvelle mission</h2>
@@ -97,5 +98,11 @@ $("submit").onclick=async()=>{if(!pending&&!confirm("Confier cette production au
 $("follow").onclick=()=>follow().catch(e=>{$("status").textContent=e.message;});
 $("connect").onclick=async()=>{clear();pending=null;$("pilot").hidden=true;$("missions").replaceChildren();token=$("token").value.trim();$("token").value="";try{await refresh();}catch(e){$("status").textContent=e.message;}};
 $("logout").onclick=()=>{token="";pending=null;$("token").value="";clear();$("pilot").hidden=true;$("missions").replaceChildren();$("brief").value="";$("status").textContent="Déconnecté.";};
+let installEvent=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvent=e;$("install").hidden=false;});
+$("install").onclick=async()=>{if(installEvent){await installEvent.prompt();installEvent=null;$("install").hidden=true;}};
+function network(){$("network").textContent=navigator.onLine?"Réseau détecté — connexion au studio requise.":"Hors réseau — interface seule, aucune production possible.";}
+window.addEventListener("online",network);window.addEventListener("offline",network);network();
+if("serviceWorker" in navigator&&window.isSecureContext)navigator.serviceWorker.register("/mobile-sw.js").catch(()=>{});
 window.addEventListener("pagehide",()=>{token="";clear();});
 </script></body></html>
