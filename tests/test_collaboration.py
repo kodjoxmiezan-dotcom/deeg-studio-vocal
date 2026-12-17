@@ -58,3 +58,29 @@ def test_private_and_tls(tmp_path,monkeypatch):
         c.server("0.0.0.0",0,c.new_token())
     with pytest.raises(ValueError):
         c.remote_catalogue("http://192.168.1.10:7862",c.new_token())
+
+
+def test_https(tmp_path,monkeypatch):
+    import subprocess
+    import shutil
+    import ssl
+    from urllib.error import URLError
+    if not shutil.which("openssl"):
+        pytest.skip("OpenSSL absent")
+    key,_=setup_project(tmp_path,monkeypatch)
+    meta=c.publish(key,True)
+    cert=tmp_path/"cert.pem";private=tmp_path/"key.pem"
+    subprocess.run(["openssl","req","-x509","-newkey","rsa:2048","-nodes","-days","1",
+        "-subj","/CN=localhost","-addext","subjectAltName=IP:127.0.0.1",
+        "-keyout",str(private),"-out",str(cert)],check=True,capture_output=True)
+    secret=c.new_token()
+    srv=c.server("127.0.0.1",0,secret,str(cert),str(private))
+    th=threading.Thread(target=srv.serve_forever,daemon=True);th.start()
+    base=f"https://127.0.0.1:{srv.server_port}"
+    try:
+        with pytest.raises(URLError):
+            c.remote_catalogue(base,secret)
+        assert c.remote_catalogue(base,secret,str(cert))[0]["id"]==meta["id"]
+        assert c.receive(base,secret,meta["id"],True,str(cert))!=key
+    finally:
+        srv.shutdown();srv.server_close();th.join(timeout=5)
