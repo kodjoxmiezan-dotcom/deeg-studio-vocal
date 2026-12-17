@@ -15,6 +15,7 @@ def installer(gr):
         with gr.Row():
             course=gr.File(label="Contenu du cours",file_types=[".docx",".pdf",".txt",".md"],type="filepath")
             template=gr.File(label="Modèle de fiche pédagogique",file_types=[".docx",".pdf",".txt",".md"],type="filepath")
+        rooms=gr.File(label="Références de salles de classe (facultatif, six images)",file_count="multiple",file_types=[".png",".jpg",".jpeg",".webp"],type="filepath")
         consent=gr.Checkbox(value=False,label="Autoriser le traitement local des documents.")
         project=gr.Dropdown(p.projects(),label="Projets pédagogiques enregistrés")
         status=gr.Markdown("Aucun projet sélectionné.")
@@ -22,7 +23,7 @@ def installer(gr):
         def create(*args):
             r=p.create(*args)
             return gr.update(choices=p.projects(),value=r["id"]),"Sources enregistrées.",r["sources"]
-        gr.Button("Créer le projet pédagogique",variant="primary").click(create,[title,discipline,level,course,template,consent],[project,status,sources],api_visibility="private")
+        gr.Button("Créer le projet pédagogique",variant="primary").click(create,[title,discipline,level,course,template,consent,rooms],[project,status,sources],api_visibility="private")
         model=gr.Dropdown([],label="Agent pédagogique local (Ollama)")
         def refresh():
             try:return gr.update(choices=planner.models())
@@ -36,10 +37,15 @@ def installer(gr):
             names,rows=p.analyze(k,m)
             return names,rows,False
         gr.Button("Analyser le modèle").click(analyze,[project,model],[rubrics,evidence,confirmed],api_visibility="private",concurrency_id="pedagogy",concurrency_limit=1)
-        draft=gr.Code(language="json",label="Fiche et déroulement actif — modifiables",lines=18)
-        gr.Button("Produire la fiche pédagogique",variant="primary").click(p.draft,[project,model,rubrics,confirmed],draft,api_visibility="private",concurrency_id="pedagogy",concurrency_limit=1)
-        gr.HTML('<div class="studio-step"><h3>3 · Préparer la classe et la narration</h3><p>Questionnement, réponse partielle, relance, construction collective, prise de notes et exercices.</p></div>')
+        preview=gr.Markdown("La fiche apparaîtra ici après génération.")
+        with gr.Accordion("Édition structurée de la fiche et des phases",open=False):
+            draft=gr.Code(language="json",label="Fiche et déroulement actif — modifiables",lines=18)
+        def prepare(k,m,r,ok):
+            raw=p.draft(k,m,r,ok)
+            return raw,p.preview(raw),False
         approve=gr.Checkbox(value=False,label="Je valide pédagogiquement cette fiche et ses réponses attendues.")
+        gr.Button("Produire la fiche pédagogique",variant="primary").click(prepare,[project,model,rubrics,confirmed],[draft,preview,approve],api_visibility="private",concurrency_id="pedagogy",concurrency_limit=1)
+        gr.HTML('<div class="studio-step"><h3>3 · Préparer la classe et la narration</h3><p>Questionnement, réponse partielle, relance, construction collective, prise de notes et exercices.</p></div>')
         narration=gr.Dataframe(headers=["Phase","Intervenant","Action","Texte / indication"],datatype=["number","str","str","str"],interactive=False,wrap=True)
         def accept(k,d,ok):
             rows=p.approve(k,d,ok)
@@ -49,12 +55,12 @@ def installer(gr):
         script_file=gr.File(label="Fiche de narration structurée (JSON)",interactive=False)
         gr.Button("Exporter les documents validés").click(p.export,project,[fiche_file,script_file],api_visibility="private")
         def load(k):
-            if not k:return "",[], "", "",False,False,[]
+            if not k:return "",[], "", "",False,False,[],""
             r=p.read(k)
             x=r.get("approved") or r.get("draft")
             rows=p.narration(r) if r.get("approved") else []
-            return r["state"],r["sources"],"\n".join(r.get("rubrics",[])),json.dumps(x,ensure_ascii=False,indent=2) if x else "",False,False,[[a["phase"],a["role"],a["action"],a["texte"]] for a in rows]
-        project.change(load,project,[status,sources,rubrics,draft,confirmed,approve,narration],api_visibility="private")
+            return r["state"],r["sources"],"\n".join(r.get("rubrics",[])),json.dumps(x,ensure_ascii=False,indent=2) if x else "",False,False,[[a["phase"],a["role"],a["action"],a["texte"]] for a in rows],p.preview(json.dumps(x,ensure_ascii=False)) if x else ""
+        project.change(load,project,[status,sources,rubrics,draft,confirmed,approve,narration,preview],api_visibility="private")
         gr.HTML('<div class="studio-step"><h3>4 · Comprendre, s’exercer et progresser</h3><p>Prototype du tuteur sur la fiche validée. Les exercices proposés doivent être vérifiés avant une diffusion scolaire.</p></div>')
         question=gr.Textbox(label="Question de l’apprenant",lines=2)
         explanation=gr.Textbox(label="Explication et feedback",lines=5,interactive=False)
