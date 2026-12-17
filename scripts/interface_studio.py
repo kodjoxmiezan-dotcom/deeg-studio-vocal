@@ -132,135 +132,140 @@ def creer_interface():
     if source_initiale and not Path(source_initiale).is_file():
         source_initiale = ""
     import tableau
+    import navigation_studio as nav
     with gr.Blocks(title="Éboulé Studio") as demo:
         gr.HTML('<header class="signature"><b>é</b><div><h1>Éboulé Studio</h1>'
                 '<span>Voix, image, musique et vidéo</span></div></header>')
-        with gr.Tabs(selected="home") as tabs:
-            with gr.Tab("Accueil", id="home"):
-                library_button = tableau.accueil(gr, tabs)
-            import atelier_montage
-            atelier_montage.installer(gr)
-            with gr.Tab("Voix et narration", id="voix"):
-                gr.Markdown(
-                    "**Mode local uniquement :** la vidéo de référence reste sur votre "
-                    "ordinateur. Le premier usage peut nécessiter le téléchargement "
-                    "du modèle Chatterbox Multilingual V3. "
-                    "**Aucun modèle indépendant n'est entraîné.**"
-                )
-                with gr.Row():
-                    with gr.Column(scale=1):
-                        audio = gr.File(
-                            label="1. Sélectionner la vidéo originale (20 s) ou un fichier audio",
-                            file_types=[".mp4", ".mov", ".wav", ".mp3", ".m4a", ".aac"],
-                            type="filepath",
-                            value=source_initiale or None,
-                        )
-                        debut = gr.Slider(0, 60, value=0, step=1,
-                                          label="Début de l'extrait de référence (10 s)")
-                        vitesse = gr.Slider(60, 130, value=85, step=5,
-                                            label="Vitesse de lecture (%)")
-                        voix_preferentielle = gr.Checkbox(value=bool(styles_voix.available()), label="Utiliser ma voix préférentielle enregistrée")
-                        style_personnel = gr.Radio([("Automatique","auto"),("Calme et posée","calme"),("Animateur de jeu","animation")],value="auto",label="Style de ma voix")
-                        consentement = gr.Checkbox(
-                            label="Je dispose des droits nécessaires pour reproduire cette voix.",
-                            value=False,
-                        )
-                    with gr.Column(scale=2):
-                        texte = gr.Textbox(
-                            label="2. Texte de la narration (500 caractères maximum)",
-                            lines=5, max_lines=8, value=TEXTE_DEFAUT,
-                            max_length=500,
+        with gr.Row(elem_classes=["studio-shell"]):
+            controls=nav.navigation(gr)
+            with gr.Column(scale=4,min_width=300,elem_classes=["studio-main"]):
+                with gr.Tabs(selected="home",elem_id="studio-workspace") as tabs:
+                    with gr.Tab("Accueil", id="home"):
+                        library_button = nav.accueil(gr, tabs)
+                    import atelier_montage
+                    atelier_montage.installer(gr)
+                    with gr.Tab("Voix et narration", id="voix"):
+                        gr.Markdown(
+                            "**Mode local uniquement :** la vidéo de référence reste sur votre "
+                            "ordinateur. Le premier usage peut nécessiter le téléchargement "
+                            "du modèle Chatterbox Multilingual V3. "
+                            "**Aucun modèle indépendant n'est entraîné.**"
                         )
                         with gr.Row():
-                            btn_diagnostic = gr.Button("🔍 Vérifier la référence")
-                            btn_previsualisation = gr.Button("▶ Écouter les 10 secondes choisies")
-                            btn_generer = gr.Button("🎧 Générer la narration", variant="primary")
-                        resultat = gr.Markdown("Lancez un diagnostic ou la synthèse.")
-                        diagnostic = gr.JSON(label="Rapport technique")
-                        previsualisation = gr.Audio(label="Référence choisie : écouter avant génération", interactive=False)
-                with gr.Row():
-                    ecoute = gr.Audio(label="Écouter la narration produite",
-                                      interactive=False)
-                    fichiers = gr.File(label="Télécharger MP3, WAV, SRT et rapport",
-                                       file_count="multiple")
-                btn_diagnostic.click(
-                    fn=diagnostiquer,
-                    inputs=[audio, texte, debut, vitesse],
-                    outputs=[diagnostic],
-                )
-                btn_previsualisation.click(
-                    fn=previsualiser_reference,
-                    inputs=[audio, debut],
-                    outputs=[resultat, previsualisation, diagnostic],
-                    concurrency_limit=1,
-                )
-                btn_generer.click(
-                    fn=generer,
-                    inputs=[audio, texte, debut, vitesse, consentement, voix_preferentielle, style_personnel],
-                    outputs=[resultat, ecoute, fichiers, diagnostic],
-                    concurrency_limit=1,
-                )
-                gr.Markdown(
-                    "📌 **Conseil :** privilégiez dix secondes de parole claire sans "
-                    "musique. Si la génération échoue sur un ordinateur sans GPU, "
-                    "essayez une phrase plus courte. Les résultats sont conservés dans "
-                    "le dossier local `sorties-video-local/`."
-                )
-            with gr.Tab("LTX 2.5", id="ltx"):
-                from ltx_studio import panel
-                gr.Markdown(tableau.statut("LTX_API_KEY"))
-                panel(gr)
-            with gr.Tab("PixVerse", id="pix"):
-                tableau.panneau_pix(gr)
-            with gr.Tab("Podcast", id="pod"):
-                tableau.panneau_podcast(gr)
-            import ateliers
-            reload_list, filters, fields = ateliers.installer(gr, tabs)
-            library_button.then(reload_list, filters, fields, api_visibility="private")
-            import panneau_hybride
-            panneau_hybride.installer(gr)
-            import panneau_comfy
-            panneau_comfy.installer(gr)
-            import panneau_transcription
-            panneau_transcription.installer(gr)
-            import panneau_multipiste
-            panneau_multipiste.installer(gr)
-            import panneau_retouches
-            panneau_retouches.installer(gr)
-            import panneau_missions
-            panneau_missions.installer(gr)
-            import panneau_creatif
-            panneau_creatif.installer(gr)
-            import panneau_heritage_voix
-            panneau_heritage_voix.installer(gr)
-            import panneau_dialogues
-            panneau_dialogues.installer(gr)
-            import panneau_cinema
-            panneau_cinema.installer(gr)
-            import panneau_file_missions
-            panneau_file_missions.installer(gr)
-            import panneau_collaboration
-            panneau_collaboration.installer(gr)
-            import panneau_equipes
-            panneau_equipes.installer(gr)
-            import panneau_pool
-            panneau_pool.installer(gr)
-            import panneau_mobile
-            panneau_mobile.installer(gr)
-            import panneau_gratuit
-            panneau_gratuit.installer(gr)
-            import panneau_danse
-            panneau_danse.installer(gr)
-            import panneau_assistant_moteurs
-            panneau_assistant_moteurs.installer(gr)
-            import panneau_montage_musical
-            panneau_montage_musical.installer(gr)
-            import panneau_voix_afrique
-            panneau_voix_afrique.installer(gr)
-            import panneau_conseil_qualite
-            panneau_conseil_qualite.installer(gr)
-            import panneau_recette
-            panneau_recette.installer(gr)
+                            with gr.Column(scale=1):
+                                audio = gr.File(
+                                    label="1. Sélectionner la vidéo originale (20 s) ou un fichier audio",
+                                    file_types=[".mp4", ".mov", ".wav", ".mp3", ".m4a", ".aac"],
+                                    type="filepath",
+                                    value=source_initiale or None,
+                                )
+                                debut = gr.Slider(0, 60, value=0, step=1,
+                                                  label="Début de l'extrait de référence (10 s)")
+                                vitesse = gr.Slider(60, 130, value=85, step=5,
+                                                    label="Vitesse de lecture (%)")
+                                voix_preferentielle = gr.Checkbox(value=bool(styles_voix.available()), label="Utiliser ma voix préférentielle enregistrée")
+                                style_personnel = gr.Radio([("Automatique","auto"),("Calme et posée","calme"),("Animateur de jeu","animation")],value="auto",label="Style de ma voix")
+                                consentement = gr.Checkbox(
+                                    label="Je dispose des droits nécessaires pour reproduire cette voix.",
+                                    value=False,
+                                )
+                            with gr.Column(scale=2):
+                                texte = gr.Textbox(
+                                    label="2. Texte de la narration (500 caractères maximum)",
+                                    lines=5, max_lines=8, value=TEXTE_DEFAUT,
+                                    max_length=500,
+                                )
+                                with gr.Row():
+                                    btn_diagnostic = gr.Button("🔍 Vérifier la référence")
+                                    btn_previsualisation = gr.Button("▶ Écouter les 10 secondes choisies")
+                                    btn_generer = gr.Button("🎧 Générer la narration", variant="primary")
+                                resultat = gr.Markdown("Lancez un diagnostic ou la synthèse.")
+                                diagnostic = gr.JSON(label="Rapport technique")
+                                previsualisation = gr.Audio(label="Référence choisie : écouter avant génération", interactive=False)
+                        with gr.Row():
+                            ecoute = gr.Audio(label="Écouter la narration produite",
+                                              interactive=False)
+                            fichiers = gr.File(label="Télécharger MP3, WAV, SRT et rapport",
+                                               file_count="multiple")
+                        btn_diagnostic.click(
+                            fn=diagnostiquer,
+                            inputs=[audio, texte, debut, vitesse],
+                            outputs=[diagnostic],
+                        )
+                        btn_previsualisation.click(
+                            fn=previsualiser_reference,
+                            inputs=[audio, debut],
+                            outputs=[resultat, previsualisation, diagnostic],
+                            concurrency_limit=1,
+                        )
+                        btn_generer.click(
+                            fn=generer,
+                            inputs=[audio, texte, debut, vitesse, consentement, voix_preferentielle, style_personnel],
+                            outputs=[resultat, ecoute, fichiers, diagnostic],
+                            concurrency_limit=1,
+                        )
+                        gr.Markdown(
+                            "📌 **Conseil :** privilégiez dix secondes de parole claire sans "
+                            "musique. Si la génération échoue sur un ordinateur sans GPU, "
+                            "essayez une phrase plus courte. Les résultats sont conservés dans "
+                            "le dossier local `sorties-video-local/`."
+                        )
+                    with gr.Tab("LTX 2.5", id="ltx"):
+                        from ltx_studio import panel
+                        gr.Markdown(tableau.statut("LTX_API_KEY"))
+                        panel(gr)
+                    with gr.Tab("PixVerse", id="pix"):
+                        tableau.panneau_pix(gr)
+                    with gr.Tab("Podcast", id="pod"):
+                        tableau.panneau_podcast(gr)
+                    import ateliers
+                    reload_list, filters, fields = ateliers.installer(gr, tabs)
+                    library_button.then(reload_list, filters, fields, api_visibility="private")
+                    import panneau_hybride
+                    panneau_hybride.installer(gr)
+                    import panneau_comfy
+                    panneau_comfy.installer(gr)
+                    import panneau_transcription
+                    panneau_transcription.installer(gr)
+                    import panneau_multipiste
+                    panneau_multipiste.installer(gr)
+                    import panneau_retouches
+                    panneau_retouches.installer(gr)
+                    import panneau_missions
+                    panneau_missions.installer(gr)
+                    import panneau_creatif
+                    panneau_creatif.installer(gr)
+                    import panneau_heritage_voix
+                    panneau_heritage_voix.installer(gr)
+                    import panneau_dialogues
+                    panneau_dialogues.installer(gr)
+                    import panneau_cinema
+                    panneau_cinema.installer(gr)
+                    import panneau_file_missions
+                    panneau_file_missions.installer(gr)
+                    import panneau_collaboration
+                    panneau_collaboration.installer(gr)
+                    import panneau_equipes
+                    panneau_equipes.installer(gr)
+                    import panneau_pool
+                    panneau_pool.installer(gr)
+                    import panneau_mobile
+                    panneau_mobile.installer(gr)
+                    import panneau_gratuit
+                    panneau_gratuit.installer(gr)
+                    import panneau_danse
+                    panneau_danse.installer(gr)
+                    import panneau_assistant_moteurs
+                    panneau_assistant_moteurs.installer(gr)
+                    import panneau_montage_musical
+                    panneau_montage_musical.installer(gr)
+                    import panneau_voix_afrique
+                    panneau_voix_afrique.installer(gr)
+                    import panneau_conseil_qualite
+                    panneau_conseil_qualite.installer(gr)
+                    import panneau_recette
+                    panneau_recette.installer(gr)
+            nav.connect(gr,tabs,controls).then(reload_list,filters,fields,api_visibility="private")
     return demo
 
 
