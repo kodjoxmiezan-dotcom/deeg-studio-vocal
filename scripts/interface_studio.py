@@ -211,6 +211,8 @@ def creer_interface():
             panneau_hybride.installer(gr)
             import panneau_comfy
             panneau_comfy.installer(gr)
+            import panneau_transcription
+            panneau_transcription.installer(gr)
     return demo
 
 
