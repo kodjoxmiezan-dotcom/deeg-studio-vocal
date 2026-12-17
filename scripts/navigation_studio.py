@@ -3,6 +3,7 @@ import shutil
 from html import escape
 
 GROUPS={
+    "Pédagogie":[("Studio pédagogique intelligent","pedagogie")],
     "Démarrer":[("Accueil","home"),("Mise en service","assistant-moteurs"),("Recette générale","recette-studio")],
     "Créer avec les agents":[("Réalisation autonome","creative"),("Missions IA","missions"),("Suivi des missions","queue-missions")],
     "Images, cinéma et danse":[("Images et affiches","img"),("Génération IA","comfy"),("Personnages et danse","danse"),("Cinéma animé","cinema-anime"),("Avatar illustré","ava"),("Retouches","retouches")],
@@ -17,6 +18,7 @@ CARDS=[
     ("03","danse","Personnages et danse","Composez une distribution ivoirienne, des tenues et des chorégraphies."),
     ("04","edit","Montage et production","Assemblez les images, la musique, la vidéo et les sous-titres."),
     ("05","conseil-qualite","Contrôler et corriger","Examinez une production et remplacez seulement un plan à corriger."),
+    ("07","pedagogie","Studio pédagogique intelligent","Transformez un cours et votre modèle en fiche active, scénario et exercices de remédiation."),
     ("06","mobile-review","Pilotage et validation","Préparez les vidéos à visionner depuis les appareils connectés."),
 ]
 
