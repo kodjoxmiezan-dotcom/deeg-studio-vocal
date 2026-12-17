@@ -207,6 +207,8 @@ def creer_interface():
             import ateliers
             reload_list, filters, fields = ateliers.installer(gr, tabs)
             library_button.then(reload_list, filters, fields, api_visibility="private")
+            import panneau_hybride
+            panneau_hybride.installer(gr)
     return demo
 
 
