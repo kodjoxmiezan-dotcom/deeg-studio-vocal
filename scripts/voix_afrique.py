@@ -36,6 +36,7 @@ def record(key):
     return r,ref
 
 def enroll(key,name,speaker,source,start,rights,adult,commercial,consent):
+    if key not in targets():raise ValueError("Cible vocale inconnue.")
     target=targets()[key]
     if not all(x is True for x in (adult,commercial,consent)):
         raise ValueError("Adulte, droits de clonage et d'exploitation commerciale explicites requis.")
@@ -78,7 +79,7 @@ def qualify(key,consent):
     import qualification_voix as q
     import shutil
     r,ref=resolve(key,False)
-    if r["state"]=="homologuee":raise ValueError("Révoquer explicitement avant une nouvelle qualification.")
+    if r["state"] not in ("importee","a_ecouter"):raise ValueError("Profil homologué ou révoqué ; nouvel accord requis avant tout nouvel essai.")
     audio=cast.synthesize_reference(ref,SAMPLE,100)
     metrics=q.acoustic(audio)
     warnings=[]
