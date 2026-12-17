@@ -1,0 +1,40 @@
+name: Installation graphique Windows pilote
+on:
+  push:
+    branches: [studio-hybrid-installation-integrale]
+    paths: ['clients/installateur/**','scripts/protection_studio.py','.github/workflows/build-installation-graphique.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pyinstaller==6.11.1 pywin32 pytest
+      - run: python -m pytest -q tests/test_setup_graphique.py
+      - run: python clients/installateur/pack_payload.py --graphique
+      - run: python -m PyInstaller --noconfirm --clean --onefile --windowed --paths scripts --hidden-import win32com.client --add-data "clients/installateur/studio-payload.zip;." --name EBOULE_STUDIO_SETUP_GRAPHIQUE_PILOTE clients/installateur/setup_graphique.py
+      - shell: pwsh
+        run: |
+          (Get-FileHash dist/EBOULE_STUDIO_SETUP_GRAPHIQUE_PILOTE.exe -Algorithm SHA256).Hash + "  EBOULE_STUDIO_SETUP_GRAPHIQUE_PILOTE.exe" | Set-Content dist/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EBOULE-STUDIO-SETUP-GRAPHIQUE-PILOTE
+          path: dist/
+          if-no-files-found: error
+      - name: Essai réel des téléchargements et de la construction du socle
+        shell: pwsh
+        run: |
+          python -c "import sys,os,secrets;from pathlib import Path;sys.path[:0]=['scripts','clients/installateur'];import setup_graphique as s;root=Path(os.environ['RUNNER_TEMP'])/'eboule-install-test';s.provision(root,secrets.token_urlsafe(24),print);assert 'socle_verifie_moteurs_restants' in (root/s.MARKER).read_text(encoding='utf8')"
+      - name: Journal de l'essai Windows
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: JOURNAL-RECETTE-INSTALLATION-WINDOWS
+          path: ${{ runner.temp }}/eboule-install-test/installation.log
+          if-no-files-found: ignore
