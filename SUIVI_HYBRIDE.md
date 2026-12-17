@@ -49,3 +49,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - Lot 04 D/F : CI réussie (50052113820).
 - Deux références réelles reçues et préparées dans un pack privé séparé ; voix calme préférentielle, voix animateur distincte ; aucun audio dans Git.
 - Import ZIP contrôlé, sélection de style dans la narration, casting et compatibilité Seed-VC calme. Installation sur le poste local, essais neuronaux et choix automatique selon mission restent à qualifier.
+
+## Lot 04 F.4 — qualification des styles personnels
+- 04 F.3 : CI réussie (50055983282), pack privé préparé.
+- Agent vocal : choix automatique par indications explicites, choix manuel prioritaire, cinq essais, contrôle acoustique et lexical facultatif, nouvelle tentative technique bornée, rapport local.
+- Synthèse neuronale réelle, écoute et qualification du chant, casting africain et voix historiques à finaliser. Lots 03 bis, 04 D/E/G/H, 05–07 restent ouverts.
