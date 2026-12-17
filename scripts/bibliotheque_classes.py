@@ -73,6 +73,7 @@ def add_to_project(project,room):
 def cast_plan(project,storyboard,room,characters,outfits,consent):
     if consent is not True:raise ValueError("Confirmez les références de décor et les personnages fictifs ou autorisés.")
     x=s.read_storyboard(project,storyboard);decor=load(room)
+    if x.get("room") and x["room"]["sha256"] not in {v["sha256"] for v in decor["views"]}:raise ValueError("La salle choisie ne correspond pas au storyboard validé.")
     if len(characters or [])!=3 or len(set(characters))!=3 or len(outfits or [])!=3:raise ValueError("Trois personnages distincts requis.")
     cast=[]
     for i,(key,outfit) in enumerate(zip(characters,outfits)):
