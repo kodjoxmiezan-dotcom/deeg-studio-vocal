@@ -139,3 +139,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - Tests vocaux (50106060025) et conseil qualité (50107712601) réussis ; installateur Africa Qualité compilé (50107715955, artefact 17140639082).
 - Critique facultative intégrée au directeur créatif, deux corrections locales maximum, conservation des images et du son, reprise persistante, comparaison indicative et validation liée à l'empreinte. Tests du lot à vérifier.
 - Mission de recette documentée ; aucun clip neuronal réel, installation locale ou validation de danse/chant. Les clients mobiles, Wan-Dancer et Mondo génératif restent à raccorder à la boucle. Voir GUIDE_AUTOCORRECTION.md.
+
+## Lots 07 B / 07 C — consolidation
+- 04 E.4 : tests réussis (50108782853).
+- Presets mobiles avec critique et corrections bornées, suivi qualité, idempotence après modification du preset, estimation historique distincte ; dossier de recette avec contrôle des empreintes. Tests à vérifier.
+- Pas de publication automatique, de preuve neuronale physique, de danse ou chant labial réellement générés ; aucune migration Codex. Voir GUIDE_RECETTE_GENERALE.md.
