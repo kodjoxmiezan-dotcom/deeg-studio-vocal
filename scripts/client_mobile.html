@@ -5,17 +5,26 @@
 *{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#173530;font:16px system-ui,sans-serif}
 header{background:#123b3b;color:#fff;padding:24px 20px}header h1{margin:0;font-size:1.6rem}header p{margin:8px 0 0;color:#dce9e7}
 main{max-width:850px;margin:auto;padding:18px}section,article{background:#fff;border:1px solid #d7e1de;border-radius:16px;padding:16px;margin-bottom:14px}
-label{display:block;font-weight:600;margin-bottom:8px}input{width:100%;font:inherit;padding:12px;border:1px solid #829d94;border-radius:8px}
+textarea,select{width:100%;font:inherit;padding:12px;border:1px solid #829d94;border-radius:8px;margin-bottom:10px}label{display:block;font-weight:600;margin-bottom:8px}input{width:100%;font:inherit;padding:12px;border:1px solid #829d94;border-radius:8px}
 button{font:inherit;font-weight:600;min-height:44px;border:1px solid #216d5f;background:#216d5f;color:#fff;border-radius:9px;padding:10px 14px;cursor:pointer}
 button.secondary{background:#fff;color:#173530}button:disabled{opacity:.45;cursor:default}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}video{width:100%;max-height:65vh;background:#111;border-radius:10px;margin-top:12px}
 h2{font-size:1.15rem;margin:0 0 8px}p{line-height:1.45}small{color:#52645f}#status{min-height:1.5em;overflow-wrap:anywhere}
 @media(prefers-color-scheme:dark){body{background:#132420;color:#edf5f1}section,article{background:#203732;border-color:#42615a}small{color:#bbd3ca}button.secondary{background:#203732;color:#fff}input{background:#132420;color:#fff}}
 </style></head><body>
-<header><h1>ÉBOULÉ STUDIO</h1><p>Centre de validation des productions</p></header>
+<header><h1>ÉBOULÉ STUDIO</h1><p>Pilotage et validation des productions</p></header>
 <main><section><label for="token">Jeton privé du studio</label><input id="token" type="password" autocomplete="off" spellcheck="false">
 <div class="actions"><button id="connect">Consulter les productions</button><button class="secondary" id="logout">Déconnexion</button></div>
 <p id="status" role="status" aria-live="polite">Connexion au studio requise.</p><small>Le jeton reste en mémoire de cette page. Aucune référence vocale originale n'est consultable ici.</small></section>
+<section id="pilot" hidden><h2>Nouvelle mission</h2>
+<label for="preset">Production autorisée</label><select id="preset"></select>
+<label for="brief">Votre mission ou corrections</label><textarea id="brief" rows="4" maxlength="2000"></textarea>
+<label for="revision">Réviser un clip (facultatif)</label><select id="revision"><option value="">Nouvelle création</option></select>
+<label for="strategy">Stratégie</label><select id="strategy"></select>
+<label for="duration">Durée finale (secondes)</label><input id="duration" type="number" min="5" max="120" value="20">
+<label><input id="consent" type="checkbox" style="width:auto"> J'autorise la production locale avec les moteurs et voix du preset.</label>
+<div class="actions"><button id="estimate">Estimer</button><button id="submit">Confier aux agents</button><button id="follow" class="secondary">Actualiser le suivi</button></div>
+<p id="estimateResult" role="status"></p><div id="missions"></div></section>
 <div id="list"></div></main>
 <script>
 "use strict";
@@ -59,8 +68,34 @@ function render(rows){
  a.append(actions,video);$("list").append(a);
  }
 }
-async function refresh(){const current=epoch;const r=await request("/api/reviews");const rows=await r.json();if(current!==epoch)return;render(rows);$("status").textContent="Productions accessibles : "+rows.length;}
-$("connect").onclick=async()=>{clear();token=$("token").value.trim();$("token").value="";try{await refresh();}catch(e){$("status").textContent=e.message;}};
-$("logout").onclick=()=>{token="";$("token").value="";clear();$("status").textContent="Déconnecté.";};
+let pending=null;
+function fill(id,values){const el=$(id);el.replaceChildren();for(const [value,label] of values){const o=text("option",label);o.value=value;el.append(o);}}
+function data(){return {id:crypto.randomUUID().replaceAll("-",""),preset:$("preset").value,brief:$("brief").value,strategy:$("strategy").value,duration:Number($("duration").value),consent:$("consent").checked,revision:$("revision").value};}
+async function send(path,x){return (await request(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(x)})).json();}
+async function follow(){
+ const current=epoch, rows=await (await request("/api/missions")).json();
+ if(current!==epoch)return;
+ $("missions").replaceChildren();
+ for(const r of rows){const a=document.createElement("article");a.append(text("h2",r.title),text("p",r.production||r.state));for(const st of r.stages||[])a.append(text("small",st.name+" : "+st.state),document.createElement("br"));$("missions").append(a);}
+}
+async function refresh(){
+ const current=epoch;const r=await request("/api/reviews");const rows=await r.json();if(current!==epoch)return;
+ render(rows);$("status").textContent="Productions accessibles : "+rows.length;
+ const version=epoch;const options=await (await request("/api/options")).json();if(version!==epoch)return;
+ $("pilot").hidden=!options.presets.length;
+ fill("preset",options.presets.map(x=>[x,x]));fill("strategy",options.strategies.map(x=>[x,x]));
+ fill("revision",[["","Nouvelle création"],...rows.filter(x=>x.state==="changes").map(x=>[x.id,x.title])]);
+ if(options.presets.length)await follow();
+}
+$("estimate").onclick=async()=>{try{const x=await send("/api/estimate",data());$("estimateResult").textContent=x.delai_secondes?"Historique : "+x.delai_secondes.join(" à ")+" s (hors attente)":"Durée non calibrée ; "+x.plans+" plans.";}catch(e){$("status").textContent=e.message;}};
+$("submit").onclick=async()=>{if(!pending&&!confirm("Confier cette production aux agents ?"))return;
+ $("submit").disabled=true;
+ try{if(!pending)pending=data();const x=await send("/api/missions",pending);pending=null;$("status").textContent="Demande enregistrée : "+x.state;$("consent").checked=false;await follow();}
+ catch(e){$("status").textContent=e.message+" La même demande est conservée pour vérification ; aucun nouvel identifiant automatique.";}
+ finally{$("submit").disabled=false;}
+};
+$("follow").onclick=()=>follow().catch(e=>{$("status").textContent=e.message;});
+$("connect").onclick=async()=>{clear();pending=null;$("pilot").hidden=true;$("missions").replaceChildren();token=$("token").value.trim();$("token").value="";try{await refresh();}catch(e){$("status").textContent=e.message;}};
+$("logout").onclick=()=>{token="";pending=null;$("token").value="";clear();$("pilot").hidden=true;$("missions").replaceChildren();$("brief").value="";$("status").textContent="Déconnecté.";};
 window.addEventListener("pagehide",()=>{token="";clear();});
 </script></body></html>
