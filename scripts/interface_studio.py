@@ -88,7 +88,8 @@ def generer(
         texte = verifier_texte(texte)
         if voix_preferentielle:
             import voix_privee
-            source = str(voix_privee.preferred(style_personnel))
+            from qualification_voix import choose
+            source = str(voix_privee.preferred(choose(texte, style_personnel)))
             debut = 0.0
         resultat = produire(
             source=_chemin(source),
@@ -159,7 +160,7 @@ def creer_interface():
                         vitesse = gr.Slider(60, 130, value=85, step=5,
                                             label="Vitesse de lecture (%)")
                         voix_preferentielle = gr.Checkbox(value=bool(styles_voix.available()), label="Utiliser ma voix préférentielle enregistrée")
-                        style_personnel = gr.Radio([("Calme et posée","calme"),("Animateur de jeu","animation")],value="calme",label="Style de ma voix")
+                        style_personnel = gr.Radio([("Automatique","auto"),("Calme et posée","calme"),("Animateur de jeu","animation")],value="auto",label="Style de ma voix")
                         consentement = gr.Checkbox(
                             label="Je dispose des droits nécessaires pour reproduire cette voix.",
                             value=False,
