@@ -235,6 +235,8 @@ def creer_interface():
             panneau_heritage_voix.installer(gr)
             import panneau_dialogues
             panneau_dialogues.installer(gr)
+            import panneau_cinema
+            panneau_cinema.installer(gr)
     return demo
 
 
