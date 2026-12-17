@@ -273,6 +273,8 @@ def creer_interface():
                     panneau_capsule_pedagogique.installer(gr)
                     import panneau_classe_apprenant
                     panneau_classe_apprenant.installer(gr)
+                    import panneau_activites_export
+                    panneau_activites_export.installer(gr)
             nav.connect(gr,tabs,controls).then(reload_list,filters,fields,api_visibility="private")
     return demo
 
