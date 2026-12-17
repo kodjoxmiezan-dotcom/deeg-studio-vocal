@@ -3,6 +3,7 @@ import cinema_agents as cinema
 import casting_heritage as cast
 import planificateur_ia as planner
 import benchmark_cinema as bench
+import file_missions as queue
 
 def installer(gr):
     with gr.Tab("Cinéma animé",id="cinema-anime"):
@@ -29,7 +30,7 @@ def installer(gr):
         confirmed=gr.Checkbox(value=False,label="J'ai vérifié qu'aucune autre exécution n'est active.")
         resume=gr.Button("Reprendre le calcul")
         approve=gr.Button("Valider le film")
-        report=gr.JSON(label="Rapport et étapes")
+        report=gr.JSON(label="Rapport et étapes (Consulter pour actualiser)")
         video=gr.Video(label="Film à valider",interactive=False)
         files=gr.File(label="Audio et sous-titres",file_count="multiple",interactive=False)
         def detect():
@@ -44,7 +45,9 @@ def installer(gr):
         def run(*args):
             try:
                 key=cinema.create(*args)
-                return gr.update(choices=cinema.jobs(),value=key),*show(cinema.execute(key))
+                queue.enqueue("cinema",key)
+                queue.start()
+                return gr.update(choices=cinema.jobs(),value=key),*show(cinema.read(key))
             except Exception as exc:
                 raise gr.Error(str(exc)) from None
         refresh.click(detect,outputs=[model,voices,profile],api_visibility="private")
@@ -52,7 +55,10 @@ def installer(gr):
                      api_visibility="private",concurrency_id="cinema",concurrency_limit=1,trigger_mode="once")
         reload.click(lambda:gr.update(choices=cinema.jobs()),outputs=job,api_visibility="private")
         inspect.click(lambda k:show(cinema.read(k)),job,[report,video,files],api_visibility="private")
-        resume.click(lambda k,ok:show(cinema.resume(k,ok)),[job,confirmed],[report,video,files],
+        def manual_resume(k,ok):
+            queue.assert_manual("cinema",k)
+            return show(cinema.resume(k,ok))
+        resume.click(manual_resume,[job,confirmed],[report,video,files],
                      api_visibility="private",concurrency_id="cinema",concurrency_limit=1,trigger_mode="once")
         approve.click(lambda k:show(cinema.validate(k)),job,[report,video,files],
                      api_visibility="private",concurrency_id="cinema",concurrency_limit=1)
