@@ -106,3 +106,53 @@ def report(network=False):
        "moteurs":engines,"alertes":warnings,"note":"Détection de prérequis uniquement. Ni installation, ni preuve de génération, ni garantie de licence commerciale."}
     target=root()/"dernier-diagnostic.json";comfy.write_json(target,r)
     return r,str(target)
+
+
+def smoke(kind,model="",voice="",consent=False):
+    """Explicitly run an individual local test, no download or automatic fallback."""
+    if consent is not True:raise ValueError("Autorisez ce test local.")
+    import montage as m
+    import projets_montage as pm
+    import cinema_agents as cinema
+    from uuid import uuid4
+    start=time.monotonic()
+    target=None
+    result={"id":uuid4().hex,"moteur":kind,"date_unix":time.time(),"etat":"echec"}
+    try:
+        if kind=="ffmpeg":
+            target=c.destination("qualification-ffmpeg","mp4")
+            m.run(["ffmpeg","-nostdin","-v","error","-f","lavfi","-i","testsrc2=size=320x240:rate=25","-f","lavfi","-i","sine=frequency=440:sample_rate=48000","-t","2","-c:v","libx264","-pix_fmt","yuv420p","-c:a","aac",str(target)])
+            result["details"]={"video_seconds":cinema.probe(target,"video"),"audio_seconds":cinema.probe(target,"audio")}
+            cinema.check_clip(target,2)
+        elif kind=="ollama":
+            import planificateur_ia as planner
+            if model not in planner.models():raise ValueError("Modèle local téléchargé requis.")
+            plan=planner.plan("Clip instrumental de cinq secondes : deux plans d'un paysage ivoirien contemporain.",model,2,5,False)
+            target=c.destination("qualification-ollama","json")
+            comfy.write_json(target,plan)
+            result["details"]={"model":model,"plans":len(plan["scenes"])}
+        elif kind=="sd":
+            from PIL import Image
+            target=c.illustrer("Photorealistic peaceful contemporary Ivorian city garden, flowering trees, daylight, no text",42,"Automatique local",False)
+            with Image.open(target) as im:
+                im.verify()
+            result["details"]={"mode":"local"}
+        elif kind=="chatterbox":
+            import qualification_voix as q
+            if voice not in dict((key,label) for label,key in casting.choices()):
+                raise ValueError("Référence autorisée non disponible.")
+            target=casting.speak(voice,"Bienvenue dans Éboulé Studio. Ensemble, faisons vivre nos idées.",True)
+            result["details"]=q.acoustic(target)
+            if result["details"]["rms_dbfs"]< -45:raise ValueError("Audio trop faible.")
+        else:
+            raise ValueError("Essai non pris en charge.")
+        result.update(etat="sortie_produite",sha256=pm.digest(target),octets=Path(target).stat().st_size,
+                      note="Production technique réelle sur cette installation ; qualité artistique et identité à écouter/visionner.")
+    except Exception as exc:
+        result["erreur"]=type(exc).__name__
+        result["note"]="Essai non confirmé ; aucun moteur de substitution ni téléchargement automatique."
+        target=None
+    result["secondes"]=round(time.monotonic()-start,2)
+    report_path=root()/("essai-"+result["id"]+".json")
+    comfy.write_json(report_path,result)
+    return result,str(target) if target else None,str(report_path)
