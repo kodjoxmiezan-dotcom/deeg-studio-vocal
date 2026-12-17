@@ -265,6 +265,8 @@ def creer_interface():
                     panneau_conseil_qualite.installer(gr)
                     import panneau_recette
                     panneau_recette.installer(gr)
+                    import panneau_pedagogique
+                    panneau_pedagogique.installer(gr)
             nav.connect(gr,tabs,controls).then(reload_list,filters,fields,api_visibility="private")
     return demo
 
