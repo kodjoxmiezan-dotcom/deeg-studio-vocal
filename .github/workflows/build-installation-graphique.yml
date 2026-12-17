@@ -30,11 +30,13 @@ jobs:
       - name: Essai réel des téléchargements et de la construction du socle
         shell: pwsh
         run: |
-          python -c "import sys,os,secrets;from pathlib import Path;sys.path[:0]=['scripts','clients/installateur'];import setup_graphique as s;root=Path(os.environ['RUNNER_TEMP'])/'eboule-install-test';s.provision(root,secrets.token_urlsafe(24),print);assert 'socle_verifie_moteurs_restants' in (root/s.MARKER).read_text(encoding='utf8')"
+          python clients/installateur/recette_windows.py
       - name: Journal de l'essai Windows
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: JOURNAL-RECETTE-INSTALLATION-WINDOWS
-          path: ${{ runner.temp }}/eboule-install-test/installation.log
+          path: |
+            ${{ runner.temp }}/eboule-install-test/installation.log
+            ${{ runner.temp }}/eboule-install-test/studio.log
           if-no-files-found: ignore
