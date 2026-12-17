@@ -91,7 +91,7 @@ def approve(key,mission,raw,confirmed):
         x=read(key,mission);verify_project(x)
         if x["state"]!="fiche_a_valider":raise ValueError("Étape non disponible.")
         p.approve(key,raw,True);x["project_sha256"]=project_seal(p.read(key))
-        x["fiche_sha256"]=s.fingerprint(s.approved(key))
+        x["fiche_sha256"]=s.fingerprint(s.approved(key));x["draft"]=raw
         transition(x,"fiche_validee","Fiche approuvée. Préparation des livrables autorisée à la demande.")
         return x
 def prepare(key,mission,teacher,room,pace,thinking,count,consent):
@@ -121,7 +121,7 @@ def finalize(key,mission,quiz,complement,confirmed):
         extra.check(json.loads(complement),r["content"]["cours"])
         signature=seal([quiz,complement])
         if x.get("review_sha256") and x["review_sha256"]!=signature:raise ValueError("Validation déjà commencée avec d'autres textes.")
-        x["review_sha256"]=signature;transition(x,"validation_en_cours","Enregistrement des livrables approuvés.")
+        x.update(review_sha256=signature,quiz=quiz,extra=complement);transition(x,"validation_en_cours","Enregistrement des livrables approuvés.")
         if "story_path" not in x:
             _,x["story_path"]=s.validate(key,x["storyboard"],True);save(x)
         if "bank" not in x:x["bank"]=ex.approve(key,quiz,True);save(x)
