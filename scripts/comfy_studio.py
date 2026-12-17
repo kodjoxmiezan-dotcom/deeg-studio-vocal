@@ -94,7 +94,7 @@ def profile(name):
     for node in x["graph"].values():
         if not isinstance(node,dict) or not isinstance(node.get("class_type"),str) or not isinstance(node.get("inputs"),dict):
             raise ValueError("Export JSON API ComfyUI requis, pas le JSON visuel.")
-    if not isinstance(x.get("bindings"),dict) or not set(x["bindings"]) <= {"prompt","lyrics","seed","duration","reference"}:
+    if not isinstance(x.get("bindings"),dict) or not set(x["bindings"]) <= {"prompt","lyrics","seed","duration","reference","audio_reference"}:
         raise ValueError("Paramètres du profil invalides.")
     for field, refs in x["bindings"].items():
         if isinstance(refs,list) and len(refs)==2 and isinstance(refs[0],str):
@@ -189,13 +189,42 @@ def upload_reference(mode, path, consent):
     return filename
 
 
-def submit(name,mode,prompt,lyrics,seed,duration,consent,reference=None):
+def stage_audio(mode, path, consent):
+    """Stage a generated dialogue track in an administrator-configured local input folder."""
+    approve(consent)
+    if mode!="Local":
+        raise ValueError("Les références audio de ce pilote restent sur le moteur local.")
+    folder=os.environ.get("EBOULE_COMFY_INPUT_DIR","")
+    if not folder or not Path(folder).is_dir():
+        raise ValueError("Configurez EBOULE_COMFY_INPUT_DIR vers le dossier input local de ComfyUI.")
+    import wave
+    import shutil
+    source=Path(path)
+    if not source.is_file() or source.suffix.lower()!=".wav" or source.stat().st_size>25*1024*1024:
+        raise ValueError("Piste WAV locale de 25 Mio maximum requise.")
+    with wave.open(str(source),"rb") as w:
+        if not 0<w.getnframes()/w.getframerate()<=35 or w.getnchannels() not in (1,2):
+            raise ValueError("Piste audio de 35 secondes maximum requise.")
+    name="eboule-dialogue-"+uuid4().hex+".wav"
+    dest=Path(folder).resolve()/name
+    with dest.open("xb") as out, source.open("rb") as inp:
+        shutil.copyfileobj(inp,out)
+    return name
+
+
+def submit(name,mode,prompt,lyrics,seed,duration,consent,reference=None,audio_reference=None):
     approve(consent)
     base,_=endpoint(mode)
     x=profile(name)
     if len(prompt or "")>2000 or len(lyrics or "")>10000 or not 0<=int(seed)<=2**32-1 or not 1<=int(duration)<=300:
         raise ValueError("Paramètres hors limites.")
     values=dict(prompt=prompt or "",lyrics=lyrics or "",seed=int(seed),duration=int(duration))
+    if "audio_reference" in x["bindings"]:
+        if not audio_reference or mode!="Local":
+            raise ValueError("Ce profil exige une piste audio et un moteur local.")
+        values["audio_reference"]=stage_audio(mode,audio_reference,consent)
+    elif audio_reference:
+        raise ValueError("Ce profil ne prend pas de piste audio.")
     if reference and "reference" not in x["bindings"]:
         raise ValueError("Ce profil ne prend pas d’image de référence.")
     if "reference" in x["bindings"]:
