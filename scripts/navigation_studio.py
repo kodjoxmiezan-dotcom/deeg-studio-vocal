@@ -3,7 +3,7 @@ import shutil
 from html import escape
 
 GROUPS={
-    "Pédagogie":[("Studio pédagogique intelligent","pedagogie"),("Scénarisation de classe","classe-storyboard")],
+    "Pédagogie":[("Studio pédagogique intelligent","pedagogie"),("Scénarisation de classe","classe-storyboard"),("Capsules et exercices","capsule-pedagogique")],
     "Démarrer":[("Accueil","home"),("Mise en service","assistant-moteurs"),("Recette générale","recette-studio")],
     "Créer avec les agents":[("Réalisation autonome","creative"),("Missions IA","missions"),("Suivi des missions","queue-missions")],
     "Images, cinéma et danse":[("Images et affiches","img"),("Génération IA","comfy"),("Personnages et danse","danse"),("Cinéma animé","cinema-anime"),("Avatar illustré","ava"),("Retouches","retouches")],
