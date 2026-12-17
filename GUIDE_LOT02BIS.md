@@ -1,0 +1,13 @@
+# Lot 02 bis — transcription, références visuelles et échange de projets
+
+## Sous-titres IA
+Installer séparément requirements-transcription.txt et FFmpeg. Déposer un modèle multilingue CTranslate2 complet dans .modeles/whisper/<tiny|base|small|medium|large-v3|large-v3-turbo> (model.bin, config.json, tokenizer.json, preprocessor_config.json, vocabulary.json). Source : https://github.com/SYSTRAN/faster-whisper . Aucun téléchargement automatique. Les poids et dépendances doivent être acquis au préalable. CUDA requiert les bibliothèques compatibles CTranslate2 ; sur Apple Silicon ou AMD ce moteur utilise CPU, pas MPS/ROCm. Le mode automatique choisit CUDA si disponible et peut revenir au CPU sur erreur. Les SRT et TXT rejoignent Mes créations. Relire les noms, le texte et le minutage. Limite une heure.
+
+## Génération IA
+Les profils ComfyUI peuvent désormais déclarer un binding reference vers un champ image, par exemple {"reference":["1","image"]} pour un nœud LoadImage. L'image est réencodée en PNG (25 Mio, 4096 px max), sans métadonnées originales, envoyée uniquement après consentement et sous un nom aléatoire. Elle reste dans le dossier input du moteur ; gérer sa rétention sur le serveur. Le bouton Vérifier les nœuds du profil interroge object_info pour les classes nécessaires. Ce n'est pas une validation complète des poids ou paramètres. Les profils LTX/Wan/LivePortrait/MuseTalk sont à exporter depuis les installations compatibles et qualifier : https://github.com/Comfy-Org/ComfyUI . Aucun moteur supplémentaire n'est installé par ce lot.
+
+## Échanger un projet
+Dans Montage, enregistrer une version, puis Échanger un projet modifiable (ZIP). L'archive contient le manifeste et tous les médias référencés, y compris voix, musique et SRT. Transférer le ZIP par un canal de confiance ou clé USB. Dans l'autre studio, importer comme nouvelle copie et ouvrir la version choisie. Contrôle SHA-256, aucune extraction de chemin arbitraire, taille totale 4 Gio maximum. Ne partager que des médias autorisés ; le ZIP n'est pas chiffré. Aucun projet existant n'est écrasé. Les médias déjà présents sont dédupliqués. Ceci permet un travail d'équipe asynchrone, pas l'édition simultanée ou la synchronisation réseau. Importer seulement des projets de confiance.
+
+## Qualification
+Tests automatisés : génération des horodatages, pipeline audio réel avec moteur ASR simulé, transfert HTTP de référence vers un serveur de test, aller-retour ZIP et corruption. Les GPU physiques, la transcription neuronale effective et les workflows vidéo restent à tester sur le poste Codex. Pas d'APK livré. Diff local requis avant fusion.
