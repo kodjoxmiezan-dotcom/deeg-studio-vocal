@@ -1,5 +1,10 @@
 name: Éboulé Studio - Vidéo LTX 2.5
 on:
+  push:
+    branches: [main]
+    paths:
+      - scripts/ltx_studio.py
+      - .github/workflows/ltx-video.yml
   workflow_dispatch:
     inputs:
       prompt:
@@ -36,7 +41,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+      - name: Simulation gratuite sans clé (texte et image)
+        if: github.event_name == 'push'
+        env:
+          PROMPT: "Travelling lent dans une cour d’école au soleil du matin."
+          DURATION: "6"
+          FORMAT: "1280x720"
+          CONFIRM: "false"
+        run: |
+          python3 scripts/ltx_studio.py
+          IMAGE=https://example.org/image.jpg FORMAT=720x1280 python3 scripts/ltx_studio.py
       - name: Préparer ou générer la vidéo
+        if: github.event_name == 'workflow_dispatch'
         env:
           PROMPT: ${{ inputs.prompt }}
           IMAGE: ${{ inputs.image }}
@@ -46,7 +62,7 @@ jobs:
           LTX_API_KEY: ${{ inputs.confirm && secrets.LTX_API_KEY || '' }}
         run: python3 scripts/ltx_studio.py
       - uses: actions/upload-artifact@v4
-        if: inputs.confirm
+        if: github.event_name == 'workflow_dispatch' && inputs.confirm
         with:
           name: eboule-ltx-${{ github.run_id }}
           path: sorties-video-local/ltx/*.mp4
