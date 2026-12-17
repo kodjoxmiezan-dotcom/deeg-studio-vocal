@@ -48,6 +48,7 @@ def profile_choices(cap):
             required={"image":{"prompt"},"music":{"prompt","lyrics","duration"},
                       "animation":{"reference","prompt","duration"}}[cap]
             if (x["kind"]==CAPS[cap] and required<=set(x["bindings"])
+                    and "audio_reference" not in x["bindings"]
                     and (cap=="animation" or "reference" not in x["bindings"])):
                 names.append(name)
         except (OSError,ValueError,KeyError,TypeError):
