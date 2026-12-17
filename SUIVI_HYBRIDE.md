@@ -32,3 +32,9 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 04 F : atelier Ma voix existant ; référence personnelle non fournie, catalogue africain à constituer.
 - 04 G : historique des durées et stratégies 2/4/6 plans ; benchmark initial, estimation par moteur, ordonnancement GPU global et quotas gratuits restent à développer.
 - Tous les autres lots et plateformes restent inchangés. Voir GUIDE_REALISATEUR.md.
+
+## Lot 04 C — suite du réalisateur autonome
+- Lot 04 B : contrôles CI réussis, run 50048318201.
+- Lot 04 C : API ACE Music locale et parcours Demucs → Seed-VC → mixage, référence préférentielle protégée. Tests en cours ; moteurs neuronaux réels à qualifier.
+- Lot 04 E : comparaison lexicale optionnelle des paroles chantées via Faster-Whisper, sans seuil d'homologation. Contrôles visuels, vocaux et labiaux restent à compléter.
+- Lots 04 D/F/G/H : profils animation réels, casting africain, benchmarks physiques, ressources gratuites distantes et ordonnancement global restent à développer. Voir GUIDE_CHANT_PERSONNEL.md.

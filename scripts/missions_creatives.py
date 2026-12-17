@@ -13,6 +13,10 @@ import projets_montage as pm
 import comfy_studio as comfy
 import planificateur_ia as planner
 import directeur_missions as director
+import ace_music_local as ace
+import chant_personnel as personal
+import retouches_locales as retouches
+import controle_paroles as paroles
 
 STRATEGIES={"Express":2,"Équilibre":4,"Qualité":6}
 CAPS={"image":"image","music":"audio","animation":"video"}
@@ -51,13 +55,17 @@ def profile_choices(cap):
     return names
 
 
+def music_choices():
+    return [ace.NAME,*profile_choices("music")]
+
+
 def count_scenes(strategy,duration):
     if strategy not in STRATEGIES or not 5<=int(duration)<=120:
         raise ValueError("Choisissez une stratégie et une durée entre 5 et 120 s.")
     return min(int(duration),STRATEGIES[strategy])
 
 
-def estimate(strategy,duration,image,music,video,model=None,chant=None):
+def estimate(strategy,duration,image,music,video,model=None,chant=None,personal_voice=False, asr=None):
     n=count_scenes(strategy,duration)
     spec={"image":image,"music":music,"video":video}
     values=[]
@@ -66,35 +74,45 @@ def estimate(strategy,duration,image,music,video,model=None,chant=None):
             r=read(key)
             if (r.get("state") in ("a_valider","valide") and r.get("spec")==spec
                     and r.get("strategy")==strategy and r.get("model")==model
-                    and r.get("chant")==chant and r.get("duration")==int(duration) and r.get("elapsed",0)>0):
+                    and r.get("chant")==chant and bool(r.get("voice_digest"))==bool(personal_voice) and (r.get("asr") or None)==(asr or None) and r.get("duration")==int(duration) and r.get("elapsed",0)>0):
                 values.append(r["elapsed"])
         except (ValueError,OSError,KeyError,TypeError):
             continue
     return {"plans":n,"generations_image":n,"generations_musique":1,
-            "generations_video":n if video else 0,"ordre":"GPU séquentiel (VRAM partagée), montage final",
+            "generations_video":n if video else 0,"conversion_vocale":bool(personal_voice),"ordre":"GPU séquentiel (VRAM partagée), montage final",
             "cout_api":"0 ; aucun appel API commercial",
             "delai_secondes":[round(min(values)*.8,1),round(max(values)*1.5,1)] if values else None,
             "mesures":len(values),"note":"Fourchette indicative de missions comparables ; sinon calibration nécessaire."}
 
 
-def create(brief,model,strategy,duration,chant,image,music,video,consent):
+def create(brief,model,strategy,duration,chant,image,music,video,consent,personal_voice=False, asr=None):
     if not consent:
         raise ValueError("Confirmez les profils locaux de confiance et les droits sur le contenu.")
     duration=int(duration)
     n=count_scenes(strategy,duration)
     if image!="SD-Turbo local" and image not in profile_choices("image"):
         raise ValueError("Profil image local indisponible.")
-    if music not in profile_choices("music"):
+    if music not in music_choices():
         raise ValueError("Installez et choisissez un profil musical local.")
     if video and video not in profile_choices("animation"):
         raise ValueError("Profil image→vidéo local incompatible.")
-    if chant and "lyrics" not in comfy.profile(music)["bindings"]:
+    if music!=ace.NAME and chant and "lyrics" not in comfy.profile(music)["bindings"]:
         raise ValueError("Ce profil musical n'accepte pas de paroles.")
-    if "duration" not in comfy.profile(music)["bindings"]:
+    if music!=ace.NAME and "duration" not in comfy.profile(music)["bindings"]:
         raise ValueError("Choisissez un profil musical acceptant la durée.")
     if not isinstance(brief,str) or not 1<=len(brief.strip())<=5000:
         raise ValueError("Décrivez la mission.")
-    rec={"id":uuid4().hex,"brief":brief,"model":model,"strategy":strategy,"duration":duration,
+    if personal_voice:
+        if not chant:
+            raise ValueError("La voix personnelle nécessite une chanson avec paroles.")
+        personal.preflight()
+    if music==ace.NAME and ace.health()["readiness"]!="ready":
+        raise ValueError("ACE Music local indisponible.")
+    if asr:
+        if not chant:
+            raise ValueError("Le contrôle des paroles exige une chanson.")
+        paroles.t.model_path(asr)
+    rec={"asr":asr or None,"voice_digest":personal.voice_digest() if personal_voice else None,"id":uuid4().hex,"brief":brief,"model":model,"strategy":strategy,"duration":duration,
          "chant":bool(chant),"spec":{"image":image,"music":music,"video":video},
          "count":n,"state":"prepare","stages":{},"jobs":{},"elapsed":0}
     write(rec)
@@ -144,6 +162,26 @@ def generate(rec,name,profile,prompt,lyrics,seed,duration,reference=None):
         time.sleep(2)
 
 
+def generate_ace(rec,style,lyrics,duration):
+    jobs=rec["jobs"]
+    name="ace-music"
+    if name not in jobs:
+        jobs[name]={"state":"soumission_incertaine"};write(rec)
+        key=ace.submit(style,lyrics,duration,42)
+        jobs[name]={"state":"soumis","id":key};write(rec)
+    key=jobs[name].get("id")
+    if not key:
+        raise ValueError("Soumission ACE incertaine : aucun nouvel envoi automatique.")
+    deadline=time.monotonic()+120
+    while True:
+        result=ace.collect(key)
+        if result:
+            return pm.store(result)
+        if time.monotonic()>=deadline:
+            raise Pending("ACE Music en cours ; reprendre la même session.")
+        time.sleep(2)
+
+
 def execute(key):
     rec=read(key)
     if rec["state"] in ("a_valider","valide"):
@@ -165,8 +203,20 @@ def execute(key):
                     return pm.store(c.illustrer(prompt,42+i,"Automatique local"))
                 return generate(rec,f"image-{i}",spec["image"],prompt,"",42+i,1)
             assets.append(stage(rec,f"graphiste-{i}",image))
-        song=stage(rec,"compositeur",lambda:generate(rec,"music",spec["music"],
-                        plan["style"],plan["lyrics"],42,total))
+        song=stage(rec,"compositeur",lambda:generate_ace(rec,plan["style"],plan["lyrics"],total)
+                    if spec["music"]==ace.NAME else generate(rec,"music",spec["music"],
+                    plan["style"],plan["lyrics"],42,total))
+        if rec.get("voice_digest"):
+            if personal.voice_digest()!=rec["voice_digest"]:
+                raise ValueError("Voix préférentielle retirée ou modifiée ; conversion suspendue.")
+            stems=stage(rec,"separation_vocale",lambda:[pm.store(x) for x in retouches.separate(pm.resolve_asset(song))])
+            vocal=pm.resolve_asset(stems[0])
+            converted=stage(rec,"conversion_chantee",lambda:pm.store(personal.convert(vocal,rec["voice_digest"],
+                                {"Express":15,"Équilibre":25,"Qualité":35}[rec["strategy"]])))
+            song=stage(rec,"mixage_personnel",lambda:pm.store(personal.remix(
+                pm.resolve_asset(converted),pm.resolve_asset(stems[1]),personal.duration(vocal))))
+        if rec.get("asr"):
+            stage(rec,"controle_paroles",lambda:paroles.review(pm.resolve_asset(converted if rec.get("voice_digest") else song),plan["lyrics"],rec["asr"]))
         if spec["video"]:
             clips=[]
             for i,(scene,asset) in enumerate(zip(plan["scenes"],assets)):
@@ -178,6 +228,8 @@ def execute(key):
             assets=clips
         paths=[pm.resolve_asset(x) for x in assets]
         song=pm.resolve_asset(song)
+        if rec["chant"] and m.duration(song)<total-.15:
+            raise ValueError("La chanson est trop courte pour la mission ; aucune répétition automatique du chant.")
         def edit():
             raw=json.loads(regie.sync(list(dict.fromkeys(paths)),4))
             media={s["id"]:s for s in raw["media"]}
@@ -212,7 +264,7 @@ def execute(key):
                 raise ValueError("Son absent ou trop faible.")
             return {"duree":float(info["format"]["duration"]),"volume_db":float(level.group(1)),
                     "artistique":"non qualifie","identite":"non qualifie","lipsync":"non qualifie",
-                    "paroles_effectives":"non verifiees"}
+                    "paroles_effectives":"indicateur lexical séparé" if rec.get("asr") else "non verifiees"}
         try:
             stage(rec,"controle_technique",qualify)
         except ValueError:
