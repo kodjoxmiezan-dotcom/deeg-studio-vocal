@@ -54,3 +54,8 @@ def compose(template,character,outfit,brief=""):
 def default_selection(template):
     t=entries("templates")[template]
     return t["character"],t["outfit"]
+
+
+def voice_targets():
+    data=json.loads(FILE.with_name("catalogue_voix_afrique.json").read_text(encoding="utf8"))
+    return {"statut":data["statut"],"cibles":len(data["targets"]), "voix_nouvelles_homologuees":0,"profils":data["targets"]}
