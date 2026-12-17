@@ -173,3 +173,7 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - PED.03 : recette réussie (50122935387).
 - Bibliothèque de salles multiangles, copie au projet, distribution secondaire et références de plans ; parcours local avec vidéos de toutes les phases, banque validée, exercices et tuteur, contrôle des empreintes et approbation humaine. Tests à vérifier.
 - Pas de génération de classe collective, ambiance, gestes, éducateurs, diffusion réseau ou application apprenant autonome ; aucun EXE. Voir GUIDE_CLASSE_APPRENANT.md.
+
+## PED.05 — Export et activités complémentaires
+- Branche distincte issue du premier commit des plans collectifs PED.05, préservant le travail existant.
+- Activités appariement, ordre, phrases à compléter ; approbation et export HTML/ZIP avec vidéos, traces, corrections, bilan hors connexion. Tests Chromium à confirmer. Tuteur génératif uniquement dans le studio. Aucun EXE, aucune qualification neuronale collective. Voir GUIDE_LECONS_HORS_CONNEXION.md.
