@@ -5,6 +5,8 @@ import creation as c
 import montage as m
 import regie
 import projets_montage as pm
+import partage_projets as partage
+from zipfile import BadZipFile
 
 HERE = Path(__file__).resolve().parent
 
@@ -47,6 +49,13 @@ def installer(gr):
             new_button = gr.Button("Nouveau projet")
             refresh_versions = gr.Button("Actualiser les projets", size="sm")
         project_status = gr.Textbox(label="État du projet", interactive=False)
+        with gr.Accordion("Échanger un projet modifiable (ZIP)", open=False):
+            gr.Markdown("Choisissez une version enregistrée. L’archive contient les médias originaux ; partagez-la uniquement avec des personnes autorisées.")
+            bundle_export=gr.Button("Exporter la version choisie en ZIP")
+            bundle_file=gr.File(label="Projet portable",interactive=False)
+            bundle_input=gr.File(label="Importer un projet de confiance",file_types=[".zip"],type="filepath")
+            bundle_consent=gr.Checkbox(value=False,label="Je fais confiance à la provenance du projet et de ses médias.")
+            bundle_import=gr.Button("Importer comme nouvelle copie")
         gr.Markdown("#### 1 · Images et clips")
         with gr.Row():
             photos = gr.Dropdown(images, multiselect=True, label="Images et vidéos de Mes créations", interactive=True)
@@ -186,5 +195,23 @@ def installer(gr):
                           concurrency_limit=1,api_visibility="private")
         open_button.click(open_project,[revisions],[*fields,title,project_status],api_visibility="private")
         new_button.click(new_project,outputs=[*fields,title,project_status],api_visibility="private")
+        def export_shared(key):
+            try:
+                return partage.export_bundle(key),"Archive prête à partager."
+            except (OSError,ValueError,KeyError,TypeError) as exc:
+                raise gr.Error(str(exc)) from None
+
+        def import_shared(path,consent):
+            if not consent:
+                raise gr.Error("Confirmez la provenance du projet.")
+            try:
+                key=partage.import_bundle(path)
+                return gr.update(choices=pm.versions(),value=key),"Copie importée. Cliquez sur Ouvrir la version choisie.",False
+            except (OSError,ValueError,KeyError,TypeError,BadZipFile) as exc:
+                raise gr.Error(str(exc)) from None
+
+        bundle_export.click(export_shared,revisions,[bundle_file,project_status],api_visibility="private")
+        bundle_import.click(import_shared,[bundle_input,bundle_consent],[revisions,project_status,bundle_consent],
+                            api_visibility="private",concurrency_limit=1,trigger_mode="once")
         refresh_versions.click(lambda: gr.update(choices=pm.versions()),outputs=revisions,
                                api_visibility="private")
