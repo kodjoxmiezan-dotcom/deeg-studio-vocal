@@ -2,6 +2,8 @@
 import directeur_missions as d
 import voix_privee as v
 import styles_voix as styles
+import qualification_voix as qual
+import transcription as asr
 
 
 def installer(gr):
@@ -56,6 +58,33 @@ def installer(gr):
         remove=gr.Button("Retirer mes références vocales")
         remove_ok=gr.Checkbox(value=False,label="Confirmer le retrait des références enregistrées.")
         message=gr.Textbox(label="État",interactive=False)
+        gr.Markdown("### Qualification des deux styles\nCinq essais : texte identique dans les deux styles, narration, jeu et dialogue. Les mesures acoustiques ne prouvent pas la ressemblance du timbre.")
+        test_ok=gr.Checkbox(value=False,label="J’autorise les cinq synthèses locales avec ma voix.")
+        model=gr.Dropdown([("Sans transcription",""),*[(x,x) for x in asr.installed()]],value="",label="Contrôle lexical facultatif")
+        test=gr.Button("Lancer les essais de qualification")
+        results=gr.JSON(label="Rapport des agents")
+        samples=gr.File(label="Cinq essais audio",file_count="multiple",interactive=False)
+        report=gr.File(label="Rapport JSON",interactive=False)
+        mission_text=gr.Textbox(label="Mission vocale à réaliser",lines=3)
+        speech=gr.Textbox(label="Texte à prononcer",lines=3,max_length=500)
+        style_choice=gr.Radio([("Automatique","auto"),("Calme","calme"),("Animateur","animation")],value="auto",label="Style")
+        speak_ok=gr.Checkbox(value=False,label="J’autorise cette synthèse locale.")
+        speak=gr.Button("Confier la narration à l’agent vocal")
+        output_voice=gr.Audio(label="Narration générée",interactive=False)
+        output_style=gr.Textbox(label="Style retenu",interactive=False)
+        def run_tests(ok,model):
+            try:
+                return qual.qualify(ok,model or None)
+            except Exception as exc:
+                raise gr.Error(str(exc)) from None
+        def run_speech(brief,text,style,ok):
+            try:
+                key=qual.key_for(brief or text,style)
+                return qual.cast.speak(key,text,ok),qual.choose(brief or text,style)
+            except Exception as exc:
+                raise gr.Error(str(exc)) from None
+        test.click(run_tests,[test_ok,model],[results,samples,report],api_visibility="private",concurrency_id="voice-profile",concurrency_limit=1,trigger_mode="once")
+        speak.click(run_speech,[mission_text,speech,style_choice,speak_ok],[output_voice,output_style],api_visibility="private",concurrency_id="voice-profile",concurrency_limit=1,trigger_mode="once")
         def add(path,consent):
             try:
                 return v.enroll(path,consent)
