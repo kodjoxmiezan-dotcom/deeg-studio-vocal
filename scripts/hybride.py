@@ -64,12 +64,7 @@ def choose_device(mode, found=None):
 
 
 def encoder_available(name):
-    if name not in ENCODERS:
-        return False
-    return bool(command(["ffmpeg", "-hide_banner", "-v", "error", "-f", "lavfi",
-                         "-i", "color=size=128x128:rate=25", "-frames:v", "1",
-                         "-c:v", name, "-f", "null", "-"], timeout=10) is not None
-                and _encoder_test(name))
+    return name in ENCODERS and _encoder_test(name)
 
 
 @lru_cache(maxsize=8)
