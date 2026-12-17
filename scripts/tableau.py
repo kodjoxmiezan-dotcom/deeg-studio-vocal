@@ -27,20 +27,28 @@ def accueil(gr, tabs):
         ("ltx", "Vidéo LTX 2.5", "Créez un plan avec son à partir d’un texte ou d’une image.", statut("LTX_API_KEY")),
         ("pix", "Vidéo PixVerse", "Préparez un plan sans son et estimez les crédits nécessaires.", statut("PIXVERSE_API_KEY")),
         ("pod", "Podcast", "Écrivez un dialogue et attribuez une voix à chaque personne.", "Deux voix · Edge TTS en ligne"),
+        ("mus", "Musique", "Composez une mélodie pour accompagner vos créations.", "Instrumental local · WAV"),
+        ("img", "Images", "Illustrez un sujet ou créez une affiche avec titre.", "SD-Turbo et affiches · PNG"),
+        ("ava", "Avatar", "Animez un personnage dessiné avec votre voix.", "Animation sonore · MP4"),
+        ("lib", "Mes créations", "Retrouvez vos fichiers et réutilisez un son dans Avatar.", "Bibliothèque locale"),
     ]
+    library_button = None
 
     def navigate(key):
         def select():
             return gr.Tabs(selected=key)
         return select
 
-    for pair in (cards[:2], cards[2:]):
+    for start in range(0, len(cards), 2):
+        pair = cards[start:start+2]
         with gr.Row():
             for key, label, detail, state in pair:
                 with gr.Column(elem_classes=["atelier", key], min_width=260):
                     gr.HTML(f'<div class="fiche"><h3>{label}</h3><p>{detail}</p><small>{state}</small></div>')
-                    gr.Button("Ouvrir " + label + "  →", size="sm").click(
+                    event = gr.Button("Ouvrir " + label + "  →", size="sm").click(
                         navigate(key), outputs=tabs, queue=False, api_visibility="private")
+                    if key == "lib":
+                        library_button = event
     gr.Markdown("**Clés et confidentialité** · Les secrets GitHub restent sur GitHub. "
                 "Les simulations locales ne transmettent rien aux fournisseurs. "
                 "Réservez les exécutions du dépôt public aux contenus non confidentiels.")
@@ -48,6 +56,8 @@ def accueil(gr, tabs):
         f"[{label}]({ACTIONS}{file}.yml)" for label, file in
         [("Voix", "generer-voix"), ("LTX", "ltx-video"), ("PixVerse", "pixverse-video"),
          ("Podcastfy", "podcastfy-studio")]))
+
+    return library_button
 
 
 def traiter_pix(operation, prompt, image, seconds, quality, ratio, budget, consent, vid):

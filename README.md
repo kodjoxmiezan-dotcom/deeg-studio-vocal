@@ -13,11 +13,26 @@ python -m pip install -r requirements-interface.txt
 python scripts/interface_studio.py
 ```
 
-L’accueil ouvre quatre ateliers. Les paramètres restent disponibles lors du passage d’un onglet à un autre dans la même session.
+L’accueil regroupe sept ateliers et une bibliothèque. Les paramètres restent disponibles lors du passage d’un onglet à un autre dans la même session.
 
 - **Voix et narration** utilise le moteur Chatterbox à installer séparément.
 - **LTX 2.5** et **PixVerse** proposent une simulation gratuite. La génération demande une confirmation et la variable locale `LTX_API_KEY` ou `PIXVERSE_API_KEY`. Pour PixVerse, indiquez aussi le budget et conservez l’identifiant pour le suivi. Le dernier rapport dans `pixverse/sorties/` peut contenir le lien de la vidéo, gardez-le privé.
 - **Podcast** valide le dialogue hors ligne. Après accord, Edge TTS lit les répliques en ligne. FFmpeg et FFprobe doivent être disponibles dans le PATH. Le MP3, le texte et les sous-titres estimés sont enregistrés dans `sorties-video-local/podcasts/`.
+- **Musique** synthétise un instrumental en WAV selon le timbre, le tempo, la durée et la variation. Réutilisez le même numéro pour conserver la mélodie.
+- **Images** crée des affiches PNG à partir d’un titre. La génération IA optionnelle utilise SD-Turbo sur le processeur. Le premier chargement est plus long. Le modèle fourni par l’éditeur n’inclut pas de filtre de contenu. Conservez le serveur en accès local.
+- **Avatar** produit une vidéo MP4 d’un personnage dessiné dont la bouche suit le volume des 60 premières secondes du son. FFmpeg doit inclure libx264 et AAC.
+- **Mes créations** permet de filtrer et télécharger les fichiers de `sorties-video-local/`. Sélectionnez une piste puis **Animer cet audio dans Avatar** pour la réutiliser. Les vidéos accessibles uniquement via un lien distant ne sont pas importées automatiquement.
+
+### Installer le modèle d’image sur une autre machine
+
+Consultez la [fiche et les conditions de SD-Turbo](https://huggingface.co/stabilityai/sd-turbo). Dans un environnement Python isolé, depuis la racine du projet, installez les bibliothèques et les poids FP16 (environ 2,6 Go).
+
+```sh
+python -m pip install -r requirements-images.txt
+hf download stabilityai/sd-turbo --revision b261bac6fd2cf515557d5d0707481eafa0485ec2 --include "*.fp16.safetensors" "*.json" "*.txt" "LICENSE.md" --local-dir .modeles/sd-turbo
+```
+
+Le studio charge les fichiers locaux en précision simple sur le processeur. Les dossiers `.modeles/`, `.cache-studio/` et `sorties-video-local/` sont exclus du suivi Git. Le cache peut contenir des copies de fichiers importés.
 
 Les secrets GitHub ne sont pas copiés sur votre ordinateur. Les liens en bas de l’accueil permettent de retrouver les workflows GitHub, dont Podcastfy. Ne publiez ni vos clés ni des contenus privés dans le dépôt.
 

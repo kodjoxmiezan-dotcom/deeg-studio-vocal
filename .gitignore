@@ -2,6 +2,7 @@ __pycache__/
 .pytest_cache/
 sorties/
 .modeles/
+.cache-studio/
 *.wav
 *.mp3
 .DS_Store

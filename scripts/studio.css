@@ -33,3 +33,9 @@
 .intro h2{font-size:20px!important}
 .fiche p{max-width:100%}
 }
+.mus {--fond:#fff2cd;--ton:#765014}
+.img {--fond:#fce4eb;--ton:#903657}
+.ava {--fond:#ddf3fa;--ton:#125874}
+.lib {--fond:#e7ecef;--ton:#354556}
+.gradio-container .tab-wrapper{overflow-y:hidden}
+.gradio-container .tab-container{flex-wrap:wrap!important}

@@ -116,6 +116,8 @@ def generer(
 
 def creer_interface():
     """Chargement différé de Gradio : tests et diagnostic CLI sans dépendance UI."""
+    # Un « # » dans TEMP tronque les liens de prévisualisation du navigateur.
+    os.environ.setdefault("GRADIO_TEMP_DIR", str(ROOT / ".cache-studio"))
     import gradio as gr
 
     source_initiale = os.getenv("DEEG_REFERENCE_INITIALE", "").strip()
@@ -124,10 +126,10 @@ def creer_interface():
     import tableau
     with gr.Blocks(title="Éboulé Studio") as demo:
         gr.HTML('<header class="signature"><b>é</b><div><h1>Éboulé Studio</h1>'
-                '<span>Création audio et vidéo</span></div></header>')
+                '<span>Voix, image, musique et vidéo</span></div></header>')
         with gr.Tabs(selected="home") as tabs:
             with gr.Tab("Accueil", id="home"):
-                tableau.accueil(gr, tabs)
+                library_button = tableau.accueil(gr, tabs)
             with gr.Tab("Voix et narration", id="voix"):
                 gr.Markdown(
                     "**Mode local uniquement :** la vidéo de référence reste sur votre "
@@ -200,6 +202,9 @@ def creer_interface():
                 tableau.panneau_pix(gr)
             with gr.Tab("Podcast", id="pod"):
                 tableau.panneau_podcast(gr)
+            import ateliers
+            reload_list, filters, fields = ateliers.installer(gr, tabs)
+            library_button.then(reload_list, filters, fields, api_visibility="private")
     return demo
 
 
