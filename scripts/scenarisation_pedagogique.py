@@ -52,6 +52,7 @@ def storyboard(key,teacher,room,pace,thinking,consent):
     if consent is not True:raise ValueError("Validez la préparation de cette mise en scène.")
     r=approved(key)
     teacher=p.text(teacher,80,"enseignant")
+    if teacher not in ("Enseignant","Enseignante"):raise ValueError("Choisissez le rôle enseignant ou enseignante.")
     pace=float(pace);thinking=float(thinking)
     if not math.isfinite(pace) or not 90<=pace<=180 or not math.isfinite(thinking) or not 3<=thinking<=30:
         raise ValueError("Débit ou temps de recherche hors limites.")
@@ -124,3 +125,12 @@ def spoken_batch(key,path,phase):
     if not 2<=len(shots)<=12:raise ValueError("Le pilote cinéma accepte deux à douze répliques par lot ; scinder la phase dans la fiche.")
     voices={x["teacher"]:0,"Élève A":1,"Élève B":2}
     return [{"speaker":voices[s["role"]],"text":s["texte"]} for s in shots]
+
+
+def cinema_batch(key,path,phase,voices,portraits,profile,consent):
+    if consent is not True:raise ValueError("Confirmez les droits sur les voix adultes et les portraits fictifs ou autorisés.")
+    import cinema_agents as cinema
+    x=read_storyboard(key,path)
+    if len(voices or [])!=3 or len(portraits or [])!=3:raise ValueError("Trois voix adultes autorisées et trois portraits requis : enseignant, élève A, élève B.")
+    lines=spoken_batch(key,path,phase)
+    return cinema.create_scripted("Répliques de la phase "+str(int(phase))+" — "+x["title"][:120],voices,portraits,profile,lines,True)
