@@ -70,3 +70,5 @@ def test_uncertain_external_job(fake):
     # Existing failure should not automatically start another generation.
     assert q.step()
     assert not calls
+    assert not q.step()
+    assert any(x["state"]=="blocked" for x in q.rows())
