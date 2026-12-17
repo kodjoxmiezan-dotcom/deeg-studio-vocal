@@ -163,3 +163,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 ## PED.02 — Scénarisation de classe
 - Bibliothèque des modèles validés, storyboard déterministe avec temps de recherche, prise de notes et exercices, empreinte de fiche, validation et lot cinéma parlé sans réécriture. Code publié, tests à vérifier.
 - Le lot cinéma ne constitue pas une capsule complète ; décors collectifs, gestes et montage de pauses restent à intégrer. Aucun EXE ni production neuronale réelle. Voir GUIDE_SCENARISATION_PEDAGOGIQUE.md.
+
+## PED.03 — Capsules et exercices
+- Tests PED.01 et PED.02 réussis (50119733476, 50121305626).
+- Tableau à texte exact avec révélation progressive, montage d'une phase avec répliques cinéma validées et pauses, plans d'activité fournis ou mode illustré explicite, sous-titres et empreintes. Banque QCM/vrai-faux validée, feedback et progression. Tests à vérifier.
+- Pas de génération de classe collective, de qualification neuronale, de diffusion autonome ou de compilation EXE. Voir GUIDE_CAPSULES_PEDAGOGIQUES.md.
