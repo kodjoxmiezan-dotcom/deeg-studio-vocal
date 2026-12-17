@@ -35,6 +35,7 @@ def review(rec,plan,images,clips,original,stage,generate):
     if pm.digest(original)!=original_sha:raise ValueError("Version originale modifiée.")
     stage(rec,"qualite-original",lambda:inspect(original,rec["brief"]))
     if not opts.get("repair") or not rec["spec"]["video"]:
+        rec["quality_summary"]={"original":original,"propose":original,"original_sha256":original_sha,"proposed_sha256":original_sha,"attempted":0,"limit":0,"state":"validation_humaine_requise"}
         return original
     count=rec["count"];total=rec["duration"]
     # Review the generated shots separately. They can intentionally have no audio.
@@ -78,6 +79,6 @@ def review(rec,plan,images,clips,original,stage,generate):
             current=decision["path"]
     stage(rec,"qualite-finale",lambda:inspect(current,rec["brief"]))
     rec["quality_summary"]={"original":original,"propose":current,"attempted":len(selected),
-        "limit":MAX_CORRECTIONS,"state":"validation_humaine_requise",
+        "limit":MAX_CORRECTIONS,"original_sha256":original_sha,"proposed_sha256":pm.digest(current),"state":"validation_humaine_requise",
         "note":"Les avis visuels sur cinq images sont indicatifs ; ni danse ni lèvres ni identité certifiées."}
     return current
