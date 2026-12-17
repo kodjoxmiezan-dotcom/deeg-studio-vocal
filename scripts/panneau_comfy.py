@@ -15,6 +15,7 @@ def installer(gr):
         gr.Markdown("Le dossier local des profils est décrit dans GUIDE_COMFY.md. "
                     "Aucun modèle ni nœud n'est téléchargé automatiquement.")
         prompt=gr.Textbox(label="Description",lines=3,max_length=2000)
+        reference=gr.File(label="Image de référence (profil compatible)",file_types=[".png",".jpg",".jpeg",".webp"],type="filepath")
         lyrics=gr.Textbox(label="Paroles (si le profil les utilise)",lines=4,max_length=10000)
         with gr.Row():
             seed=gr.Number(value=42,precision=0,minimum=0,maximum=4294967295,label="Graine")
@@ -22,6 +23,7 @@ def installer(gr):
         consent=gr.Checkbox(value=False,label="J’autorise l’exécution du profil de confiance et les frais éventuels du serveur.")
         with gr.Row():
             health=gr.Button("Vérifier le moteur")
+            check_profile=gr.Button("Vérifier les nœuds du profil")
             submit=gr.Button("Lancer la génération",variant="primary")
         diagnostic=gr.JSON(label="Diagnostic")
         with gr.Row():
@@ -41,6 +43,11 @@ def installer(gr):
                 return c.health(m,ok)
             except (OSError,ValueError,KeyError,TypeError) as exc:
                 return {"etat":"non disponible","detail":type(exc).__name__}
+        def check(name,m,ok):
+            try:
+                return c.validate_profile(name,m,ok)
+            except (OSError,ValueError,KeyError,TypeError) as exc:
+                return {"etat":"profil non vérifié","detail":str(exc)}
         def fetch(key,ok):
             try:
                 text,paths=c.collect(key,ok)
@@ -54,7 +61,8 @@ def installer(gr):
         reload.click(lambda:gr.update(choices=c.profiles()),outputs=profile,api_visibility="private")
         refresh.click(lambda:gr.update(choices=c.jobs()),outputs=job,api_visibility="private")
         health.click(verify,[mode,consent],diagnostic,api_visibility="private")
-        submit.click(launch,[profile,mode,prompt,lyrics,seed,duration,consent],[job,status,consent],
+        check_profile.click(check,[profile,mode,consent],diagnostic,api_visibility="private")
+        submit.click(launch,[profile,mode,prompt,lyrics,seed,duration,consent,reference],[job,status,consent],
                      api_visibility="private",concurrency_id="comfy",concurrency_limit=1,trigger_mode="once")
         collect.click(fetch,[job,consent],[status,files,consent],api_visibility="private",
                       concurrency_id="comfy",concurrency_limit=1,trigger_mode="once")

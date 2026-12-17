@@ -211,6 +211,8 @@ def creer_interface():
             panneau_hybride.installer(gr)
             import panneau_comfy
             panneau_comfy.installer(gr)
+            import panneau_transcription
+            panneau_transcription.installer(gr)
     return demo
 
 
@@ -219,6 +221,8 @@ def main() -> None:
     OUTPUT.mkdir(parents=True, exist_ok=True)
     import projets_montage
     projets_montage.assets().mkdir(parents=True, exist_ok=True)
+    exchanges = projets_montage.root() / "echanges"
+    exchanges.mkdir(parents=True, exist_ok=True)
     app = creer_interface()
     # Ne jamais changer l'hôte pour 0.0.0.0 ni activer share=True :
     # cela exposerait des échantillons sensibles sur le réseau.
@@ -227,7 +231,7 @@ def main() -> None:
         css=couleurs,
         server_name="127.0.0.1", server_port=7860,
         inbrowser=True, share=False,
-        allowed_paths=[str(OUTPUT.resolve()), str(projets_montage.assets().resolve())],
+        allowed_paths=[str(OUTPUT.resolve()), str(projets_montage.assets().resolve()), str(exchanges.resolve())],
         show_error=True,
     )
 

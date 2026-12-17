@@ -69,3 +69,54 @@ def test_ref_and_transport(monkeypatch):
     monkeypatch.setenv("EBOULE_COMFY_TOKEN","secret")
     with pytest.raises(ValueError):
         c.endpoint("Serveur privé")
+
+
+def test_preflight_and_reference(tmp_path,monkeypatch):
+    monkeypatch.setattr(c.c,"OUT",tmp_path/"out")
+    c.write_json(c.root()/"profils"/"video.json",dict(kind="video",
+        graph={"1":{"class_type":"LoadImage","inputs":{"image":""}},
+               "2":{"class_type":"VideoTest","inputs":{"text":""}}},
+        bindings={"reference":["1","image"],"prompt":["2","text"]}))
+    picture=tmp_path/"reference.png"
+    Image.new("RGB",(8,8),"red").save(picture)
+    calls=[]
+    def fake_request(mode,route,payload=None):
+        calls.append((route,payload))
+        if route=="/object_info/LoadImage":
+            return {"LoadImage":{}}
+        if route=="/object_info/VideoTest":
+            return {}
+        return {"prompt_id":"abc"}
+    monkeypatch.setattr(c,"request",fake_request)
+    assert c.validate_profile("video","Local",True)["noeuds_manquants"]==["VideoTest"]
+    monkeypatch.setattr(c,"upload_reference",lambda mode,path,consent:"unique.png")
+    with pytest.raises(ValueError):
+        c.submit("video","Local","mouvement","",42,5,True)
+    c.submit("video","Local","mouvement","",42,5,True,picture)
+    assert calls[-1][1]["prompt"]["1"]["inputs"]["image"]=="unique.png"
+
+def test_upload_reference_http(tmp_path,monkeypatch):
+    picture=tmp_path/"input.png"
+    Image.new("RGB",(8,8),"red").save(picture)
+    class Mock(BaseHTTPRequestHandler):
+        def log_message(self,*args):pass
+        def do_POST(self):
+            import re
+            data=self.rfile.read(int(self.headers["Content-Length"]))
+            assert self.path=="/upload/image"
+            match=re.search(rb'filename="([a-f0-9]+\.png)"',data)
+            assert match and b"\x89PNG" in data
+            raw=json.dumps({"name":match.group(1).decode(),"subfolder":"","type":"input"}).encode()
+            self.send_response(200)
+            self.send_header("Content-Length",str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+    srv=HTTPServer(("127.0.0.1",0),Mock)
+    th=threading.Thread(target=srv.serve_forever,daemon=True);th.start()
+    monkeypatch.setattr(c,"endpoint",lambda mode:(f"http://127.0.0.1:{srv.server_port}",""))
+    try:
+        with pytest.raises(ValueError):
+            c.upload_reference("Local",picture,False)
+        assert c.upload_reference("Local",picture,True).endswith(".png")
+    finally:
+        srv.shutdown();srv.server_close();th.join(timeout=5)
