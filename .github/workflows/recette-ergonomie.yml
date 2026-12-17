@@ -1,0 +1,28 @@
+name: Recette ergonomique du studio
+on:
+  push:
+    branches: [studio-hybrid-ergonomie-pro]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ergonomie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-interface.txt -r requirements-multipiste.txt pytest playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update -o Acquire::Retries=3 && sudo apt-get install -y ffmpeg)
+      - run: python -m compileall -q scripts
+      - run: pytest -q tests/test_navigation_studio.py tests/test_setup_graphique.py tests/test_recette_studio.py tests/test_missions_creatives.py tests/test_autocorrection.py
+      - run: python tests/recette_visuelle_studio.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: CAPTURES-ERGONOMIE-STUDIO
+          path: captures-ergonomie/
+          if-no-files-found: ignore
