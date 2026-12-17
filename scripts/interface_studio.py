@@ -77,6 +77,7 @@ def generer(
     debut: float,
     vitesse: int,
     consentement: bool,
+    voix_preferentielle: bool = False,
 ) -> tuple[str, str | None, list[str], dict]:
     """Synthétise à partir d'une référence privée ; aucune voix source exportée."""
     if not consentement:
@@ -84,6 +85,10 @@ def generer(
                 "reproduire cette voix.", None, [], {})
     try:
         texte = verifier_texte(texte)
+        if voix_preferentielle:
+            import voix_privee
+            source = str(voix_privee.preferred())
+            debut = 0.0
         resultat = produire(
             source=_chemin(source),
             sortie=OUTPUT,
@@ -151,6 +156,7 @@ def creer_interface():
                                           label="Début de l'extrait de référence (10 s)")
                         vitesse = gr.Slider(60, 130, value=85, step=5,
                                             label="Vitesse de lecture (%)")
+                        voix_preferentielle = gr.Checkbox(value=False, label="Utiliser ma voix préférentielle enregistrée")
                         consentement = gr.Checkbox(
                             label="Je dispose des droits nécessaires pour reproduire cette voix.",
                             value=False,
@@ -186,7 +192,7 @@ def creer_interface():
                 )
                 btn_generer.click(
                     fn=generer,
-                    inputs=[audio, texte, debut, vitesse, consentement],
+                    inputs=[audio, texte, debut, vitesse, consentement, voix_preferentielle],
                     outputs=[resultat, ecoute, fichiers, diagnostic],
                     concurrency_limit=1,
                 )
@@ -217,6 +223,8 @@ def creer_interface():
             panneau_multipiste.installer(gr)
             import panneau_retouches
             panneau_retouches.installer(gr)
+            import panneau_missions
+            panneau_missions.installer(gr)
     return demo
 
 
