@@ -149,3 +149,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 07 B/C : tests (50110003852) et compilation (50110003818) réussis.
 - Exigence utilisateur : un EXE unique, tout télécharger/installer/configurer automatiquement, mot de passe personnel, présentation des ateliers et captures si disponibles, aucun CMD ni prérequis manuel ; réussite uniquement après contrôle intégral.
 - Socle graphique expérimental : uv/Python/FFmpeg/bibliothèques automatiques, reprise, mot de passe salé et interface protégée, raccourci. Tests et compilation à confirmer ; moteurs neuronaux, captures et enveloppe de bureau à compléter. Voir GUIDE_INSTALLATION_INTEGRALE.md.
+
+## Lots 07 D / 07 E — ergonomie avant compilation
+- Décision utilisateur : suspendre la compilation EXE finale, qualifier d'abord ergonomie, mise en service et productions.
+- Recette Windows précédente : téléchargements et dépendances réussis ; échec d'ouverture dû à l'exemple Podcast manquant (50111738151). Ressources corrigées dans le paquet.
+- Navigation en sept univers, accueil professionnel, mission en trois étapes, mise en service lisible avec prévisualisation des échantillons, recette générale en tableau. Recette Chromium et FFmpeg réel à vérifier. Aucun EXE compilé dans cette branche, aucun clip neuronal réel. Voir GUIDE_ERGONOMIE_PRO.md.
