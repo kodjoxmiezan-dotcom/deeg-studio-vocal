@@ -114,3 +114,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - Catalogue artistique : CI réussie (50090509691).
 - Registre privé des personnages, variantes par tenue approuvées, connecteur ComfyUI image+musique de danse, extraction audio, reprise, montage MP4 et contrôle des durées. Tests du lot à vérifier.
 - Wan-Dancer : profil spécifique et poids à installer et qualifier. Mondo : étude documentaire, pas de connecteur opérationnel. Aucun clip neuronal réel produit. 06 E installation assistée et 04 F.2 acquisition des voix restent ouverts. Voir GUIDE_CHOREGRAPHIE.md.
+
+## Lot 06 E — assistant moteurs et qualification
+- 04 D ter.2 : CI réussie (50102569629).
+- Inventaire matériel et 10 moteurs, instructions ciblées, quatre essais explicites FFmpeg/Ollama/SD-Turbo/Chatterbox, rapports et empreintes. Tests du lot à vérifier.
+- Installateur Windows actualisé : workflow ajouté. Aucun téléchargement automatique, installation réelle, qualification neuronale, intégration Mondo ou test physique revendiqué. Voir GUIDE_ASSISTANT_MOTEURS.md.
