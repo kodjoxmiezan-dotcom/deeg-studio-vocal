@@ -99,3 +99,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - PWA : manifeste, icônes provisoires et cache limité au shell public, aucune API ni média privé en cache.
 - APK et EXE : lanceurs HTTPS légers, workflow de compilation et SHA-256 ; succès des builds à vérifier. Pas de studio autonome ni de signature commerciale, ni de tests physiques.
 - macOS DMG, Linux AppImage et iOS natifs, installation intégrale, 04 D ter/E/F.2/G.4, 05 C, 07 restent ouverts. Voir GUIDE_CLIENTS_INSTALLABLES.md.
+
+## Lot 06 D — installation du socle et builds clients
+- 06 C : CI réussie (50083949407), client EXE Windows compilé (artefact 17131275513), Android échoué sur sdkmanager absent.
+- Correction SDK Android, installateur EXE du code studio avec manifeste et refus d'écrasement, préparation Python/FFmpeg séparée ; workflows DMG Intel/ARM et Linux tar.gz. Builds/tests à vérifier.
+- Pas de modèles intégrés, de migration Codex, de signature commerciale ni de qualification physique. 04 D ter/E/F.2/G.4, 05 C, iOS natif, AppImage et 07 restent ouverts. Voir GUIDE_INSTALLATEUR_STUDIO.md.
