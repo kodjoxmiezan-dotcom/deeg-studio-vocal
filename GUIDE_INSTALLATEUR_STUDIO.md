@@ -1,0 +1,14 @@
+# LOT 06 D — Installation pilote du studio et clients de bureau
+
+Le client Windows du lot 06 C a été compilé (run 50083928797, artefact 17131275513). Le test PWA a réussi (50083949407). La compilation Android a échoué parce que sdkmanager était absent ; la configuration installe désormais explicitement les outils Android via android-actions/setup-android et utilise ubuntu-24.04. Les résultats de la nouvelle compilation doivent être vérifiés.
+
+## Windows — véritable socle local, distinct du lanceur client
+EBOULE_STUDIO_SETUP_PILOTE.exe embarque les scripts des ateliers, agents, profils JSON historiques, guides et exigences Python, dans une archive avec manifeste SHA-256. Il n'embarque aucun modèle neuronal, référence vocale, projet existant, Python, FFmpeg ou bibliothèque lourde. Il refuse de remplacer un dossier existant. Il installe le code dans un nouveau dossier choisi par l'utilisateur (par défaut LocalAppData/EbouleStudio/pilote-06D). Aucune modification de l'installation Codex originale. Ce pilote ne réalise pas encore de mise à jour automatique ou migration des données.
+
+Pré-requis : Python 3.11 et son lanceur py, FFmpeg/FFprobe dans PATH. Après extraction par l'installateur, lancer preparer_studio.cmd, confirmer l'installation des bibliothèques de base (Internet initial), puis lancer_studio.cmd. Le studio ouvre le navigateur local à 127.0.0.1:7860, sans partage public. Installer et qualifier séparément Chatterbox, ACE Music, Ollama, ComfyUI, Seed-VC, modèles d'images et autres moteurs nécessaires ; consulter les guides correspondants. Les bibliothèques du socle ne garantissent pas la compatibilité des dépendances de tous les moteurs. Le pack vocal personnel est importé manuellement dans Ma voix, il n'est pas intégré au dépôt ou à l'installateur. Le catalogue DEEG est conservé ; références privées à récupérer séparément.
+
+## Clients
+APK Android de débogage ; EXE Windows client ; DMG macOS Intel et Apple Silicon ; Linux exécutable compressé tar.gz (pas encore AppImage). Tous sont des lanceurs du client Web HTTPS, et non des moteurs IA locaux. La PWA reste disponible depuis Safari sur iPhone/iPad. Les exécutables ne sont pas signés commercialement ni notariés. Les compilations macOS et Linux doivent être vérifiées ; les appareils physiques restent à qualifier. Aucun client iOS natif dans ce lot. Télécharger uniquement les artefacts dont le job est réussi et contrôler SHA256.txt. Ne pas contourner les alertes de certificat du studio ou les protections du système.
+
+## Reste
+Qualifier l'installation sur Windows 11 avec les moteurs réels, les voix personnelles, la danse, le cinéma, le chant et le catalogue africain. Préparer l'installation des prérequis/moteurs avec choix explicite, migration non destructive après comparaison Codex, signature commerciale, iOS natif, AppImage, coédition et contrôle artistique. Aucun service de génération payant activé.
