@@ -1,0 +1,164 @@
+{
+  "kind": "audio",
+  "source": "https://comfy.org/hub/workflows/ace-step-1-5-music-generation-workflow-f93775fd8ce0/",
+  "bindings": {
+    "prompt": [
+      [
+        "94",
+        "tags"
+      ]
+    ],
+    "lyrics": [
+      [
+        "94",
+        "lyrics"
+      ]
+    ],
+    "seed": [
+      [
+        "3",
+        "seed"
+      ],
+      [
+        "94",
+        "seed"
+      ]
+    ],
+    "duration": [
+      [
+        "94",
+        "duration"
+      ],
+      [
+        "98",
+        "seconds"
+      ]
+    ]
+  },
+  "graph": {
+    "3": {
+      "class_type": "KSampler",
+      "inputs": {
+        "cfg": 1,
+        "denoise": 1,
+        "latent_image": [
+          "98",
+          0
+        ],
+        "model": [
+          "78",
+          0
+        ],
+        "negative": [
+          "47",
+          0
+        ],
+        "positive": [
+          "94",
+          0
+        ],
+        "sampler_name": "euler",
+        "scheduler": "simple",
+        "seed": 42,
+        "steps": 8
+      }
+    },
+    "18": {
+      "class_type": "VAEDecodeAudio",
+      "inputs": {
+        "samples": [
+          "3",
+          0
+        ],
+        "vae": [
+          "106",
+          0
+        ]
+      }
+    },
+    "47": {
+      "class_type": "ConditioningZeroOut",
+      "inputs": {
+        "conditioning": [
+          "94",
+          0
+        ]
+      }
+    },
+    "78": {
+      "class_type": "ModelSamplingAuraFlow",
+      "inputs": {
+        "model": [
+          "104",
+          0
+        ],
+        "sampling": "flow",
+        "shift": 3
+      }
+    },
+    "94": {
+      "class_type": "TextEncodeAceStepAudio1.5",
+      "inputs": {
+        "bpm": 100,
+        "cfg_scale": 2,
+        "clip": [
+          "105",
+          0
+        ],
+        "duration": 30,
+        "generate_audio_codes": true,
+        "keyscale": "C major",
+        "language": "fr",
+        "lyrics": "",
+        "min_p": 0,
+        "seed": 42,
+        "tags": "Soft instrumental, warm acoustic sound",
+        "temperature": 0.85,
+        "timesignature": "4",
+        "top_k": 0,
+        "top_p": 0.9
+      }
+    },
+    "98": {
+      "class_type": "EmptyAceStep1.5LatentAudio",
+      "inputs": {
+        "batch_size": 1,
+        "seconds": 30
+      }
+    },
+    "104": {
+      "class_type": "UNETLoader",
+      "inputs": {
+        "unet_name": "acestep_v1.5_turbo.safetensors",
+        "weight_dtype": "default"
+      }
+    },
+    "105": {
+      "class_type": "DualCLIPLoader",
+      "inputs": {
+        "clip_name1": "qwen_0.6b_ace15.safetensors",
+        "clip_name2": "qwen_1.7b_ace15.safetensors",
+        "device": "default",
+        "type": "ace"
+      }
+    },
+    "106": {
+      "class_type": "VAELoader",
+      "inputs": {
+        "vae_name": "ace_1.5_vae.safetensors"
+      }
+    },
+    "107": {
+      "class_type": "SaveAudioAdvanced",
+      "inputs": {
+        "audio": [
+          "18",
+          0
+        ],
+        "filename_prefix": "audio/Eboule",
+        "format": "mp3",
+        "format.quality": "V0"
+      }
+    }
+  }
+}
