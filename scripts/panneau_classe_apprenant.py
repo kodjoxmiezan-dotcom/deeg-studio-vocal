@@ -67,7 +67,7 @@ def installer(gr):
         note=gr.Textbox(label="Nature des plans",interactive=False)
         state=gr.State(None)
         question=gr.Textbox(label="Question",interactive=False)
-        options=gr.Radio([],label="Réponse")
+        options=gr.Radio([],label="Choisis ta réponse")
         feedback=gr.Textbox(label="Feedback",lines=4,interactive=False)
         progress=gr.Markdown("Aucun exercice commencé.")
         submit=gr.Button("Valider",interactive=False)
@@ -90,15 +90,15 @@ def installer(gr):
             return st,q,gr.update(choices=o,value=None,interactive=True),"","Question 1",gr.update(interactive=True),gr.update(interactive=False)
         gr.Button("Je vérifie mes acquis").click(start,[project,release],[state,question,options,feedback,progress,submit,nxt],api_visibility="private")
         def respond(st,v):
-            if st is None:raise gr.Error("Commencez l'activité.")
+            if st is None:raise gr.Error("Commence l'activité.")
             st,res=ex.answer(st,v);pos=st["position"];n=len(st["order"])
-            return st,gr.update(interactive=False),("Bonne réponse." if res["correct"] else "Réponse à revoir.")+"\n"+res["feedback"]+"\nRéponse attendue : "+res["reponse_attendue"]+"\n"+res["extrait_cours"],f"{st['score']} correcte(s) · {pos}/{n}",gr.update(interactive=False),gr.update(interactive=pos<n)
+            return st,gr.update(interactive=False),("Bravo, tu as trouvé la bonne réponse." if res["correct"] else "Revois ta réponse.")+"\n"+res["feedback"]+"\nRéponse attendue : "+res["reponse_attendue"]+"\n"+res["extrait_cours"],f"{st['score']} correcte(s) · {pos}/{n}",gr.update(interactive=False),gr.update(interactive=pos<n)
         submit.click(respond,[state,options],[state,options,feedback,progress,submit,nxt],api_visibility="private",trigger_mode="once",concurrency_limit=1)
         def advance(st):
             q,o=ex.question(st)
             return q,gr.update(choices=o,value=None,interactive=True),"",gr.update(interactive=True),gr.update(interactive=False)
         nxt.click(advance,state,[question,options,feedback,submit,nxt],api_visibility="private")
-        gr.Markdown("### Mon tuteur local\nPosez une question sur la leçon ou soumettez une réponse à l’exercice proposé. Les feedbacks IA sont indicatifs.")
+        gr.Markdown("### Mon tuteur local\nPose une question sur la leçon ou propose ta réponse à l’exercice. Les feedbacks IA sont indicatifs.")
         model=gr.Dropdown([],label="Modèle local")
         def models():
             try:return gr.update(choices=planner.models())
