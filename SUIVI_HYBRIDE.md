@@ -129,3 +129,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 04 D ter.3 : CI réussie (50105001979).
 - Registre local des voix africaines adultes autorisées, import, qualification acoustique et écoute liée à SHA-256, révocation, sélection exacte de 1 à 4 locuteurs distincts et raccordement aux choix historiques. Tests du lot à vérifier.
 - Ressources TTS et corpus candidats documentés, aucune acquisition ni nouvelle voix réelle homologuée ; chant, modèles spécifiques ivoiriens et validation multimodale restent ouverts. Voir GUIDE_VOIX_AFRICAINES.md.
+
+## Lots 04 E.3 / D ter.4 — conseil audiovisuel et révision ciblée
+- Contrôles FFmpeg, cinq images échantillonnées, avis vision local facultatif structuré, empreinte du film et rapport. Révision d'un intervalle à 25 i/s avec contrôle du flux audio AAC et conservation de l'original. Tests à vérifier.
+- Correction de la compatibilité cinéma avec le casting africain. Tests du lot vocal précédent à confirmer.
+- Aucun moteur de vision réel, génération de plan correctif automatique, contrôle labial ou rythme corporel homologué. Voir GUIDE_CONSEIL_QUALITE.md.
