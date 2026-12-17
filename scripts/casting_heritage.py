@@ -13,7 +13,12 @@ def choices():
     found=[]
     try:
         v.preferred()
-        found.append(("Ma voix préférentielle","personnelle"))
+        found.append(("Éboulé Miezan — calme et posé","personnelle"))
+    except (ValueError,OSError):
+        pass
+    try:
+        v.preferred("animation")
+        found.append(("Éboulé Miezan — animateur de jeu","personnelle-animation"))
     except (ValueError,OSError):
         pass
     for key, item in h.PRIVATE.items():
@@ -29,8 +34,8 @@ def speak(key,text,consent):
         raise ValueError("Autorisation de synthèse requise.")
     if not isinstance(text,str) or not 1<=len(text.strip())<=500:
         raise ValueError("Texte de 1 à 500 caractères requis.")
-    if key=="personnelle":
-        ref=v.preferred(); speed=85
+    if key in ("personnelle","personnelle-animation"):
+        ref=v.preferred("animation") if key=="personnelle-animation" else v.preferred(); speed=100
     else:
         record,ref=h.resolve(key); speed=int(record["speed"])
     script=Path(__file__).resolve().parent/"cloner_voix.py"

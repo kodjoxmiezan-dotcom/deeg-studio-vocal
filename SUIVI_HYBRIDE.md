@@ -44,3 +44,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 04 F : catalogue historique DEEG conservé, import privé sans écrasement, essai vocal local ; références réelles à importer et qualifier, catalogue africain à étendre.
 - 04 D : premier dialogue illustré multi-voix et sous-titres ; animation, lipsync et continuité visuelle restent à intégrer.
 - Tests du nouveau lot à vérifier ; lots 03 bis, 04 E/G/H, 05–07 restent ouverts.
+
+## Lot 04 F.3 — deux styles de la voix personnelle
+- Lot 04 D/F : CI réussie (50052113820).
+- Deux références réelles reçues et préparées dans un pack privé séparé ; voix calme préférentielle, voix animateur distincte ; aucun audio dans Git.
+- Import ZIP contrôlé, sélection de style dans la narration, casting et compatibilité Seed-VC calme. Installation sur le poste local, essais neuronaux et choix automatique selon mission restent à qualifier.

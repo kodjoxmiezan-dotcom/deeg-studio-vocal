@@ -1,6 +1,7 @@
 """Interface du directeur de missions et du profil vocal."""
 import directeur_missions as d
 import voix_privee as v
+import styles_voix as styles
 
 
 def installer(gr):
@@ -45,9 +46,13 @@ def installer(gr):
                      concurrency_id="missions",concurrency_limit=1,api_visibility="private")
     with gr.Tab("Ma voix",id="voice-profile"):
         gr.Markdown("### Votre voix préférentielle\nEnregistrez 20 à 30 secondes en parlant naturellement, sans musique. Dix secondes sont conservées localement pour le conditionnement Chatterbox. Aucune transmission réseau par cet atelier.")
+        pack=gr.File(label="Pack privé des deux styles (ZIP)",file_types=[".zip"],type="filepath")
+        pack_ok=gr.Checkbox(value=False,label="Ce sont mes propres enregistrements ; j’autorise la synthèse locale.")
+        import_pack=gr.Button("Importer mes deux styles",variant="primary")
+        catalog=gr.JSON(value=styles.available,label="Styles personnels disponibles")
         source=gr.Audio(sources=["microphone","upload"],type="filepath",label="Votre référence")
         ok=gr.Checkbox(value=False,label="C'est ma voix ; j'autorise son utilisation locale pour mes productions.")
-        enroll=gr.Button("Enregistrer ma voix préférentielle",variant="primary")
+        enroll=gr.Button("Enregistrer une référence de secours",variant="primary")
         remove=gr.Button("Retirer mes références vocales")
         remove_ok=gr.Checkbox(value=False,label="Confirmer le retrait des références enregistrées.")
         message=gr.Textbox(label="État",interactive=False)
@@ -56,6 +61,12 @@ def installer(gr):
                 return v.enroll(path,consent)
             except Exception as exc:
                 raise gr.Error(str(exc)) from None
+        def add_pack(path,consent):
+            try:
+                return styles.import_pack(path,consent),styles.available(),False
+            except Exception as exc:
+                raise gr.Error(str(exc)) from None
+        import_pack.click(add_pack,[pack,pack_ok],[message,catalog,pack_ok],api_visibility="private",concurrency_id="voice-profile",concurrency_limit=1)
         enroll.click(add,[source,ok],message,api_visibility="private",concurrency_id="voice-profile",concurrency_limit=1)
-        remove.click(lambda ok:v.revoke() if ok else "Confirmez le retrait.",remove_ok,message,
+        remove.click(lambda ok:(v.revoke() if ok else "Confirmez le retrait.",styles.available()),remove_ok,[message,catalog],
                      api_visibility="private",concurrency_id="voice-profile",concurrency_limit=1)
