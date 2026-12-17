@@ -257,6 +257,8 @@ def creer_interface():
             panneau_montage_musical.installer(gr)
             import panneau_voix_afrique
             panneau_voix_afrique.installer(gr)
+            import panneau_conseil_qualite
+            panneau_conseil_qualite.installer(gr)
     return demo
 
 
