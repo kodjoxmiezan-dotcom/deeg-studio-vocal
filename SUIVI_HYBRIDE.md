@@ -144,3 +144,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 04 E.4 : tests réussis (50108782853).
 - Presets mobiles avec critique et corrections bornées, suivi qualité, idempotence après modification du preset, estimation historique distincte ; dossier de recette avec contrôle des empreintes. Tests à vérifier.
 - Pas de publication automatique, de preuve neuronale physique, de danse ou chant labial réellement générés ; aucune migration Codex. Voir GUIDE_RECETTE_GENERALE.md.
+
+## Lot 07 D.1 — nouvelle norme Windows personnelle
+- 07 B/C : tests (50110003852) et compilation (50110003818) réussis.
+- Exigence utilisateur : un EXE unique, tout télécharger/installer/configurer automatiquement, mot de passe personnel, présentation des ateliers et captures si disponibles, aucun CMD ni prérequis manuel ; réussite uniquement après contrôle intégral.
+- Socle graphique expérimental : uv/Python/FFmpeg/bibliothèques automatiques, reprise, mot de passe salé et interface protégée, raccourci. Tests et compilation à confirmer ; moteurs neuronaux, captures et enveloppe de bureau à compléter. Voir GUIDE_INSTALLATION_INTEGRALE.md.
