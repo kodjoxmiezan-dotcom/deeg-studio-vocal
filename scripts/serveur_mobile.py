@@ -12,6 +12,18 @@ import pilotage_mobile as pilot
 import collaboration as share
 
 PAGE=Path(__file__).with_name("client_mobile.html")
+def icon(size):
+    # Neutral provisional icon; no external assets or private logo.
+    import io
+    from PIL import Image,ImageDraw
+    im=Image.new("RGB",(size,size),"#123b3b")
+    d=ImageDraw.Draw(im)
+    d.rounded_rectangle((size*.18,size*.18,size*.82,size*.82),radius=size*.12,fill="#216d5f")
+    for i,h in enumerate((.18,.36,.52,.30,.16)):
+        x=size*(.3+i*.09)
+        d.rounded_rectangle((x,size*(.5-h/2),x+size*.05,size*(.5+h/2)),radius=size*.02,fill="#e7c18b")
+    b=io.BytesIO();im.save(b,format="PNG");return b.getvalue()
+
 
 def server(host,port,secret,cert=None,keyfile=None):
     secret=share.token(secret)
@@ -29,7 +41,7 @@ def server(host,port,secret,cert=None,keyfile=None):
             self.send_header("X-Content-Type-Options","nosniff")
             self.send_header("Referrer-Policy","no-referrer")
             self.send_header("X-Frame-Options","DENY")
-            self.send_header("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; media-src blob:; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+            self.send_header("Content-Security-Policy","default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; media-src blob:; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
             self.end_headers()
         def reply(self,status,data):
             raw=json.dumps(data,ensure_ascii=False).encode()
@@ -39,6 +51,14 @@ def server(host,port,secret,cert=None,keyfile=None):
                 self.reply(401,{"error":"Accès refusé."});return False
             return True
         def do_GET(self):
+            static={"/manifest.webmanifest":("mobile.webmanifest","application/manifest+json"),
+                    "/mobile-sw.js":("mobile-sw.js","application/javascript")}
+            if self.path in static:
+                filename,kind=static[self.path];data=PAGE.with_name(filename).read_bytes()
+                self.headers_for(200,kind,len(data));self.wfile.write(data);return
+            if self.path in ("/icon-192.png","/icon-512.png"):
+                data=icon(192 if self.path=="/icon-192.png" else 512)
+                self.headers_for(200,"image/png",len(data));self.wfile.write(data);return
             if self.path=="/":
                 data=PAGE.read_bytes()
                 self.headers_for(200,"text/html; charset=utf-8",len(data));self.wfile.write(data);return
