@@ -66,3 +66,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - File SQLite commune aux réalisateurs cinéma et créatif, worker local, reprise des attentes, blocage des soumissions incertaines et tableau de supervision. Tests du lot à vérifier.
 - Audit des offres gratuites Cloudflare/Hugging Face, aucun fournisseur connecté ; plafond dur et politique zéro dépense requis. Gestion globale du GPU et parallélisme restent à développer.
 - Collaboration 05, clients 06 et qualification 07 restent ouverts. Voir GUIDE_INDUSTRIALISATION.md.
+
+## Lot 05 A — partage collaboratif de versions
+- 04 G.2 : CI réussie (50074365751).
+- 05 A : serveur de partage en lecture seule, jeton privé, HTTPS réseau, contrôle SHA-256 et réception d'une copie modifiable ; protection des références originales par empreinte. Tests du lot à vérifier.
+- 05 B : comptes, rôles, découverte réseau, coédition et synchronisation restent ouverts. Les appareils physiques et accès distants ne sont pas qualifiés. Lots 04 G.3/H et 06–07 restent ouverts. Voir GUIDE_COLLABORATION.md.
