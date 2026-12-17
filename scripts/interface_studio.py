@@ -249,6 +249,8 @@ def creer_interface():
             panneau_mobile.installer(gr)
             import panneau_gratuit
             panneau_gratuit.installer(gr)
+            import panneau_danse
+            panneau_danse.installer(gr)
     return demo
 
 
