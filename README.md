@@ -4,6 +4,23 @@ Studio de création vidéo, de synthèse vocale et de narration en français pou
 
 Le dépôt GitHub conserve l'identifiant technique `deeg-studio-vocal` afin de préserver ses liens et automatisations existants. Le **nom public du studio** est désormais **Éboulé Studio**. Les noms des fichiers audio, identifiants et secrets techniques DEEG restent inchangés pour assurer la compatibilité.
 
+## Tableau de bord local
+
+Avec Python 3.11, installez les dépendances de l’interface puis lancez le studio depuis la racine du dépôt.
+
+```sh
+python -m pip install -r requirements-interface.txt
+python scripts/interface_studio.py
+```
+
+L’accueil ouvre quatre ateliers. Les paramètres restent disponibles lors du passage d’un onglet à un autre dans la même session.
+
+- **Voix et narration** utilise le moteur Chatterbox à installer séparément.
+- **LTX 2.5** et **PixVerse** proposent une simulation gratuite. La génération demande une confirmation et la variable locale `LTX_API_KEY` ou `PIXVERSE_API_KEY`. Pour PixVerse, indiquez aussi le budget et conservez l’identifiant pour le suivi. Le dernier rapport dans `pixverse/sorties/` peut contenir le lien de la vidéo, gardez-le privé.
+- **Podcast** valide le dialogue hors ligne. Après accord, Edge TTS lit les répliques en ligne. FFmpeg et FFprobe doivent être disponibles dans le PATH. Le MP3, le texte et les sous-titres estimés sont enregistrés dans `sorties-video-local/podcasts/`.
+
+Les secrets GitHub ne sont pas copiés sur votre ordinateur. Les liens en bas de l’accueil permettent de retrouver les workflows GitHub, dont Podcastfy. Ne publiez ni vos clés ni des contenus privés dans le dépôt.
+
 ## Vidéo · LTX 2.5 Fast
 
 [Ouvrir LTX Studio](https://app.ltx.studio) · [Console développeur](https://console.ltx.io/) · [Tarifs API](https://docs.ltx.io/pricing)
