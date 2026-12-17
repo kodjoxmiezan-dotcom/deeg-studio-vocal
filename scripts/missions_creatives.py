@@ -16,6 +16,7 @@ import directeur_missions as director
 import ace_music_local as ace
 import chant_personnel as personal
 import retouches_locales as retouches
+import controle_paroles as paroles
 
 STRATEGIES={"Express":2,"Équilibre":4,"Qualité":6}
 CAPS={"image":"image","music":"audio","animation":"video"}
@@ -64,7 +65,7 @@ def count_scenes(strategy,duration):
     return min(int(duration),STRATEGIES[strategy])
 
 
-def estimate(strategy,duration,image,music,video,model=None,chant=None,personal_voice=False):
+def estimate(strategy,duration,image,music,video,model=None,chant=None,personal_voice=False, asr=None):
     n=count_scenes(strategy,duration)
     spec={"image":image,"music":music,"video":video}
     values=[]
@@ -73,7 +74,7 @@ def estimate(strategy,duration,image,music,video,model=None,chant=None,personal_
             r=read(key)
             if (r.get("state") in ("a_valider","valide") and r.get("spec")==spec
                     and r.get("strategy")==strategy and r.get("model")==model
-                    and r.get("chant")==chant and bool(r.get("voice_digest"))==bool(personal_voice) and r.get("duration")==int(duration) and r.get("elapsed",0)>0):
+                    and r.get("chant")==chant and bool(r.get("voice_digest"))==bool(personal_voice) and r.get("asr")==asr and r.get("duration")==int(duration) and r.get("elapsed",0)>0):
                 values.append(r["elapsed"])
         except (ValueError,OSError,KeyError,TypeError):
             continue
@@ -84,7 +85,7 @@ def estimate(strategy,duration,image,music,video,model=None,chant=None,personal_
             "mesures":len(values),"note":"Fourchette indicative de missions comparables ; sinon calibration nécessaire."}
 
 
-def create(brief,model,strategy,duration,chant,image,music,video,consent,personal_voice=False):
+def create(brief,model,strategy,duration,chant,image,music,video,consent,personal_voice=False, asr=None):
     if not consent:
         raise ValueError("Confirmez les profils locaux de confiance et les droits sur le contenu.")
     duration=int(duration)
@@ -107,7 +108,11 @@ def create(brief,model,strategy,duration,chant,image,music,video,consent,persona
         personal.preflight()
     if music==ace.NAME and ace.health()["readiness"]!="ready":
         raise ValueError("ACE Music local indisponible.")
-    rec={"voice_digest":personal.voice_digest() if personal_voice else None,"id":uuid4().hex,"brief":brief,"model":model,"strategy":strategy,"duration":duration,
+    if asr:
+        if not chant:
+            raise ValueError("Le contrôle des paroles exige une chanson.")
+        paroles.t.model_path(asr)
+    rec={"asr":asr,"voice_digest":personal.voice_digest() if personal_voice else None,"id":uuid4().hex,"brief":brief,"model":model,"strategy":strategy,"duration":duration,
          "chant":bool(chant),"spec":{"image":image,"music":music,"video":video},
          "count":n,"state":"prepare","stages":{},"jobs":{},"elapsed":0}
     write(rec)
@@ -210,6 +215,8 @@ def execute(key):
                                 {"Express":15,"Équilibre":25,"Qualité":35}[rec["strategy"]])))
             song=stage(rec,"mixage_personnel",lambda:pm.store(personal.remix(
                 pm.resolve_asset(converted),pm.resolve_asset(stems[1]),personal.duration(vocal))))
+        if rec.get("asr"):
+            stage(rec,"controle_paroles",lambda:paroles.review(pm.resolve_asset(converted if rec.get("voice_digest") else song),plan["lyrics"],rec["asr"]))
         if spec["video"]:
             clips=[]
             for i,(scene,asset) in enumerate(zip(plan["scenes"],assets)):
@@ -221,6 +228,8 @@ def execute(key):
             assets=clips
         paths=[pm.resolve_asset(x) for x in assets]
         song=pm.resolve_asset(song)
+        if rec["chant"] and m.duration(song)<total-.15:
+            raise ValueError("La chanson est trop courte pour la mission ; aucune répétition automatique du chant.")
         def edit():
             raw=json.loads(regie.sync(list(dict.fromkeys(paths)),4))
             media={s["id"]:s for s in raw["media"]}
