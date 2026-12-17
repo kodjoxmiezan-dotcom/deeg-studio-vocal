@@ -209,6 +209,8 @@ def creer_interface():
             library_button.then(reload_list, filters, fields, api_visibility="private")
             import panneau_hybride
             panneau_hybride.installer(gr)
+            import panneau_comfy
+            panneau_comfy.installer(gr)
     return demo
 
 
