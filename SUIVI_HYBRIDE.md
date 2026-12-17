@@ -1,0 +1,24 @@
+# Éboulé Studio Hybrid — état cumulatif et lot 03
+
+## Acquis
+- Codex : tableau de bord existant, narration, images, musique, avatar, podcast, LTX/PixVerse, montage séquentiel, timeline, transitions, mouvements, export MP4.
+- Prévisualisation et projets : versions locales, médias SHA-256, réouverture, aperçu navigateur indicatif.
+- Lot 01 : diagnostic CPU/RAM/GPU, choix SD-Turbo CPU/CUDA/MPS, encodage matériel facultatif, serveur privé image pilote. Tests de code et HTTP simulé réussis.
+- Lot 02 : connecteur ComfyUI, profil ACE-Step, tâches persistantes ; tests de protocole réussis dans le lot 02 bis, modèles réels non qualifiés.
+- Lot 02 bis : SRT/TXT Faster-Whisper, références image ComfyUI, ZIP de projet portable avec contrôle d'intégrité ; tests réussis. ASR réel, GPU et collaboration simultanée non qualifiés.
+
+## Lot 03
+- Atelier Multipiste : utiliser un MP4 issu du montage existant comme fond, ajouter jusqu'à douze pistes indépendantes (vidéo/image superposée ou audio), position, taille, début, durée, volume. Les overlays vidéo sont muets ; ajouter leur audio séparément. Résolutions paysage 720p, 1080p, 4K. Sauvegarde et restauration locales, export FFmpeg. Pas encore de timeline graphique multipiste ni de prévisualisation temps réel des nouvelles pistes.
+- OpenTimelineIO : installer requirements-multipiste.txt. Export de la composition avec pistes, gaps, références absolues aux médias locaux et métadonnées Éboulé. Les effets de placement et mixage ne sont pas garantis dans les éditeurs tiers. Le montage de base est aplati dans un seul clip. L'import OTIO et l'adaptateur MLT restent à réaliser.
+- Retouches : agrandissement classique Lanczos (opérationnel sans IA), détourage U2-Net ONNX (CPU, poids local .modeles/u2net/u2net.onnx), Real-ESRGAN NCNN Vulkan (x4, binaire EBOULE_REALESRGAN_EXE et modèle x4plus .param/.bin dans .modeles/realesrgan), séparation Demucs CPU (module demucs, poids htdemucs dans .modeles/demucs, maximum 10 minutes). Modèles optionnels et à qualifier ; aucun téléchargement automatique.
+- Les retouches produisent des fichiers dans Mes créations. Le détourage ne dépend pas d'un service rembg payant ; il utilise directement U2-Net local. Les licences du code, des poids et des dépendances doivent être vérifiées avant distribution commerciale.
+
+## Reste à faire
+1. Diff des modifications Codex locales et fusion après qualification ; aucun écrasement du main.
+2. Lot 03 bis : édition graphique multipiste, aperçu, import OTIO, qualification MLT et effets, export des compositions portables avec médias, essais physiques des retouches IA.
+3. Lot 04 : assistant IA local, LTX/Wan/LivePortrait/MuseTalk réels, génération et montage automatisés, audit des moteurs voix/chant/danse.
+4. Lot 05 : collaboration authentifiée Wi-Fi et Internet, synchronisation avec conflits, rôles, fichiers et projets, reprise hors ligne.
+5. Lot 06 : client multiplateforme réutilisant les moteurs existants ; Windows EXE, Android APK, macOS DMG, iPhone/iPad iOS/iPadOS et Web. Sur Apple mobile, traitements lourds déportés si nécessaire.
+6. Lot 07 : compilation, signature, essais matériels, licences et distribution. Gratuité sans API ni abonnement obligatoire, mais matériel, énergie, serveur loué et distribution Apple peuvent coûter.
+
+Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; https://mltframework.org/docs/mltxml/ ; https://github.com/danielgatis/rembg ; https://github.com/xinntao/Real-ESRGAN ; https://github.com/facebookresearch/demucs .

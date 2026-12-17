@@ -213,6 +213,10 @@ def creer_interface():
             panneau_comfy.installer(gr)
             import panneau_transcription
             panneau_transcription.installer(gr)
+            import panneau_multipiste
+            panneau_multipiste.installer(gr)
+            import panneau_retouches
+            panneau_retouches.installer(gr)
     return demo
 
 
