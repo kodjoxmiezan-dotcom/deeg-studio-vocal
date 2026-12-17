@@ -25,7 +25,7 @@ def test_regie(project,tmp_path,monkeypatch):
     calls=[];lots={}
     def create(k,st,n,voices,images,profile,ok):
         calls.append(n);job=str(n)*32
-        lots[job]={"scripted_lines":s.spoken_batch(k,st,n),"voices":voices,"refs":x["voice_sha"],"portraits":x["portraits"],"profile":profile,"profile_sha":x["profile_sha"],"state":"valide"}
+        lots[job]={"brief":s.cinema_brief(k,st,n),"scripted_lines":s.spoken_batch(k,st,n),"voices":voices,"refs":x["voice_sha"],"portraits":x["portraits"],"profile":profile,"profile_sha":x["profile_sha"],"state":"valide"}
         return job
     monkeypatch.setattr(s,"cinema_batch",create)
     monkeypatch.setattr(r.cinema,"read",lambda j:lots[j])
