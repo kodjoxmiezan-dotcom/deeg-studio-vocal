@@ -171,3 +171,18 @@ def export(key):
     script=c.destination("narration-pedagogique","json")
     storage.write_json(script,{"projet":key,"narration":rows,"etat":"scenario_a_valider_avant_video"})
     return str(out),str(script)
+
+
+TUTOR=obj({"explication":st(1800),"indice":st(500),"exercice":st(1000),"extrait_cours":st(1000)})
+def tutor(key,model,question,answer="",previous=""):
+    r=read(key)
+    if r["state"]!="fiche_validee":raise ValueError("Validez d'abord la fiche pédagogique.")
+    question=text(question,1500,"question")
+    if not isinstance(answer,str) or len(answer)>2000 or not isinstance(previous,str) or len(previous)>1000:
+        raise ValueError("Réponse ou exercice trop long.")
+    x=ask(model,TUTOR,"Agis comme tuteur bienveillant. Explique une notion à partir du cours validé. Si une réponse à un exercice est fournie, examine-la, indique précisément ce qui est acquis ou à corriger et guide la réflexion. Ne donne pas la solution du nouvel exercice. Propose un nouvel exercice distinct pour vérifier la compréhension. Cite exactement un extrait pertinent du cours. Si la question dépasse le cours, dis-le explicitement.",{"cours":r["content"]["cours"],"fiche":r["approved"],"niveau":r["level"],"question":question,"exercice_precedent":previous,"reponse_apprenant":answer})
+    if not isinstance(x,dict) or set(x)!=set(TUTOR["required"]):raise ValueError("Feedback non conforme.")
+    for k,n in (("explication",1800),("indice",500),("exercice",1000),("extrait_cours",1000)):text(x[k],n,k)
+    if norm(x["extrait_cours"]) not in norm(r["content"]["cours"]):raise ValueError("Appui documentaire non retrouvé.")
+    if previous and norm(x["exercice"]).casefold()==norm(previous).casefold():raise ValueError("Nouvel exercice distinct requis.")
+    return x
