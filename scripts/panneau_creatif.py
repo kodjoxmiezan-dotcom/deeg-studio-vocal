@@ -40,6 +40,10 @@ def installer(gr):
             chant=gr.Checkbox(value=True,label="Chanson avec paroles")
         personal=gr.Checkbox(value=False,label="Utiliser ma voix préférentielle pour le chant (Seed-VC local)")
         asr=gr.Dropdown([("Non activé",""),*[(x,x) for x in t.installed()]],value="",label="Contrôle des paroles par transcription locale (indicatif)")
+        with gr.Accordion("Conseil de qualification et corrections",open=False):
+            critic=gr.Dropdown([("Désactivé","")],value="",label="Modèle local de critique visuelle (compatible vision)")
+            repair=gr.Checkbox(value=False,label="Autoriser au plus deux nouvelles animations ciblées ; aucune approbation automatique.")
+            gr.Markdown("Le contrôle repose sur cinq images par plan. Les corrections sont indicatives, sans preuve de synchronisation labiale ou corporelle. Le mode est facultatif et exige un moteur vidéo local.")
         compare=gr.Button("Comparer les stratégies et délais mesurés")
         estimates=gr.JSON(label="Estimations (si calibrées)")
         consent=gr.Checkbox(value=False,label="J'autorise les moteurs de confiance, et l'envoi des descriptions aux GPU privés si ce mode est choisi. Aucun service payant. Je dispose des droits sur la production.")
@@ -58,7 +62,7 @@ def installer(gr):
             except (ValueError,OSError,KeyError,TypeError):
                 names=[]
             return (gr.update(choices=names),gr.update(choices=["SD-Turbo local","Pool GPU privé",*m.profile_choices("image")]),
-                    gr.update(choices=m.music_choices()),gr.update(choices=[("Clip illustré",""),*[(x,x) for x in m.profile_choices("animation")]]),gr.update(choices=[("Non activé",""),*[(x,x) for x in t.installed()]]))
+                    gr.update(choices=m.music_choices()),gr.update(choices=[("Clip illustré",""),*[(x,x) for x in m.profile_choices("animation")]]),gr.update(choices=[("Non activé",""),*[(x,x) for x in t.installed()]]),gr.update(choices=[("Désactivé",""),*[(x,x) for x in names]]))
         def show(r):
             return r,r.get("output")
         def run(*args):
@@ -70,10 +74,10 @@ def installer(gr):
                 return gr.update(choices=m.list_missions(),value=key),*show(r)
             except (ValueError,OSError,KeyError,TypeError) as exc:
                 raise gr.Error(str(exc)) from None
-        refresh.click(detect,outputs=[model,image,music,video,asr],api_visibility="private")
+        refresh.click(detect,outputs=[model,image,music,video,asr,critic],api_visibility="private")
         compare.click(lambda d,i,a,v,l,s,pv,w:{q:m.estimate(q,d,i,a,v,l,s,pv,w) for q in m.STRATEGIES},
                       [duration,image,music,video,model,chant,personal,asr],estimates,api_visibility="private")
-        launch.click(run,[brief,model,strategy,duration,chant,image,music,video,consent,personal,asr],
+        launch.click(run,[brief,model,strategy,duration,chant,image,music,video,consent,personal,asr,critic,repair],
                      [job,status,product],concurrency_id="creative",concurrency_limit=1,trigger_mode="once",api_visibility="private")
         reload.click(lambda:gr.update(choices=m.list_missions()),outputs=job,api_visibility="private")
         inspect.click(lambda k:show(m.read(k)),job,[status,product],api_visibility="private")
