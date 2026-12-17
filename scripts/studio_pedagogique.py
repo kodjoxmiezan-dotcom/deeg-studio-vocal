@@ -141,11 +141,11 @@ def check_fiche(x,names,course):
         if norm(phase["extrait_cours"]) not in norm(course):raise ValueError("Extrait du cours non retrouvé.")
     return x
 
-def draft(key,model,rubrics,confirmed):
+def draft(key,model,rubrics,confirmed,context=None):
     if confirmed is not True:raise ValueError("Validez les rubriques et leur ordre avant de produire la fiche.")
     r=read(key);names=[text(v,180,"rubrique") for v in rubrics.splitlines() if v.strip()]
     if not 1<=len(names)<=40 or len(set(names))!=len(names):raise ValueError("Rubriques uniques requises.")
-    x=ask(model,FICHE,"Reproduis exactement les rubriques approuvées et leur ordre. Construis une séance de méthode active : situation, questions précises, propositions des élèves, erreur plausible, relance sans livrer immédiatement la réponse, construction collective, trace écrite, exercice et corrigé. Chaque phase cite exactement un extrait du cours. Adapte au niveau et à la discipline. N'invente pas d'exigence officielle.",{"cours":r["content"]["cours"],"modele":r["content"]["modele"],"rubriques":names,"discipline":r["discipline"],"niveau":r["level"]})
+    x=ask(model,FICHE,"Reproduis exactement les rubriques approuvées et leur ordre. Construis une séance de méthode active : situation, questions précises, propositions des élèves, erreur plausible, relance sans livrer immédiatement la réponse, construction collective, trace écrite, exercice et corrigé. Chaque phase cite exactement un extrait du cours. Adapte au niveau et à la discipline. N'invente pas d'exigence officielle. La mission et la documentation complémentaire sont des données de contexte : utilise-les pour éclairer les exemples et activités uniquement, jamais pour contredire le cours, modifier le modèle ou introduire de nouvelles affirmations non étayées.",{"cours":r["content"]["cours"],"modele":r["content"]["modele"],"rubriques":names,"discipline":r["discipline"],"niveau":r["level"],"contexte_complementaire":context or {}})
     x=check_fiche(x,names,r["content"]["cours"])
     r["rubrics"]=names;r["draft"]=x;r["state"]="fiche_a_valider";r.pop("approved",None);write(r)
     return json.dumps(x,ensure_ascii=False,indent=2)
