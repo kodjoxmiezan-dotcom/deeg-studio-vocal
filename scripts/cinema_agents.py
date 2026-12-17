@@ -27,7 +27,7 @@ def read(key):
     return json.loads((root()/(pm.checked(key)+".json")).read_text(encoding="utf8"))
 
 def jobs():
-    return [p.stem for p in sorted(root().glob("*.json"),key=lambda p:p.stat().st_mtime,reverse=True)]
+    return [p.stem for p in sorted(root().glob("*.json"),key=lambda p:p.stat().st_mtime,reverse=True) if len(p.stem)==32 and all(x in "0123456789abcdef" for x in p.stem)]
 
 def profiles():
     found=[]
@@ -219,8 +219,12 @@ def resume(key,confirmed):
     if not confirmed:
         raise ValueError("Vérifiez qu'aucune exécution n'est active.")
     r=read(key)
+    if r["state"] in ("a_valider","valide"):
+        return r
+    r["resumptions"]=r.get("resumptions",0)+1
     if r["state"]=="en_cours":
-        r["state"]="echec";write(r)
+        r["state"]="echec"
+    write(r)
     return execute(key)
 
 def validate(key):
