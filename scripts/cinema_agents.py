@@ -83,6 +83,19 @@ def create(brief,model,voices,portraits,profile,consent):
     write(rec)
     return rec["id"]
 
+def create_scripted(brief,voices,portraits,profile,lines,consent):
+    if not isinstance(lines,list) or not 2<=len(lines)<=12:
+        raise ValueError("Deux à douze répliques validées requises.")
+    for line in lines:
+        if not isinstance(line,dict) or set(line)!={"speaker","text"} or type(line["speaker"]) is not int or not 0<=line["speaker"]<len(voices or []) or not isinstance(line["text"],str) or not 1<=len(line["text"].strip())<=500:
+            raise ValueError("Réplique validée invalide.")
+    key=create(brief,"",voices,portraits,profile,consent)
+    r=read(key)
+    r["scripted_lines"]=lines
+    r["script_origin"]="fiche_pedagogique_validee"
+    write(r)
+    return key
+
 def stage(r,key,fn):
     item=r["stages"].setdefault(key,{})
     if item.get("state")=="ok":
@@ -157,7 +170,7 @@ def execute(key):
             raise ValueError("Une référence vocale a été retirée ou modifiée.")
         if pm.digest(comfy.root()/"profils"/(r["profile"]+".json"))!=r["profile_sha"]:
             raise ValueError("Le profil d'animation a changé.")
-        lines=stage(r,"scenario",lambda:dialogue.script(r["brief"],r["model"],len(r["voices"])))
+        lines=stage(r,"scenario",lambda:r["scripted_lines"] if "scripted_lines" in r else dialogue.script(r["brief"],r["model"],len(r["voices"])))
         tracks=[]
         for i,line in enumerate(lines):
             def speak():
