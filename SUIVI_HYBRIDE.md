@@ -93,3 +93,9 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 06 B : demandes créatives via presets locaux, estimation, suivi, corrections sous forme de nouvelle mission et file persistante, contrôle d'idempotence. Tests du lot à vérifier.
 - 04 H : connecteur SDXL-Lightning Cloudflare manuel désactivé par défaut, confirmation quotidienne du plan Free, plafond local de trois tentatives, blocage sur erreur, aucun repli facturable. Plan réel non vérifié, aucun appel externe effectué.
 - Films mobiles, publication automatique, PWA et clients natifs, GPU physiques, catalogue vocal et qualification artistique restent ouverts. Voir GUIDE_PILOTAGE_MOBILE.md.
+
+## Lot 06 C — clients installables pilotes
+- 06 B / 04 H : CI réussie (50082845041).
+- PWA : manifeste, icônes provisoires et cache limité au shell public, aucune API ni média privé en cache.
+- APK et EXE : lanceurs HTTPS légers, workflow de compilation et SHA-256 ; succès des builds à vérifier. Pas de studio autonome ni de signature commerciale, ni de tests physiques.
+- macOS DMG, Linux AppImage et iOS natifs, installation intégrale, 04 D ter/E/F.2/G.4, 05 C, 07 restent ouverts. Voir GUIDE_CLIENTS_INSTALLABLES.md.
