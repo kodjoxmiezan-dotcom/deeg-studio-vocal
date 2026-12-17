@@ -1,0 +1,51 @@
+name: Compilation des clients pilotes
+on:
+  push:
+    branches: [studio-hybrid-installables]
+    paths: ['clients/**', '.github/workflows/build-clients.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+      - run: gradle --no-daemon :app:assembleDebug
+        working-directory: clients/android
+      - run: |
+          mkdir -p dist
+          cp clients/android/app/build/outputs/apk/debug/app-debug.apk dist/EBOULE_STUDIO_CLIENT_ANDROID_PILOTE.apk
+          sha256sum dist/*.apk > dist/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EBOULE-STUDIO-ANDROID-PILOTE
+          path: dist/
+          if-no-files-found: error
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pyinstaller==6.11.1
+      - run: python -m PyInstaller --noconfirm --clean --onefile --windowed --name EBOULE_STUDIO_CLIENT_WINDOWS clients/desktop/studio_client.py
+      - shell: pwsh
+        run: |
+          (Get-FileHash dist/EBOULE_STUDIO_CLIENT_WINDOWS.exe -Algorithm SHA256).Hash + "  EBOULE_STUDIO_CLIENT_WINDOWS.exe" | Set-Content dist/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EBOULE-STUDIO-WINDOWS-PILOTE
+          path: dist/
+          if-no-files-found: error
