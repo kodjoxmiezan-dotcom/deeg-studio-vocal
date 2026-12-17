@@ -44,14 +44,19 @@ def installer(gr):
         feedback=gr.Textbox(label="Correction et feedback",interactive=False,lines=5)
         progress=gr.Markdown("Aucune activité lancée.")
         submit=gr.Button("Valider ma réponse",variant="primary",interactive=False)
+        next_button=gr.Button("Exercice suivant",interactive=False)
         def start(k,b):
             st=ex.start(k,b);q,o=ex.question(st)
-            return st,q,gr.update(choices=o,value=None,interactive=True),"","Question 1",gr.update(interactive=True)
-        gr.Button("Commencer l'activité").click(start,[project,bank],[state,question,options,feedback,progress,submit],api_visibility="private")
+            return st,q,gr.update(choices=o,value=None,interactive=True),"","Question 1",gr.update(interactive=True),gr.update(interactive=False)
+        gr.Button("Commencer l'activité").click(start,[project,bank],[state,question,options,feedback,progress,submit,next_button],api_visibility="private")
         def respond(st,choice):
             if st is None:raise gr.Error("Lancez une activité.")
             st,result=ex.answer(st,choice);n=len(st["order"]);pos=st["position"]
             msg=("Réponse correcte." if result["correct"] else "Réponse à revoir.")+"\n"+result["feedback"]+"\nRéponse attendue : "+result["reponse_attendue"]+"\nCours : "+result["extrait_cours"]
-            nxt=ex.question(st)
-            return st,nxt[0] if nxt else "Activité terminée",gr.update(choices=nxt[1] if nxt else [],value=None,interactive=bool(nxt)),msg,f"**{pos}/{n} réponses · {st['score']} correcte(s).**",gr.update(interactive=bool(nxt))
-        submit.click(respond,[state,options],[state,question,options,feedback,progress,submit],api_visibility="private",concurrency_limit=1,trigger_mode="once")
+            return st,gr.update(interactive=False),msg,f"**{pos}/{n} réponses · {st['score']} correcte(s).**",gr.update(interactive=False),gr.update(interactive=pos<n)
+        submit.click(respond,[state,options],[state,options,feedback,progress,submit,next_button],api_visibility="private",concurrency_limit=1,trigger_mode="once")
+        def advance(st):
+            q,o=ex.question(st)
+            return q,gr.update(choices=o,value=None,interactive=True),"",gr.update(interactive=True),gr.update(interactive=False)
+        next_button.click(advance,state,[question,options,feedback,submit,next_button],api_visibility="private")
+        project.change(lambda:(None,"","",gr.update(choices=[],value=None), "", "Aucune activité lancée.",gr.update(interactive=False),gr.update(interactive=False)),outputs=[state,bank,question,options,feedback,progress,submit,next_button],api_visibility="private")
