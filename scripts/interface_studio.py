@@ -227,6 +227,8 @@ def creer_interface():
             panneau_missions.installer(gr)
             import panneau_creatif
             panneau_creatif.installer(gr)
+            import panneau_heritage_voix
+            panneau_heritage_voix.installer(gr)
     return demo
 
 
