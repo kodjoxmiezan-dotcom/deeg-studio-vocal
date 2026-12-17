@@ -38,3 +38,9 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - Lot 04 C : API ACE Music locale et parcours Demucs → Seed-VC → mixage, référence préférentielle protégée. Tests en cours ; moteurs neuronaux réels à qualifier.
 - Lot 04 E : comparaison lexicale optionnelle des paroles chantées via Faster-Whisper, sans seuil d'homologation. Contrôles visuels, vocaux et labiaux restent à compléter.
 - Lots 04 D/F/G/H : profils animation réels, casting africain, benchmarks physiques, ressources gratuites distantes et ordonnancement global restent à développer. Voir GUIDE_CHANT_PERSONNEL.md.
+
+## Lot 04 D/F — patrimoine vocal
+- 04 C : CI réussie (50050399171).
+- 04 F : catalogue historique DEEG conservé, import privé sans écrasement, essai vocal local ; références réelles à importer et qualifier, catalogue africain à étendre.
+- 04 D : premier dialogue illustré multi-voix et sous-titres ; animation, lipsync et continuité visuelle restent à intégrer.
+- Tests du nouveau lot à vérifier ; lots 03 bis, 04 E/G/H, 05–07 restent ouverts.
