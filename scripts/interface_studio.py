@@ -130,6 +130,8 @@ def creer_interface():
         with gr.Tabs(selected="home") as tabs:
             with gr.Tab("Accueil", id="home"):
                 library_button = tableau.accueil(gr, tabs)
+            import atelier_montage
+            atelier_montage.installer(gr)
             with gr.Tab("Voix et narration", id="voix"):
                 gr.Markdown(
                     "**Mode local uniquement :** la vidéo de référence reste sur votre "

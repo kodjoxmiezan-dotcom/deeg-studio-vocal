@@ -23,6 +23,7 @@ def accueil(gr, tabs):
     gr.HTML('<div class="intro"><h2>Que souhaitez-vous créer ?</h2>'
             '<p>Choisissez un atelier pour commencer. Vos réglages restent en place quand vous changez d’onglet.</p></div>')
     cards = [
+        ("edit", "Montage vidéo", "Assemblez vos images, votre narration, votre musique et vos sous-titres.", "Export MP4 · Paysage, portrait ou carré"),
         ("voix", "Narration", "Donnez une voix à votre texte avec un extrait de référence.", "Audio local · MP3, WAV et SRT"),
         ("ltx", "Vidéo LTX 2.5", "Créez un plan avec son à partir d’un texte ou d’une image.", statut("LTX_API_KEY")),
         ("pix", "Vidéo PixVerse", "Préparez un plan sans son et estimez les crédits nécessaires.", statut("PIXVERSE_API_KEY")),
@@ -39,8 +40,7 @@ def accueil(gr, tabs):
             return gr.Tabs(selected=key)
         return select
 
-    for start in range(0, len(cards), 2):
-        pair = cards[start:start+2]
+    for pair in ([cards[0]], cards[1:3], cards[3:5], cards[5:7], cards[7:9]):
         with gr.Row():
             for key, label, detail, state in pair:
                 with gr.Column(elem_classes=["atelier", key], min_width=260):

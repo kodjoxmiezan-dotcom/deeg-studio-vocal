@@ -37,5 +37,9 @@
 .img {--fond:#fce4eb;--ton:#903657}
 .ava {--fond:#ddf3fa;--ton:#125874}
 .lib {--fond:#e7ecef;--ton:#354556}
+.edit {--fond:#123e40;--ton:#ffcc92}
+.edit .fiche p {color:#f3faf8!important;min-height:0}
+.edit button {color:#143637!important}
+.edit .fiche h3 {color:#ffcc92!important}
 .gradio-container .tab-wrapper{overflow-y:hidden}
 .gradio-container .tab-container{flex-wrap:wrap!important}

@@ -13,7 +13,18 @@ python -m pip install -r requirements-interface.txt
 python scripts/interface_studio.py
 ```
 
-L’accueil regroupe sept ateliers et une bibliothèque. Les paramètres restent disponibles lors du passage d’un onglet à un autre dans la même session.
+L’accueil regroupe huit ateliers et une bibliothèque. Les paramètres restent disponibles lors du passage d’un onglet à un autre dans la même session.
+
+### Montage vidéo
+
+Installez FFmpeg avec les encodeurs libx264, AAC et le filtre subtitles (libass), ainsi que FFprobe. Le montage fonctionne hors ligne.
+
+1. Dans **Montage**, choisissez les images de la bibliothèque ou ajoutez des fichiers PNG, JPEG ou WebP. Les images importées suivent la sélection locale. La galerie numérote les sources.
+2. Laissez l’ordre vide ou indiquez une suite de numéros, par exemple `2 1 3 2`. Vous pouvez affecter une durée à chaque plan, par exemple `3 4,5 6 3` secondes. Sans durées, les plans se partagent la narration ou suivent la durée par image choisie.
+3. Sélectionnez une narration, une musique et un SRT facultatifs. Pour chaque piste, un fichier importé remplace la sélection locale. Réglez les deux volumes. La musique boucle avec un fondu final. Le dernier plan se prolonge si nécessaire pour conserver la voix et les sous-titres.
+4. Choisissez paysage (1280 × 720), portrait (720 × 1280) ou carré (1080 × 1080). Cliquez sur **Exporter en MP4**. La vidéo H.264 à 25 images/s et le son stéréo AAC sont enregistrés dans **Mes créations** et dans `sorties-video-local/montages/`. Les sous-titres sont incrustés de façon permanente. Limites par export de 150 plans et une heure.
+
+### Autres ateliers
 
 - **Voix et narration** utilise le moteur Chatterbox à installer séparément.
 - **LTX 2.5** et **PixVerse** proposent une simulation gratuite. La génération demande une confirmation et la variable locale `LTX_API_KEY` ou `PIXVERSE_API_KEY`. Pour PixVerse, indiquez aussi le budget et conservez l’identifiant pour le suivi. Le dernier rapport dans `pixverse/sorties/` peut contenir le lien de la vidéo, gardez-le privé.
