@@ -18,12 +18,14 @@ def installer(gr):
         job=gr.Textbox(label="Identifiant du lot cinéma validé")
         clips=gr.File(label="Plans d’activité filmés (ordre du storyboard)",file_count="multiple",type="filepath",file_types=[".mp4",".mov",".mkv",".webm"])
         illustrated=gr.Checkbox(value=False,label="Choisir explicitement des tableaux illustrés pour les activités non filmées.")
+        ambience=gr.File(label="Ambiance de classe autorisée (facultative)",type="filepath",file_types=[".wav",".mp3",".flac",".m4a"])
+        gain=gr.Slider(-40,-20,value=-30,step=1,label="Atténuation de l’ambiance (dB)")
         video=gr.Video(label="Phase montée — à valider",interactive=False)
         captions=gr.File(label="Sous-titres exacts",interactive=False)
         with gr.Accordion("Rapport de montage",open=False):
             report=gr.JSON()
             evidence=gr.File(label="Rapport JSON",interactive=False)
-        gr.Button("Assembler la phase",variant="primary").click(cap.assemble,[project,storyboard,phase,job,clips,illustrated,consent],[video,captions,report,evidence],api_visibility="private",concurrency_id="pedagogy",concurrency_limit=1)
+        gr.Button("Assembler la phase",variant="primary").click(cap.assemble,[project,storyboard,phase,job,clips,illustrated,consent,ambience,gain],[video,captions,report,evidence],api_visibility="private",concurrency_id="pedagogy",concurrency_limit=1)
         gr.HTML('<div class="studio-step"><h3>3 · Préparer les exercices interactifs</h3><p>QCM et vrai/faux, corrigés et feedbacks vérifiables. Validation pédagogique avant utilisation.</p></div>')
         model=gr.Dropdown([],label="Modèle IA local")
         def models():

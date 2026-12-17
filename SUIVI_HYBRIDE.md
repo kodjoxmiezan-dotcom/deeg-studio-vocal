@@ -180,3 +180,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 
 ## Règle rédactionnelle définitive — activités interactives
 - L'élève est tutoyé dans les consignes, questions, indices, corrections, feedbacks et remédiations, en studio comme hors ligne. Impératif singulier. Le vouvoiement reste possible dans les espaces enseignants et les échanges collectifs de classe. Les citations originales restent inchangées. Les banques déjà validées doivent être relues et réapprouvées avant diffusion ; pas de réécriture silencieuse. Les réponses IA restent à contrôler. Aucun EXE.
+
+## PED.06 consolidé — pièces, documents, ambiance et conformité
+- PED.04 : tests réussis (50124453208). La branche parallèle PED.06 (c792f7e) contient des travaux distincts ; reprise sélective sur la branche tutoiement, sans écraser les sources ni dupliquer le lecteur.
+- Dossier de mission et pièces complémentaires privées, état des livrables, export Word/PDF standard, remplissage de canevas DOCX annoté, ambiance importée sur les activités et grille de qualification humaine. Tests à confirmer.
+- Le dossier ne transmet pas automatiquement toutes les pièces aux agents ; pas de PDF fidèle au canevas, de production neuronale réelle ou de compilation EXE. Voir GUIDE_PED06_CONSOLIDATION.md.
