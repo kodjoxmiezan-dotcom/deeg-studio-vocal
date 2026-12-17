@@ -124,3 +124,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 06 E : CI réussie (50104085778), installateur Africa compilé (50104075048, artefact 17138742826).
 - Analyse acoustique locale, import JSON de partition Mondo documentée, montage 2–12 vidéos avec musique originale, contrôle des durées et empreintes. Tests du nouveau lot à vérifier.
 - Pas de génération Mondo ni de contrôle effectif des refrains, des mouvements ou de l'identité. Voix réelles et moteurs neuronaux à qualifier. Voir GUIDE_MONTAGE_MUSICAL.md.
+
+## Lots 04 F.5 / E.2 — patrimoine vocal et casting
+- 04 D ter.3 : CI réussie (50105001979).
+- Registre local des voix africaines adultes autorisées, import, qualification acoustique et écoute liée à SHA-256, révocation, sélection exacte de 1 à 4 locuteurs distincts et raccordement aux choix historiques. Tests du lot à vérifier.
+- Ressources TTS et corpus candidats documentés, aucune acquisition ni nouvelle voix réelle homologuée ; chant, modèles spécifiques ivoiriens et validation multimodale restent ouverts. Voir GUIDE_VOIX_AFRICAINES.md.
