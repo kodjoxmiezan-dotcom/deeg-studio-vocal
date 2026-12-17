@@ -41,8 +41,10 @@ def profile_choices(cap):
     for name in comfy.profiles():
         try:
             x=comfy.profile(name)
-            if x["kind"]==CAPS[cap] and (
-                cap!="animation" or {"reference","prompt","duration"}<=set(x["bindings"])):
+            required={"image":{"prompt"},"music":{"prompt","lyrics","duration"},
+                      "animation":{"reference","prompt","duration"}}[cap]
+            if (x["kind"]==CAPS[cap] and required<=set(x["bindings"])
+                    and (cap=="animation" or "reference" not in x["bindings"])):
                 names.append(name)
         except (OSError,ValueError,KeyError,TypeError):
             continue
@@ -148,7 +150,7 @@ def execute(key):
         return rec
     if rec["state"]=="en_cours":
         raise ValueError("Mission active ou interrompue. Vérifiez son état avant reprise.")
-    rec["state"]="en_cours";write(rec)
+    rec["state"]="en_cours";rec.pop("error",None);write(rec)
     t=time.monotonic()
     spec=rec["spec"];n=rec["count"];total=rec["duration"]
     try:
@@ -210,7 +212,13 @@ def execute(key):
             return {"duree":float(info["format"]["duration"]),"volume_db":float(level.group(1)),
                     "artistique":"non qualifie","identite":"non qualifie","lipsync":"non qualifie",
                     "paroles_effectives":"non verifiees"}
-        stage(rec,"controle_technique",qualify)
+        try:
+            stage(rec,"controle_technique",qualify)
+        except ValueError:
+            # Retry only the cheap local render, never another neural generation.
+            rec["stages"].pop("monteur",None)
+            out=stage(rec,"monteur",edit)
+            stage(rec,"controle_technique",qualify)
         rec["state"]="a_valider";rec["output"]=out
     except Pending as exc:
         rec["state"]="attente";rec["error"]=str(exc)
