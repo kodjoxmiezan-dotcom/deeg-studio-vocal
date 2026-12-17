@@ -255,6 +255,8 @@ def creer_interface():
             panneau_assistant_moteurs.installer(gr)
             import panneau_montage_musical
             panneau_montage_musical.installer(gr)
+            import panneau_voix_afrique
+            panneau_voix_afrique.installer(gr)
     return demo
 
 
