@@ -177,3 +177,6 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 ## PED.05 — Activités filmées et export
 - Connecteur local classroom sur référence de scène fournie, soumission unique et validation du plan, quatre familles complémentaires, export ZIP HTML des parcours approuvés avec vidéos et corrections hors ligne. Tests à vérifier.
 - Pas de moteur classroom réel qualifié, de composition automatique de scènes ni d'ambiance sonore, de tuteur embarqué ou d'EXE. Voir GUIDE_PEDAGOGIE_EXPORT.md.
+
+## Règle rédactionnelle définitive — activités interactives
+- L'élève est tutoyé dans les consignes, questions, indices, corrections, feedbacks et remédiations, en studio comme hors ligne. Impératif singulier. Le vouvoiement reste possible dans les espaces enseignants et les échanges collectifs de classe. Les citations originales restent inchangées. Les banques déjà validées doivent être relues et réapprouvées avant diffusion ; pas de réécriture silencieuse. Les réponses IA restent à contrôler. Aucun EXE.

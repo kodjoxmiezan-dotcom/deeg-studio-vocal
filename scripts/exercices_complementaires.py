@@ -33,7 +33,7 @@ def check(x,course):
 def generate(key,model,count):
     r=s.approved(key)
     if int(count)!=count or not 2<=count<=12:raise ValueError("Nombre invalide.")
-    x=p.ask(model,SCHEMA,"Crée des appariements (elements et solutions alignés), classements (elements mélangés, solutions dans l'ordre), textes à compléter (un texte elements[0] avec ___ pour chaque solution), et réflexions (une consigne et un corrigé indicatif, sans note automatique). Appui exact du cours. Ne dépasse pas la fiche. Nombre demandé.",{"cours":r["content"]["cours"],"fiche":r["approved"],"niveau":r["level"],"nombre":int(count)})
+    x=p.ask(model,SCHEMA,"Crée des appariements (elements et solutions alignés), classements (elements mélangés, solutions dans l'ordre), textes à compléter (un texte elements[0] avec ___ pour chaque solution), et réflexions (une consigne et un corrigé indicatif, sans note automatique). Appui exact du cours. Ne dépasse pas la fiche. Nombre demandé. Adresse-toi à un seul élève à la deuxième personne du singulier (tu, te, ton, ta, tes), y compris dans les consignes, les questions, les indices, les feedbacks, les corrigés et les exercices de remédiation. Emploie l'impératif singulier (choisis, associe, complète, explique, justifie). Ne vouvoie pas l'élève. Conserve les citations et extraits du cours à l'identique.",{"cours":r["content"]["cours"],"fiche":r["approved"],"niveau":r["level"],"nombre":int(count)})
     check(x,r["content"]["cours"])
     if len(x["exercices"])!=count:raise ValueError("Nombre non conforme.")
     return json.dumps(x,ensure_ascii=False,indent=2)
