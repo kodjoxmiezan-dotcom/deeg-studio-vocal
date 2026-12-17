@@ -1,0 +1,28 @@
+name: Studio Windows actualisé
+on:
+  push:
+    branches: [studio-hybrid-assistant-moteurs]
+    paths: ['scripts/**','clients/installateur/**','.github/workflows/build-studio-actualise.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  studio:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pyinstaller==6.11.1
+      - run: python clients/installateur/pack_payload.py
+      - run: python -m PyInstaller --noconfirm --clean --onefile --windowed --add-data "clients/installateur/studio-payload.zip;." --name EBOULE_STUDIO_SETUP_AFRICA_PILOTE clients/installateur/setup_studio.py
+      - shell: pwsh
+        run: |
+          (Get-FileHash dist/EBOULE_STUDIO_SETUP_AFRICA_PILOTE.exe -Algorithm SHA256).Hash + "  EBOULE_STUDIO_SETUP_AFRICA_PILOTE.exe" | Set-Content dist/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EBOULE-STUDIO-AFRICA-SETUP-PILOTE
+          path: dist/
+          if-no-files-found: error
