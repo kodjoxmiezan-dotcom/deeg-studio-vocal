@@ -119,3 +119,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 04 D ter.2 : CI réussie (50102569629).
 - Inventaire matériel et 10 moteurs, instructions ciblées, quatre essais explicites FFmpeg/Ollama/SD-Turbo/Chatterbox, rapports et empreintes. Tests du lot à vérifier.
 - Installateur Windows actualisé : workflow ajouté. Aucun téléchargement automatique, installation réelle, qualification neuronale, intégration Mondo ou test physique revendiqué. Voir GUIDE_ASSISTANT_MOTEURS.md.
+
+## Lot 04 D ter.3 — montage musical
+- 06 E : CI réussie (50104085778), installateur Africa compilé (50104075048, artefact 17138742826).
+- Analyse acoustique locale, import JSON de partition Mondo documentée, montage 2–12 vidéos avec musique originale, contrôle des durées et empreintes. Tests du nouveau lot à vérifier.
+- Pas de génération Mondo ni de contrôle effectif des refrains, des mouvements ou de l'identité. Voix réelles et moteurs neuronaux à qualifier. Voir GUIDE_MONTAGE_MUSICAL.md.

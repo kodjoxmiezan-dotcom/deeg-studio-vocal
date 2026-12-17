@@ -253,6 +253,8 @@ def creer_interface():
             panneau_danse.installer(gr)
             import panneau_assistant_moteurs
             panneau_assistant_moteurs.installer(gr)
+            import panneau_montage_musical
+            panneau_montage_musical.installer(gr)
     return demo
 
 
