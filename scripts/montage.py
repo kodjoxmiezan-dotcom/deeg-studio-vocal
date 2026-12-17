@@ -10,6 +10,7 @@ from PIL import Image, ImageOps, ImageFilter, ImageEnhance
 
 import creation as c
 import regie
+import hybride
 
 FORMATS = {"Paysage 16:9": (1280, 720), "Portrait 9:16": (720, 1280), "Carré 1:1": (1080, 1080)}
 FPS = 25
@@ -117,7 +118,7 @@ def prepare(path, size, target):
 
 
 def export(images, voice=None, music=None, srt=None, order="", lengths="", default=4,
-           ratio="Paysage 16:9", voice_gain=100, music_gain=18, *, frise=None, clip_gain=100):
+           ratio="Paysage 16:9", voice_gain=100, music_gain=18, *, frise=None, clip_gain=100, encoding_mode="CPU"):
     voice = str(Path(voice).resolve()) if voice else None
     music = str(Path(music).resolve()) if music else None
     if not 0 <= voice_gain <= 150 or not 0 <= music_gain <= 100 or ratio not in FORMATS:
@@ -183,9 +184,18 @@ def export(images, voice=None, music=None, srt=None, order="", lengths="", defau
             filters.append("".join(channels) + f"amix=inputs={len(channels)}:normalize=0,"
                            "alimiter=limit=0.95:level=false:latency=true[out]")
         (folder/"filters.txt").write_text(";".join(filters), encoding="utf8")
-        args += ["-/filter_complex", "filters.txt", "-map", "[v]", "-map", "[out]",
-                 "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac",
-                 "-b:a", "192k", "-t", str(total), "-movflags", "+faststart", "export.part.mp4"]
-        run(args, folder)
+        args += ["-filter_complex_script", "filters.txt", "-map", "[v]", "-map", "[out]"]
+        encoder, options = hybride.encoding(encoding_mode)
+        def encode(name, opts):
+            run(args + ["-y", "-c:v", name, *opts, "-c:a", "aac",
+                        "-b:a", "192k", "-t", str(total), "-movflags", "+faststart",
+                        "export.part.mp4"], folder)
+        try:
+            encode(encoder, options)
+        except ValueError:
+            if encoder == "libx264":
+                raise
+            encoder, options = hybride.encoding("CPU")
+            encode(encoder, options)
         (folder/"export.part.mp4").replace(target)
-    return str(target), f"{len(plan)} plan(s) · {total:.2f} s · {ratio} · enregistré dans Mes créations."
+    return str(target), f"{len(plan)} plan(s) · {total:.2f} s · {ratio} · {encoder} · enregistré dans Mes créations."
