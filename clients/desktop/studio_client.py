@@ -6,8 +6,6 @@ import os
 from pathlib import Path
 from urllib.parse import urlsplit
 import webbrowser
-import tkinter as tk
-from tkinter import ttk
 
 def normalize(value):
     u=urlsplit(value.strip())
@@ -24,6 +22,8 @@ def config():
     return base/"EbouleStudio"/"client.json"
 
 def main():
+    import tkinter as tk
+    from tkinter import ttk
     app=tk.Tk();app.title("Éboulé Studio — Client");app.geometry("580x290");app.minsize(360,260)
     box=ttk.Frame(app,padding=20);box.pack(fill="both",expand=True)
     ttk.Label(box,text="ÉBOULÉ STUDIO",font=("Arial",22,"bold")).pack(anchor="w")
