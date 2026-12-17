@@ -74,7 +74,7 @@ def projects():
         except (ValueError,OSError,KeyError):continue
     return sorted(out)
 
-def create(title,discipline,level,course,template,consent):
+def create(title,discipline,level,course,template,consent,classrooms=None):
     if consent is not True:raise ValueError("Autorisez le traitement local des documents.")
     title=text(title,120,"titre");discipline=text(discipline,100,"discipline");level=text(level,100,"niveau")
     key=uuid4().hex;root().mkdir(parents=True,exist_ok=True)
@@ -88,6 +88,17 @@ def create(title,discipline,level,course,template,consent):
             shutil.copyfile(p,dest);content[role]=extract(dest)
             sources.append({"role":role,"name":p.name,"file":name,"sha256":pm.digest(dest)})
         if sum(map(len,content.values()))>MAX_TEXT:raise ValueError("Cours et modèle : 40 000 caractères cumulés maximum.")
+        from PIL import Image
+        if len(classrooms or [])>6:raise ValueError("Six références de salles maximum.")
+        for i,source in enumerate(classrooms or []):
+            p=Path(source).resolve(strict=True)
+            if p.suffix.lower() not in (".jpg",".jpeg",".png",".webp") or not 0<p.stat().st_size<=20*1024**2:raise ValueError("Image de salle limitée à 20 Mio.")
+            name=f"salle-{i+1}"+p.suffix.lower();dest=stage/name
+            shutil.copyfile(p,dest)
+            with Image.open(dest) as im:
+                if im.format not in ("JPEG","PNG","WEBP") or max(im.size)>6000 or im.width*im.height>24_000_000:raise ValueError("Image de salle incompatible.")
+                im.verify()
+            sources.append({"role":"salle_classe","name":p.name,"file":name,"sha256":pm.digest(dest)})
         r={"id":key,"title":title,"discipline":discipline,"level":level,"sources":sources,"content":content,"state":"sources_importees"}
         storage.write_json(stage/"projet.json",r);stage.rename(folder(key))
     return r
@@ -138,6 +149,11 @@ def draft(key,model,rubrics,confirmed):
     x=check_fiche(x,names,r["content"]["cours"])
     r["rubrics"]=names;r["draft"]=x;r["state"]="fiche_a_valider";r.pop("approved",None);write(r)
     return json.dumps(x,ensure_ascii=False,indent=2)
+
+def preview(raw):
+    if not raw:return ""
+    x=json.loads(raw)
+    return "\n\n".join("### "+a["rubrique"]+"\n"+a["contenu"] for a in x["rubriques"])
 
 def approve(key,edited,confirmed):
     if confirmed is not True:raise ValueError("Validation pédagogique explicite requise.")
