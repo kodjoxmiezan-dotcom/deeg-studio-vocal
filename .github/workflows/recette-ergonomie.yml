@@ -1,7 +1,7 @@
 name: Recette ergonomique du studio
 on:
   push:
-    branches: [studio-hybrid-ergonomie-pro, studio-hybrid-pedagogie-01, studio-hybrid-pedagogie-02, studio-hybrid-pedagogie-03, studio-hybrid-pedagogie-04]
+    branches: [studio-hybrid-ergonomie-pro, studio-hybrid-pedagogie-01, studio-hybrid-pedagogie-02, studio-hybrid-pedagogie-03, studio-hybrid-pedagogie-04, studio-hybrid-pedagogie-05-export]
   workflow_dispatch:
 permissions:
   contents: read
@@ -18,7 +18,7 @@ jobs:
       - run: python -m playwright install --with-deps chromium
       - run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update -o Acquire::Retries=3 && sudo apt-get install -y ffmpeg)
       - run: python -m compileall -q scripts
-      - run: pytest -q tests/test_navigation_studio.py tests/test_setup_graphique.py tests/test_recette_studio.py tests/test_missions_creatives.py tests/test_autocorrection.py tests/test_studio_pedagogique.py tests/test_scenarisation_pedagogique.py tests/test_capsule_pedagogique.py tests/test_classe_apprenant.py tests/test_cinema_agents.py
+      - run: pytest -q tests/test_navigation_studio.py tests/test_setup_graphique.py tests/test_recette_studio.py tests/test_missions_creatives.py tests/test_autocorrection.py tests/test_studio_pedagogique.py tests/test_scenarisation_pedagogique.py tests/test_capsule_pedagogique.py tests/test_classe_apprenant.py tests/test_export_lecon.py tests/test_cinema_agents.py
       - run: python tests/recette_visuelle_studio.py
       - uses: actions/upload-artifact@v4
         if: always()
