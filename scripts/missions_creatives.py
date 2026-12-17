@@ -18,6 +18,7 @@ import chant_personnel as personal
 import retouches_locales as retouches
 import controle_paroles as paroles
 import pool_calcul as pool
+import autocorrection as auto
 
 STRATEGIES={"Express":2,"Équilibre":4,"Qualité":6}
 CAPS={"image":"image","music":"audio","animation":"video"}
@@ -87,7 +88,7 @@ def estimate(strategy,duration,image,music,video,model=None,chant=None,personal_
             "mesures":len(values),"note":"Fourchette indicative de missions comparables ; sinon calibration nécessaire."}
 
 
-def create(brief,model,strategy,duration,chant,image,music,video,consent,personal_voice=False, asr=None):
+def create(brief,model,strategy,duration,chant,image,music,video,consent,personal_voice=False, asr=None, critic_model=None, auto_repair=False):
     if not consent:
         raise ValueError("Confirmez les profils locaux de confiance et les droits sur le contenu.")
     duration=int(duration)
@@ -114,7 +115,11 @@ def create(brief,model,strategy,duration,chant,image,music,video,consent,persona
         if not chant:
             raise ValueError("Le contrôle des paroles exige une chanson.")
         paroles.t.model_path(asr)
-    rec={"asr":asr or None,"voice_digest":personal.voice_digest() if personal_voice else None,"id":uuid4().hex,"brief":brief,"model":model,"strategy":strategy,"duration":duration,
+    if auto_repair and (not critic_model or not video or image=="Pool GPU privé"):
+        raise ValueError("Correction automatique : critique local et animation locale requis.")
+    if critic_model and critic_model not in planner.models():
+        raise ValueError("Modèle critique local non installé.")
+    rec={"quality":{"model":critic_model or "", "repair":bool(auto_repair)},"asr":asr or None,"voice_digest":personal.voice_digest() if personal_voice else None,"id":uuid4().hex,"brief":brief,"model":model,"strategy":strategy,"duration":duration,
          "chant":bool(chant),"spec":{"image":image,"music":music,"video":video},
          "count":n,"state":"prepare","stages":{},"jobs":{},"elapsed":0}
     write(rec)
@@ -231,6 +236,7 @@ def execute(key):
                 pm.resolve_asset(converted),pm.resolve_asset(stems[1]),personal.duration(vocal))))
         if rec.get("asr"):
             stage(rec,"controle_paroles",lambda:paroles.review(pm.resolve_asset(converted if rec.get("voice_digest") else song),plan["lyrics"],rec["asr"]))
+        reference_images=list(assets)
         if spec["video"]:
             clips=[]
             for i,(scene,asset) in enumerate(zip(plan["scenes"],assets)):
@@ -286,6 +292,7 @@ def execute(key):
             rec["stages"].pop("monteur",None)
             out=stage(rec,"monteur",edit)
             stage(rec,"controle_technique",qualify)
+        out=auto.review(rec,plan,reference_images,assets,out,stage,generate)
         rec["state"]="a_valider";rec["output"]=out
     except Pending as exc:
         rec["state"]="attente";rec["error"]=str(exc)
