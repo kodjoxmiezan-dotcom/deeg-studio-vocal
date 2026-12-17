@@ -1,4 +1,4 @@
-name: Studio Audiovisuel Éboulé - PixVerse (simulation par défaut)
+name: Éboulé Studio - PixVerse (simulation par défaut)
 
 on:
   workflow_dispatch:

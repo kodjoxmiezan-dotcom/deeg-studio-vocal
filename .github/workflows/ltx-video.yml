@@ -1,0 +1,54 @@
+name: Éboulé Studio - Vidéo LTX 2.5
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "Scène publique à décrire (aucune donnée confidentielle)"
+        type: string
+        required: true
+        default: "Un travelling lent dans une cour d’école au soleil du matin, avec des chants d’oiseaux."
+      image:
+        description: "Image initiale facultative (URL HTTPS publique sans secret)"
+        type: string
+        required: false
+      duration:
+        description: "Durée en secondes"
+        type: choice
+        options: ["6", "8", "10"]
+        default: "6"
+      format:
+        description: "Paysage, portrait ou carré"
+        type: choice
+        options: ["1280x720", "720x1280", "720x720"]
+        default: "1280x720"
+      confirm:
+        description: "Envoyer à LTX et débiter mes crédits (estimation 0,54 à 0,90 USD). Décoché = simulation gratuite."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Préparer ou générer la vidéo
+        env:
+          PROMPT: ${{ inputs.prompt }}
+          IMAGE: ${{ inputs.image }}
+          DURATION: ${{ inputs.duration }}
+          FORMAT: ${{ inputs.format }}
+          CONFIRM: ${{ inputs.confirm }}
+          LTX_API_KEY: ${{ inputs.confirm && secrets.LTX_API_KEY || '' }}
+        run: python3 scripts/ltx_studio.py
+      - uses: actions/upload-artifact@v4
+        if: inputs.confirm
+        with:
+          name: eboule-ltx-${{ github.run_id }}
+          path: sorties-video-local/ltx/*.mp4
+          retention-days: 1
+          if-no-files-found: error

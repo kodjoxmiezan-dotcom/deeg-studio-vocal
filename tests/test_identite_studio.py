@@ -3,7 +3,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-NAME = "Studio Vocal Éboulé"
+NAME = "Éboulé Studio"
 PRESENTATION = [
     "README.md",
     "scripts/interface_studio.py",

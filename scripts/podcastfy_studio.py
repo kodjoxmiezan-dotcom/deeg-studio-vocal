@@ -119,7 +119,7 @@ def extraire_dialogue_balise(texte: str) -> list[tuple[str, str]]:
 
 def configuration(voix_a: str, voix_b: str) -> dict:
     return {
-        "podcast_name": "Studio Vocal Éboulé",
+        "podcast_name": "Éboulé Studio",
         "podcast_tagline": "Des savoirs qui prennent la parole",
         "output_language": "French",
         "conversation_style": ["pédagogique", "naturel", "accessible"],
@@ -268,7 +268,7 @@ def produire() -> dict:
     sous_titres(tours, duree, SORTIES / "studio_eboule_podcast.srt")
     (SORTIES / "dialogue_lisible.txt").write_text(dialogue_lisible(tours), encoding="utf-8")
     rapport = {
-        "studio": "Studio Vocal Éboulé",
+        "studio": "Éboulé Studio",
         "moteur_podcast": "Podcastfy",
         "mode": mode,
         "voix_a": voix_a,

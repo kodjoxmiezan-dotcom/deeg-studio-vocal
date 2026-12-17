@@ -1,6 +1,6 @@
-# Studio Audiovisuel Éboulé — catalogue de 11 solutions
+# Éboulé Studio — catalogue de 12 solutions
 
-Dernière révision : novembre 2026.
+Dernière révision : décembre 2026.
 
 La présence dans ce tableau **n'implique pas une installation**. Les moteurs vidéo propriétaires et les services IA externes peuvent nécessiter un compte, des crédits ou une machine dotée d'un GPU.
 
@@ -17,11 +17,11 @@ La présence dans ce tableau **n'implique pas une installation**. Les moteurs vi
 | 09 | [Podcastfy](https://github.com/souzatharsis/podcastfy) | Podcast à deux voix | Intégré et testé en mode dialogue Edge |
 | 10 | [Social Media Agent](https://github.com/langchain-ai/social-media-agent) | Publications sociales | Étude / non intégré |
 | 11 | [PixVerse](https://github.com/PixVerseAI/cli) | Texte→vidéo, image→vidéo | Connecteur API préparé ; simulation gratuite validée, aucune génération payante testée |
+| 12 | [LTX 2.5 Fast](https://docs.ltx.io/) | Texte ou image vers vidéo | Interface locale et Actions, simulation testée sans débit |
 
 ## Règles d'intégration
 
-- **Studio Vocal Éboulé** reste le module de synthèse vocale existant.
-- **Studio Audiovisuel Éboulé** désigne l'extension multimédia (vidéo, podcast, musique, images).
+- **Éboulé Studio** rassemble la voix, les podcasts et la vidéo dans un même projet.
 - Toute fonction susceptible de consommer des crédits est **désactivée par défaut** et doit faire l'objet d'une autorisation distincte.
 - Les fichiers privés et les images maîtresses sensibles ne doivent pas être téléversés dans les artefacts d'un dépôt public.
 - Aucune solution n'est considérée comme gratuite et illimitée du seul fait que son code est public.

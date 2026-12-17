@@ -1,4 +1,4 @@
-name: Studio Vocal Éboulé - Créer un podcast (Podcastfy)
+name: Éboulé Studio - Créer un podcast (Podcastfy)
 
 on:
   workflow_dispatch:

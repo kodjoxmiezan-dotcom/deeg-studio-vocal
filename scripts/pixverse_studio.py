@@ -1,4 +1,4 @@
-"""Connecteur PixVerse pour Studio Audiovisuel Éboulé.
+"""Connecteur PixVerse pour Éboulé Studio.
 
 Simulation (défaut) : zéro requête et zéro débit de crédits.
 Génération : nécessite API key + double confirmation et plafond indicatif.
@@ -125,7 +125,7 @@ def surveiller(cle: str, video_id: int, essais: int = 24) -> dict:
 def rapport_initial(operation: str, mode: str, payload: dict | None,
                     credits: int | None) -> dict:
     return {
-        "studio": "Studio Audiovisuel Éboulé",
+        "studio": "Éboulé Studio",
         "fournisseur": "PixVerse API v2",
         "operation": operation,
         "mode_video": mode if operation != "statut" else None,

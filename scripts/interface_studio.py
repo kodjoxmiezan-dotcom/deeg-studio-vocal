@@ -1,4 +1,4 @@
-"""Interface française locale pour le Studio Vocal Éboulé.
+"""Interface française locale pour Éboulé Studio.
 
 L'interface écoute UNIQUEMENT sur 127.0.0.1 ; les références vocales ne sont
 jamais envoyées vers GitHub. La première génération nécessite les poids
@@ -118,82 +118,79 @@ def creer_interface():
     """Chargement différé de Gradio : tests et diagnostic CLI sans dépendance UI."""
     import gradio as gr
 
-    couleurs = """
-    .gradio-container {max-width: 1100px !important; margin: auto;}
-    .deeg-titre {border-left: 9px solid #F28C28; padding: 12px 18px;
-                 background: linear-gradient(90deg, #fff6e8, #f7fcf8);}
-    .deeg-titre h1 {color: #1c4835;}
-    """
     source_initiale = os.getenv("DEEG_REFERENCE_INITIALE", "").strip()
     if source_initiale and not Path(source_initiale).is_file():
         source_initiale = ""
-    with gr.Blocks(title="Studio Vocal Éboulé — Voix vidéo", css=couleurs) as demo:
-        gr.HTML('<div class="deeg-titre"><h1>🎙️ STUDIO VOCAL ÉBOULÉ</h1>'
-                '<p>Création de narrations en français à partir de votre '
-                'référence vocale — mode privé sur cet ordinateur.</p></div>')
-        gr.Markdown(
-            "**Mode local uniquement :** la vidéo de référence reste sur votre "
-            "ordinateur. Le premier usage peut nécessiter le téléchargement "
-            "du modèle Chatterbox Multilingual V3. "
-            "**Aucun modèle indépendant n'est entraîné.**"
-        )
-        with gr.Row():
-            with gr.Column(scale=1):
-                audio = gr.File(
-                    label="1. Sélectionner la vidéo originale (20 s) ou un fichier audio",
-                    file_types=[".mp4", ".mov", ".wav", ".mp3", ".m4a", ".aac"],
-                    type="filepath",
-                    value=source_initiale or None,
-                )
-                debut = gr.Slider(0, 60, value=0, step=1,
-                                  label="Début de l'extrait de référence (10 s)")
-                vitesse = gr.Slider(60, 130, value=85, step=5,
-                                    label="Vitesse de lecture (%)")
-                consentement = gr.Checkbox(
-                    label="Je dispose des droits nécessaires pour reproduire cette voix.",
-                    value=False,
-                )
-            with gr.Column(scale=2):
-                texte = gr.Textbox(
-                    label="2. Texte de la narration (500 caractères maximum)",
-                    lines=5, max_lines=8, value=TEXTE_DEFAUT,
-                    max_length=500,
-                )
-                with gr.Row():
-                    btn_diagnostic = gr.Button("🔍 Vérifier la référence")
-                    btn_previsualisation = gr.Button("▶ Écouter les 10 secondes choisies")
-                    btn_generer = gr.Button("🎧 Générer la narration", variant="primary")
-                resultat = gr.Markdown("Lancez un diagnostic ou la synthèse.")
-                diagnostic = gr.JSON(label="Rapport technique")
-                previsualisation = gr.Audio(label="Référence choisie : écouter avant génération", interactive=False)
-        with gr.Row():
-            ecoute = gr.Audio(label="Écouter la narration produite",
-                              interactive=False)
-            fichiers = gr.File(label="Télécharger MP3, WAV, SRT et rapport",
-                               file_count="multiple")
-        btn_diagnostic.click(
-            fn=diagnostiquer,
-            inputs=[audio, texte, debut, vitesse],
-            outputs=[diagnostic],
-        )
-        btn_previsualisation.click(
-            fn=previsualiser_reference,
-            inputs=[audio, debut],
-            outputs=[resultat, previsualisation, diagnostic],
-            concurrency_limit=1,
-        )
-        btn_generer.click(
-            fn=generer,
-            inputs=[audio, texte, debut, vitesse, consentement],
-            outputs=[resultat, ecoute, fichiers, diagnostic],
-            concurrency_limit=1,
-        )
-        gr.Markdown(
-            "📌 **Conseil :** privilégiez dix secondes de parole claire sans "
-            "musique. Si la génération échoue sur un ordinateur sans GPU, "
-            "essayez une phrase plus courte. Les résultats sont conservés dans "
-            "le dossier local `sorties-video-local/`."
-        )
+    with gr.Blocks(title="Éboulé Studio — Voix et vidéo") as demo:
+        gr.HTML('<div class="deeg-titre"><h1>🎙️ ÉBOULÉ STUDIO</h1>'
+                '<p>Voix locale et création vidéo en ligne</p></div>')
+        with gr.Tab("Voix et narration"):
+            gr.Markdown(
+                "**Mode local uniquement :** la vidéo de référence reste sur votre "
+                "ordinateur. Le premier usage peut nécessiter le téléchargement "
+                "du modèle Chatterbox Multilingual V3. "
+                "**Aucun modèle indépendant n'est entraîné.**"
+            )
+            with gr.Row():
+                with gr.Column(scale=1):
+                    audio = gr.File(
+                        label="1. Sélectionner la vidéo originale (20 s) ou un fichier audio",
+                        file_types=[".mp4", ".mov", ".wav", ".mp3", ".m4a", ".aac"],
+                        type="filepath",
+                        value=source_initiale or None,
+                    )
+                    debut = gr.Slider(0, 60, value=0, step=1,
+                                      label="Début de l'extrait de référence (10 s)")
+                    vitesse = gr.Slider(60, 130, value=85, step=5,
+                                        label="Vitesse de lecture (%)")
+                    consentement = gr.Checkbox(
+                        label="Je dispose des droits nécessaires pour reproduire cette voix.",
+                        value=False,
+                    )
+                with gr.Column(scale=2):
+                    texte = gr.Textbox(
+                        label="2. Texte de la narration (500 caractères maximum)",
+                        lines=5, max_lines=8, value=TEXTE_DEFAUT,
+                        max_length=500,
+                    )
+                    with gr.Row():
+                        btn_diagnostic = gr.Button("🔍 Vérifier la référence")
+                        btn_previsualisation = gr.Button("▶ Écouter les 10 secondes choisies")
+                        btn_generer = gr.Button("🎧 Générer la narration", variant="primary")
+                    resultat = gr.Markdown("Lancez un diagnostic ou la synthèse.")
+                    diagnostic = gr.JSON(label="Rapport technique")
+                    previsualisation = gr.Audio(label="Référence choisie : écouter avant génération", interactive=False)
+            with gr.Row():
+                ecoute = gr.Audio(label="Écouter la narration produite",
+                                  interactive=False)
+                fichiers = gr.File(label="Télécharger MP3, WAV, SRT et rapport",
+                                   file_count="multiple")
+            btn_diagnostic.click(
+                fn=diagnostiquer,
+                inputs=[audio, texte, debut, vitesse],
+                outputs=[diagnostic],
+            )
+            btn_previsualisation.click(
+                fn=previsualiser_reference,
+                inputs=[audio, debut],
+                outputs=[resultat, previsualisation, diagnostic],
+                concurrency_limit=1,
+            )
+            btn_generer.click(
+                fn=generer,
+                inputs=[audio, texte, debut, vitesse, consentement],
+                outputs=[resultat, ecoute, fichiers, diagnostic],
+                concurrency_limit=1,
+            )
+            gr.Markdown(
+                "📌 **Conseil :** privilégiez dix secondes de parole claire sans "
+                "musique. Si la génération échoue sur un ordinateur sans GPU, "
+                "essayez une phrase plus courte. Les résultats sont conservés dans "
+                "le dossier local `sorties-video-local/`."
+            )
+        with gr.Tab("Vidéo · LTX 2.5"):
+            from ltx_studio import panel
+            panel(gr)
     return demo
 
 
@@ -203,7 +200,14 @@ def main() -> None:
     app = creer_interface()
     # Ne jamais changer l'hôte pour 0.0.0.0 ni activer share=True :
     # cela exposerait des échantillons sensibles sur le réseau.
+    couleurs = """
+    .gradio-container {max-width: 1100px !important; margin: auto;}
+    .deeg-titre {border-left: 9px solid #F28C28; padding: 12px 18px;
+                 background: linear-gradient(90deg, #fff6e8, #f7fcf8);}
+    .deeg-titre h1 {color: #1c4835;}
+    """
     app.launch(
+        css=couleurs,
         server_name="127.0.0.1", server_port=7860,
         inbrowser=True, share=False,
         allowed_paths=[str(OUTPUT.resolve())],

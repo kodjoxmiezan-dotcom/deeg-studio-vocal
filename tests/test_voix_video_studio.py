@@ -1,4 +1,4 @@
-"""Tests de l'intégration de la voix privée dans le Studio Vocal Éboulé.
+"""Tests de l'intégration de la voix privée dans Éboulé Studio.
 
 Aucun accès au modèle Chatterbox n'est nécessaire pour ces tests.
 """

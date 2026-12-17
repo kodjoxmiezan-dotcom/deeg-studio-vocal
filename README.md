@@ -1,12 +1,33 @@
-# Studio Vocal Éboulé 🎙️
+# Éboulé Studio 🎙️
 
-Studio de synthèse vocale et de narration en français pour les productions pédagogiques **DEEG**, **EXPERT PRÉPA** et les autres projets Éboulé.
+Studio de création vidéo, de synthèse vocale et de narration en français pour les productions pédagogiques **DEEG**, **EXPERT PRÉPA** et les autres projets Éboulé.
 
-Le dépôt GitHub conserve l'identifiant technique `deeg-studio-vocal` afin de préserver ses liens et automatisations existants. Le **nom public du studio** est désormais **Studio Vocal Éboulé**. Les noms des fichiers audio, identifiants et secrets techniques DEEG restent inchangés pour assurer la compatibilité.
+Le dépôt GitHub conserve l'identifiant technique `deeg-studio-vocal` afin de préserver ses liens et automatisations existants. Le **nom public du studio** est désormais **Éboulé Studio**. Les noms des fichiers audio, identifiants et secrets techniques DEEG restent inchangés pour assurer la compatibilité.
+
+## Vidéo · LTX 2.5 Fast
+
+[Ouvrir LTX Studio](https://app.ltx.studio) · [Console développeur](https://console.ltx.io/) · [Tarifs API](https://docs.ltx.io/pricing)
+
+Dans **Actions → Éboulé Studio - Vidéo LTX 2.5 → Run workflow**, décrivez le plan.
+Ajoutez éventuellement une URL HTTPS publique pour animer une image.
+Laissez la confirmation décochée pour simuler sans clé, sans envoi à LTX et sans débit.
+Le dépôt est public. Les paramètres et les vidéos des exécutions peuvent être accessibles
+à des tiers. Réservez ce mode aux contenus publics et évitez les liens signés.
+
+Pour générer, créez une clé API dans la console et ajoutez-la dans **Settings → Secrets and variables → Actions → New repository secret** sous le nom `LTX_API_KEY`.
+Vérifiez le solde et les tarifs avant de cocher la confirmation. Un envoi crée une tâche payante.
+Retrouvez le MP4 sous **Artifacts** pendant un jour. En cas de délai dépassé,
+vérifiez la console avant de recommencer pour éviter une double facturation.
+
+En local, installez `requirements-interface.txt`, puis lancez `python scripts/interface_studio.py`.
+Ouvrez **Vidéo · LTX 2.5**. La simulation fonctionne hors ligne.
+Pour générer, définissez la variable d’environnement locale `LTX_API_KEY` avant le démarrage.
+Seuls la description, les réglages et l’éventuelle URL sont envoyés à LTX.
+Les MP4 sont enregistrés dans `sorties-video-local/ltx/`. Les références vocales restent locales.
 
 ## Démarrage rapide (GitHub Actions)
 
-1. Ouvrez l’onglet **Actions** puis **Studio Vocal Éboulé**.
+1. Ouvrez l’onglet **Actions** puis **Éboulé Studio**.
 2. Cliquez sur **Run workflow** ; choisissez `edge`, la voix `fr-FR-HenriNeural` et la vitesse `85`.
 3. Laissez le champ texte vide pour utiliser `narrations/texte.txt`, ou collez un court passage.
 4. Après réussite, ouvrez l’exécution et téléchargez **Artifacts → narration-deeg-…** : les fichiers MP3, WAV, SRT, texte et rapport JSON sont inclus.
@@ -31,7 +52,7 @@ Le fichier [`profils_vocaux/catalogue.json`](profils_vocaux/catalogue.json) déc
 
 ### Lancer une narration depuis un navigateur — sans rien installer sur Mac
 
-1. Ouvrir **Actions → Studio Vocal Éboulé → Run workflow**.
+1. Ouvrir **Actions → Éboulé Studio → Run workflow**.
 2. Choisir `moteur = edge` ou `piper`, puis la **voix_catalogue** correspondante.
 3. Coller le texte dans `texte`, régler la vitesse (85 % conseillé), puis lancer.
 4. Télécharger les fichiers MP3, WAV et SRT sous les **Artifacts** de l'exécution.
@@ -72,7 +93,7 @@ Cette fonctionnalité utilise le vrai moteur open source [Podcastfy.ai](https://
 
 ### Démarrer gratuitement depuis le navigateur
 
-1. Ouvrir **Actions → Studio Vocal Éboulé - Créer un podcast (Podcastfy) → Run workflow**.
+1. Ouvrir **Actions → Éboulé Studio - Créer un podcast (Podcastfy) → Run workflow**.
 2. Conserver `mode = dialogue`. Laisser le champ `dialogue` vide pour l'exemple prêt à produire.
 3. Choisir deux voix françaises différentes, par défaut Denise (animatrice) et Henri (expert).
 4. Cliquer sur **Run workflow** et télécharger l'artefact `studio-eboule-podcastfy-...` après réussite : MP3, WAV, transcription, SRT estimé et rapport technique.
@@ -107,7 +128,7 @@ Dépendance optionnelle : `requirements-podcastfy.txt` ; code d'intégration : `
 
 Le studio possède maintenant un **connecteur PixVerse API v2** pour préparer des scènes « texte → vidéo » ou « image → vidéo ». Ce connecteur est séparé de Podcastfy, Edge, Piper, Chatterbox et Kokoro.
 
-**Démarrage gratuit :** ouvrir **Actions → Studio Audiovisuel Éboulé - PixVerse (simulation par défaut) → Run workflow**, conserver `operation = simulation`, décrire la scène et consulter le rapport JSON. Cette opération **ne génère pas de vidéo** et ne débite **aucun crédit**.
+**Démarrage gratuit :** ouvrir **Actions → Éboulé Studio - PixVerse (simulation par défaut) → Run workflow**, conserver `operation = simulation`, décrire la scène et consulter le rapport JSON. Cette opération **ne génère pas de vidéo** et ne débite **aucun crédit**.
 
 La création réelle demande une clé `PIXVERSE_API_KEY` placée dans les secrets du dépôt, `operation = generation`, l'autorisation explicite des crédits et un plafond de coût indicatif supérieur ou égal au barème officiel. **Le plafond local n'est pas un plafond de facturation garanti par PixVerse.** Le modèle V6 sans audio est seul disponible dans ce premier module.
 
@@ -176,7 +197,7 @@ Un profil distinct est prêt pour un essai de synthèse vocale conditionnée sur
 
 ### Utiliser cette voix dans le Studio vocal principal
 
-Le moteur `voix_video` est également disponible sous **Actions → Studio Vocal Éboulé → Run workflow**.
+Le moteur `voix_video` est également disponible sous **Actions → Éboulé Studio → Run workflow**.
 Après avoir configuré le secret `DEEG_VIDEO_VOICE_REFERENCE_URL` décrit dans le guide,
 choisir **moteur : voix_video**, saisir une phrase de **500 caractères maximum**, conserver
 la vitesse **85**, le début de référence **0**, puis confirmer l'autorisation de reproduire
@@ -200,7 +221,7 @@ La reproduction d'une voix nécessite l'autorisation appropriée.
 
 ## Interface graphique locale (français)
 
-Le Studio Vocal Éboulé dispose également d'une **interface dans votre navigateur**,
+Le Éboulé Studio dispose également d'une **interface dans votre navigateur**,
 sans envoyer la voix de référence sur un serveur distant. Sur un ordinateur
 équipé de Python 3.11 et FFmpeg :
 

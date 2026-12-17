@@ -1,4 +1,4 @@
-name: Studio Vocal Éboulé
+name: Éboulé Studio
 
 on:
   workflow_dispatch:
