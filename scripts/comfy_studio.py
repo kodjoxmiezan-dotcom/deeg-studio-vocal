@@ -1,6 +1,8 @@
 """Orchestration ComfyUI privée, profils approuvés et tâches persistantes."""
 from pathlib import Path, PurePosixPath
 import hashlib
+import io
+from urllib.parse import quote
 import json
 import os
 import re
@@ -92,7 +94,7 @@ def profile(name):
     for node in x["graph"].values():
         if not isinstance(node,dict) or not isinstance(node.get("class_type"),str) or not isinstance(node.get("inputs"),dict):
             raise ValueError("Export JSON API ComfyUI requis, pas le JSON visuel.")
-    if not isinstance(x.get("bindings"),dict) or not set(x["bindings"]) <= {"prompt","lyrics","seed","duration"}:
+    if not isinstance(x.get("bindings"),dict) or not set(x["bindings"]) <= {"prompt","lyrics","seed","duration","reference"}:
         raise ValueError("Paramètres du profil invalides.")
     for field, refs in x["bindings"].items():
         if isinstance(refs,list) and len(refs)==2 and isinstance(refs[0],str):
@@ -139,13 +141,67 @@ def health(mode, consent):
     return {"system":x.get("system",{}),"devices":x.get("devices",[])}
 
 
-def submit(name,mode,prompt,lyrics,seed,duration,consent):
+def validate_profile(name, mode, consent):
+    approve(consent)
+    x=profile(name)
+    missing=[]
+    for cls in sorted({node["class_type"] for node in x["graph"].values()}):
+        info=request(mode,"/object_info/"+quote(cls,safe=""))
+        if cls not in info:
+            missing.append(cls)
+    return {"profil":name,"type":x["kind"],"noeuds_manquants":missing,
+            "compatible_noeuds":not missing,
+            "note":"Vérification des classes uniquement ; les poids et les paramètres restent à qualifier."}
+
+
+def upload_reference(mode, path, consent):
+    approve(consent)
+    from PIL import Image, ImageOps
+    path=Path(path)
+    if not path.is_file() or path.stat().st_size>25*1024*1024:
+        raise ValueError("Image de référence absente ou supérieure à 25 Mio.")
+    with Image.open(path) as im:
+        if im.format not in ("PNG","JPEG","WEBP") or max(im.size)>4096:
+            raise ValueError("Image de référence PNG, JPEG ou WebP, maximum 4096 pixels.")
+        out=io.BytesIO()
+        ImageOps.exif_transpose(im).convert("RGB").save(out,format="PNG")
+    data=out.getvalue()
+    if len(data)>25*1024*1024:
+        raise ValueError("Image normalisée trop grande.")
+    filename=uuid4().hex+".png"
+    boundary="eboule-"+uuid4().hex
+    body=(f"--{boundary}\r\nContent-Disposition: form-data; name=\"image\"; filename=\"{filename}\"\r\n"
+          "Content-Type: image/png\r\n\r\n").encode()+data+(
+          f"\r\n--{boundary}\r\nContent-Disposition: form-data; name=\"type\"\r\n\r\ninput"
+          f"\r\n--{boundary}--\r\n").encode()
+    base,token=endpoint(mode)
+    headers={"Content-Type":"multipart/form-data; boundary="+boundary}
+    if token:
+        headers["Authorization"]="Bearer "+token
+    req=Request(base+"/upload/image",data=body,headers=headers)
+    with build_opener(ProxyHandler({}),NoRedirect()).open(req,timeout=60) as r:
+        raw=r.read(MAX_JSON+1)
+    if len(raw)>MAX_JSON:
+        raise ValueError("Réponse trop grande.")
+    x=json.loads(raw)
+    if x.get("name")!=filename or x.get("subfolder","")!="" or x.get("type")!="input":
+        raise ValueError("Référence distante non reconnue.")
+    return filename
+
+
+def submit(name,mode,prompt,lyrics,seed,duration,consent,reference=None):
     approve(consent)
     base,_=endpoint(mode)
     x=profile(name)
     if len(prompt or "")>2000 or len(lyrics or "")>10000 or not 0<=int(seed)<=2**32-1 or not 1<=int(duration)<=300:
         raise ValueError("Paramètres hors limites.")
     values=dict(prompt=prompt or "",lyrics=lyrics or "",seed=int(seed),duration=int(duration))
+    if reference and "reference" not in x["bindings"]:
+        raise ValueError("Ce profil ne prend pas d’image de référence.")
+    if "reference" in x["bindings"]:
+        if not reference:
+            raise ValueError("Ce profil exige une image de référence.")
+        values["reference"]=upload_reference(mode,reference,consent)
     for field,refs in x["bindings"].items():
         for node,key in refs:
             x["graph"][node]["inputs"][key]=values[field]
