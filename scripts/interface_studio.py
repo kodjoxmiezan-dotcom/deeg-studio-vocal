@@ -215,6 +215,8 @@ def creer_interface():
             panneau_transcription.installer(gr)
             import panneau_multipiste
             panneau_multipiste.installer(gr)
+            import panneau_retouches
+            panneau_retouches.installer(gr)
     return demo
 
 
