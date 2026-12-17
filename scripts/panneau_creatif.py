@@ -1,6 +1,7 @@
 """Mission créative IA depuis un brief, sans service commercial."""
 import missions_creatives as m
 import planificateur_ia as p
+import transcription as t
 
 
 def installer(gr):
@@ -19,6 +20,7 @@ def installer(gr):
             duration=gr.Slider(5,120,value=20,step=1,label="Durée finale (s)")
             chant=gr.Checkbox(value=True,label="Chanson avec paroles")
         personal=gr.Checkbox(value=False,label="Utiliser ma voix préférentielle pour le chant (Seed-VC local)")
+        asr=gr.Dropdown([("Non activé",""),*[(x,x) for x in t.installed()]],value="",label="Contrôle des paroles par transcription locale (indicatif)")
         compare=gr.Button("Comparer les stratégies et délais mesurés")
         estimates=gr.JSON(label="Estimations (si calibrées)")
         consent=gr.Checkbox(value=False,label="J'autorise les moteurs locaux de confiance et dispose des droits sur la production. Les profils ne doivent utiliser aucun service payant.")
@@ -37,7 +39,7 @@ def installer(gr):
             except (ValueError,OSError,KeyError,TypeError):
                 names=[]
             return (gr.update(choices=names),gr.update(choices=["SD-Turbo local",*m.profile_choices("image")]),
-                    gr.update(choices=m.music_choices()),gr.update(choices=[("Clip illustré",""),*[(x,x) for x in m.profile_choices("animation")]]))
+                    gr.update(choices=m.music_choices()),gr.update(choices=[("Clip illustré",""),*[(x,x) for x in m.profile_choices("animation")]]),gr.update(choices=[("Non activé",""),*[(x,x) for x in t.installed()]]))
         def show(r):
             return r,r.get("output")
         def run(*args):
@@ -47,10 +49,10 @@ def installer(gr):
                 return gr.update(choices=m.list_missions(),value=key),*show(r)
             except (ValueError,OSError,KeyError,TypeError) as exc:
                 raise gr.Error(str(exc)) from None
-        refresh.click(detect,outputs=[model,image,music,video],api_visibility="private")
-        compare.click(lambda d,i,a,v,l,s,pv:{q:m.estimate(q,d,i,a,v,l,s,pv) for q in m.STRATEGIES},
-                      [duration,image,music,video,model,chant,personal],estimates,api_visibility="private")
-        launch.click(run,[brief,model,strategy,duration,chant,image,music,video,consent,personal],
+        refresh.click(detect,outputs=[model,image,music,video,asr],api_visibility="private")
+        compare.click(lambda d,i,a,v,l,s,pv,w:{q:m.estimate(q,d,i,a,v,l,s,pv,w) for q in m.STRATEGIES},
+                      [duration,image,music,video,model,chant,personal,asr],estimates,api_visibility="private")
+        launch.click(run,[brief,model,strategy,duration,chant,image,music,video,consent,personal,asr],
                      [job,status,product],concurrency_id="creative",concurrency_limit=1,trigger_mode="once",api_visibility="private")
         reload.click(lambda:gr.update(choices=m.list_missions()),outputs=job,api_visibility="private")
         inspect.click(lambda k:show(m.read(k)),job,[status,product],api_visibility="private")
