@@ -127,10 +127,14 @@ def spoken_batch(key,path,phase):
     return [{"speaker":voices[s["role"]],"text":s["texte"]} for s in shots]
 
 
+def cinema_brief(key,path,phase):
+    x=read_storyboard(key,path)
+    return f"Répliques de la phase {int(phase)} — {x['title'][:120]} · Projet {key} · Storyboard {pm.digest(path)}"
+
 def cinema_batch(key,path,phase,voices,portraits,profile,consent):
     if consent is not True:raise ValueError("Confirmez les droits sur les voix adultes et les portraits fictifs ou autorisés.")
     import cinema_agents as cinema
     x=read_storyboard(key,path)
     if len(voices or [])!=3 or len(portraits or [])!=3:raise ValueError("Trois voix adultes autorisées et trois portraits requis : enseignant, élève A, élève B.")
     lines=spoken_batch(key,path,phase)
-    return cinema.create_scripted("Répliques de la phase "+str(int(phase))+" — "+x["title"][:120],voices,portraits,profile,lines,True)
+    return cinema.create_scripted(cinema_brief(key,path,phase),voices,portraits,profile,lines,True)
