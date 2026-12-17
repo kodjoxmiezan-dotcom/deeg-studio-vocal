@@ -35,6 +35,7 @@ def initialize(key,mission,voices,portraits,profile,consent):
         if path(key,mission).exists():raise ValueError("Régie existante : reprendre au lieu de recréer.")
         if len(voices or [])!=3 or len(set(voices))!=3 or len(portraits or [])!=3:
             raise ValueError("Trois voix distinctes et trois portraits requis.")
+        if {"personnelle","personnelle-animation"}<=set(voices):raise ValueError("Les deux styles personnels représentent le même locuteur.")
         if profile not in cinema.profiles() or cinema.comfy.profile(profile).get("purpose")=="dance":
             raise ValueError("Profil cinéma compatible requis.")
         from PIL import Image
@@ -64,7 +65,7 @@ def phase_record(r,n):
 
 def verify_lot(r,d,n,job):
     x=cinema.read(job)
-    if x.get("scripted_lines")!=s.spoken_batch(r["project"],d["story_path"],int(n)) or x.get("voices")!=r["voices"] or x.get("refs")!=r["voice_sha"] or x.get("portraits")!=r["portraits"] or x.get("profile")!=r["profile"] or x.get("profile_sha")!=r["profile_sha"]:
+    if x.get("brief")!=s.cinema_brief(r["project"],d["story_path"],n) or x.get("scripted_lines")!=s.spoken_batch(r["project"],d["story_path"],int(n)) or x.get("voices")!=r["voices"] or x.get("refs")!=r["voice_sha"] or x.get("portraits")!=r["portraits"] or x.get("profile")!=r["profile"] or x.get("profile_sha")!=r["profile_sha"]:
         raise ValueError("Lot cinéma incompatible avec la fiche ou la distribution fixée.")
     return x
 
