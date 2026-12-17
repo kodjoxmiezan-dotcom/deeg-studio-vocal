@@ -247,6 +247,8 @@ def creer_interface():
             panneau_pool.installer(gr)
             import panneau_mobile
             panneau_mobile.installer(gr)
+            import panneau_gratuit
+            panneau_gratuit.installer(gr)
     return demo
 
 
