@@ -24,3 +24,7 @@ projets-montage/
 
 # Profils et tâches IA privés
 comfy-studio/
+
+# Références vocales et missions privées
+.voix-privees/
+missions-studio/
