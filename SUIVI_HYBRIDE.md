@@ -22,3 +22,13 @@
 6. Lot 07 : compilation, signature, essais matériels, licences et distribution. Gratuité sans API ni abonnement obligatoire, mais matériel, énergie, serveur loué et distribution Apple peuvent coûter.
 
 Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; https://mltframework.org/docs/mltxml/ ; https://github.com/danielgatis/rembg ; https://github.com/xinntao/Real-ESRGAN ; https://github.com/facebookresearch/demucs .
+
+## Lot 04 — mise à jour cumulative
+- 04 A : pilote clip illustré, contrôles techniques et voix préférentielle. Tests réussis (run 50046950262).
+- 04 B : planificateur Ollama, schéma JSON, critique de scénario, registre de profils autorisés, réalisateur autonome et journal. Tests du lot en cours de qualification.
+- 04 C : composition via profils ComfyUI et paroles générées ; moteur réel, ACE Flash, Remiqora, Mondo et chant au timbre personnel restent à qualifier/raccorder.
+- 04 D : animation optionnelle par profil image→vidéo configuré ; profils Wan/LTX et danse/dialogues multi-personnages restent à qualifier.
+- 04 E : critique de scénario et contrôle technique du MP4 ; qualité artistique, voix, lèvres et identité restent à vérifier par agents multimodaux.
+- 04 F : atelier Ma voix existant ; référence personnelle non fournie, catalogue africain à constituer.
+- 04 G : historique des durées et stratégies 2/4/6 plans ; benchmark initial, estimation par moteur, ordonnancement GPU global et quotas gratuits restent à développer.
+- Tous les autres lots et plateformes restent inchangés. Voir GUIDE_REALISATEUR.md.
