@@ -46,3 +46,12 @@ quotas-gratuits/
 missions-danse/
 
 diagnostics-moteurs/
+
+.studio-auth.json
+.installation-eboule.json
+.installation-eboule.json.tmp
+installation.log
+studio.log
+runtime/
+cache/uv/
+clients/installateur/studio-payload.zip
