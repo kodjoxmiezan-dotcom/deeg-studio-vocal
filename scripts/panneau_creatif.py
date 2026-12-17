@@ -8,7 +8,8 @@ import direction_africaine as da
 
 def installer(gr):
     with gr.Tab("Réalisation autonome",id="creative"):
-        gr.Markdown("### Du brief au clip\nOllama local + génération d'images + musique ACE Music ou ComfyUI + animation facultative. "
+        gr.HTML('<div class="studio-step"><h3>1 · Imaginer votre clip</h3><p>Décrivez la création ou partez d’un modèle artistique.</p></div>')
+        gr.Markdown("Ollama local + génération d'images + musique ACE Music ou ComfyUI + animation facultative. "
                     "Les profils et modèles doivent être installés et vérifiés. La conversion vers votre timbre est optionnelle et requiert Seed-VC, Demucs et votre référence locale. "
                     "Les contrôles actuels sont techniques, pas artistiques. Le mode sans profil vidéo produit un clip illustré.")
         brief=gr.Textbox(label="Votre mission",lines=5,max_length=5000)
@@ -29,6 +30,7 @@ def installer(gr):
         with gr.Accordion("Catalogue prévisionnel des voix africaines",open=False):
             gr.Markdown("100 cibles de recrutement et qualification, pas 100 voix disponibles. Les références et consentements doivent être obtenus séparément.")
             gr.JSON(value=da.voice_targets,label="Cibles de qualification")
+        gr.HTML('<div class="studio-step"><h3>2 · Préparer la production</h3><p>Choisissez des moteurs déjà installés et la durée.</p></div>')
         model=gr.Dropdown([],label="Scénariste Ollama local")
         image=gr.Dropdown(["SD-Turbo local","Pool GPU privé",*m.profile_choices("image")],value="SD-Turbo local",label="Moteur image")
         music=gr.Dropdown(m.music_choices(),label="Moteur musical local")
@@ -45,17 +47,21 @@ def installer(gr):
             repair=gr.Checkbox(value=False,label="Autoriser au plus deux nouvelles animations ciblées ; aucune approbation automatique.")
             gr.Markdown("Le contrôle repose sur cinq images par plan. Les corrections sont indicatives, sans preuve de synchronisation labiale ou corporelle. Le mode est facultatif et exige un moteur vidéo local.")
         compare=gr.Button("Comparer les stratégies et délais mesurés")
-        estimates=gr.JSON(label="Estimations (si calibrées)")
+        with gr.Accordion("Détails des estimations",open=False):
+            estimates=gr.JSON(label="Estimations (si calibrées)")
         consent=gr.Checkbox(value=False,label="J'autorise les moteurs de confiance, et l'envoi des descriptions aux GPU privés si ce mode est choisi. Aucun service payant. Je dispose des droits sur la production.")
         launch=gr.Button("Lancer la mission",variant="primary")
+        gr.HTML('<div class="studio-step"><h3>3 · Suivre, visionner et valider</h3><p>Consultez le résultat et les contrôles avant votre décision finale.</p></div>')
         job=gr.Dropdown(m.list_missions(),label="Missions enregistrées")
         reload=gr.Button("Actualiser les missions")
         inspect=gr.Button("Consulter")
         confirm=gr.Checkbox(value=False,label="Aucune autre exécution de cette mission n'est active")
         resume=gr.Button("Reprendre")
         approve=gr.Button("Valider le résultat")
-        status=gr.JSON(label="Journal et contrôles (Consulter pour actualiser)")
+        headline=gr.Markdown("Aucune mission sélectionnée.")
         product=gr.Video(label="Clip à valider",interactive=False)
+        with gr.Accordion("Journal détaillé et contrôles",open=False):
+            status=gr.JSON(label="Journal et contrôles (Consulter pour actualiser)")
         def detect():
             try:
                 names=p.models()
@@ -64,7 +70,8 @@ def installer(gr):
             return (gr.update(choices=names),gr.update(choices=["SD-Turbo local","Pool GPU privé",*m.profile_choices("image")]),
                     gr.update(choices=m.music_choices()),gr.update(choices=[("Clip illustré",""),*[(x,x) for x in m.profile_choices("animation")]]),gr.update(choices=[("Non activé",""),*[(x,x) for x in t.installed()]]),gr.update(choices=[("Désactivé",""),*[(x,x) for x in names]]))
         def show(r):
-            return r,r.get("output")
+            states={"prepare":"Mission préparée","en_cours":"Production en cours","attente":"Calcul en attente","a_valider":"Clip à visionner et valider","valide":"Production validée","echec":"Production interrompue"}
+            return states.get(r.get("state"),r.get("state","État non confirmé")),r,r.get("output")
         def run(*args):
             try:
                 key=m.create(*args)
@@ -78,9 +85,9 @@ def installer(gr):
         compare.click(lambda d,i,a,v,l,s,pv,w,cm,ar:{q:m.estimate(q,d,i,a,v,l,s,pv,w,cm,ar) for q in m.STRATEGIES},
                       [duration,image,music,video,model,chant,personal,asr,critic,repair],estimates,api_visibility="private")
         launch.click(run,[brief,model,strategy,duration,chant,image,music,video,consent,personal,asr,critic,repair],
-                     [job,status,product],concurrency_id="creative",concurrency_limit=1,trigger_mode="once",api_visibility="private")
+                     [job,headline,status,product],concurrency_id="creative",concurrency_limit=1,trigger_mode="once",api_visibility="private")
         reload.click(lambda:gr.update(choices=m.list_missions()),outputs=job,api_visibility="private")
-        inspect.click(lambda k:show(m.read(k)),job,[status,product],api_visibility="private")
+        inspect.click(lambda k:show(m.read(k)),job,[headline,status,product],api_visibility="private")
         def manual_resume(k,ok):
             queue.assert_manual("creative",k)
             return show(m.resume(k,ok))
