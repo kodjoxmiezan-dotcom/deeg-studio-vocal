@@ -68,7 +68,7 @@ def count_scenes(strategy,duration):
     return min(int(duration),STRATEGIES[strategy])
 
 
-def estimate(strategy,duration,image,music,video,model=None,chant=None,personal_voice=False, asr=None):
+def estimate(strategy,duration,image,music,video,model=None,chant=None,personal_voice=False, asr=None,critic_model=None,auto_repair=False):
     n=count_scenes(strategy,duration)
     spec={"image":image,"music":music,"video":video}
     values=[]
@@ -82,7 +82,7 @@ def estimate(strategy,duration,image,music,video,model=None,chant=None,personal_
         except (ValueError,OSError,KeyError,TypeError):
             continue
     return {"plans":n,"generations_image":n,"generations_musique":1,
-            "generations_video":n if video else 0,"conversion_vocale":bool(personal_voice),"ordre":"Images réparties sur les GPU privés, puis autres étapes locales" if image=="Pool GPU privé" else "GPU séquentiel (VRAM partagée), montage final",
+            "generations_video":n if video else 0,"corrections_max":2 if auto_repair and video and critic_model else 0,"critique_visuelle":bool(critic_model),"conversion_vocale":bool(personal_voice),"ordre":"Images réparties sur les GPU privés, puis autres étapes locales" if image=="Pool GPU privé" else "GPU séquentiel (VRAM partagée), montage final",
             "cout_api":"0 ; aucun appel API commercial",
             "delai_secondes":[round(min(values)*.8,1),round(max(values)*1.5,1)] if values else None,
             "mesures":len(values),"note":"Fourchette indicative de missions comparables ; sinon calibration nécessaire."}
