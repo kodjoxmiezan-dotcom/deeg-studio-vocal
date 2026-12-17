@@ -62,10 +62,12 @@ def installer(gr):
         def review(k,j,n,note,ok,*values):
             r,path=reg.review(k,j,n,note,list(values),ok);return r,path,reg.status(k,j),False
         gr.Button("Enregistrer l’avis pédagogique").click(review,[project,mission,phase,notes,reviewed,*checks],[result,proof,overview,reviewed],api_visibility="private",concurrency_id="pedagogy",concurrency_limit=1)
+        video.change(lambda:False,outputs=reviewed,api_visibility="private")
         def reset():return None,None,None,None,None,False,"",*[None for _ in checks]
         phase.change(reset,outputs=[video,subtitles,report,result,proof,reviewed,notes,*checks],api_visibility="private")
         mission.change(reset,outputs=[video,subtitles,report,result,proof,reviewed,notes,*checks],api_visibility="private")
         gr.Markdown("### 3 · Approuver le parcours complet\nChaque phase doit recevoir un avis favorable. Le parcours devient disponible dans Espace apprenant. Les anciennes versions restent conservées.")
         publish_ok=gr.Checkbox(value=False,label="J'approuve la leçon complète et sa banque d’exercices.")
         release=gr.Textbox(label="Identifiant du parcours approuvé",interactive=False)
+        mission.change(lambda:(False,""),outputs=[publish_ok,release],api_visibility="private")
         gr.Button("Créer le parcours apprenant",variant="primary").click(lambda k,j,o:reg.publish(k,j,o)["id"],[project,mission,publish_ok],release,api_visibility="private",concurrency_id="pedagogy",concurrency_limit=1)
