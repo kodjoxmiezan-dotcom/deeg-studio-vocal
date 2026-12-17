@@ -154,3 +154,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - Décision utilisateur : suspendre la compilation EXE finale, qualifier d'abord ergonomie, mise en service et productions.
 - Recette Windows précédente : téléchargements et dépendances réussis ; échec d'ouverture dû à l'exemple Podcast manquant (50111738151). Ressources corrigées dans le paquet.
 - Navigation en sept univers, accueil professionnel, mission en trois étapes, mise en service lisible avec prévisualisation des échantillons, recette générale en tableau. Recette Chromium et FFmpeg réel à vérifier. Aucun EXE compilé dans cette branche, aucun clip neuronal réel. Voir GUIDE_ERGONOMIE_PRO.md.
+
+## PED.01 — Studio pédagogique intelligent
+- Recette ergonomique précédente réussie (50115967941), captures 17145352198.
+- Huitième univers Pédagogie, import cours/modèle variable et références de classe, validation rubriques, fiche à phases actives, narration structurée, tuteur avec feedback et exercice suivant. Tests avec modèle simulé à vérifier.
+- Aucun modèle institutionnel fourni ni capsule vidéo réelle. DOCX/PDF de sortie fidèles, mise en scène, exercices variés, espace apprenant exportable et dépôt général de pièces jointes restent à compléter. Aucun EXE compilé. Voir GUIDE_STUDIO_PEDAGOGIQUE.md.
