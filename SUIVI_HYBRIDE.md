@@ -134,3 +134,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - Contrôles FFmpeg, cinq images échantillonnées, avis vision local facultatif structuré, empreinte du film et rapport. Révision d'un intervalle à 25 i/s avec contrôle du flux audio AAC et conservation de l'original. Tests à vérifier.
 - Correction de la compatibilité cinéma avec le casting africain. Tests du lot vocal précédent à confirmer.
 - Aucun moteur de vision réel, génération de plan correctif automatique, contrôle labial ou rythme corporel homologué. Voir GUIDE_CONSEIL_QUALITE.md.
+
+## Lots 04 E.4 / 07 A — boucle de correction et recette
+- Tests vocaux (50106060025) et conseil qualité (50107712601) réussis ; installateur Africa Qualité compilé (50107715955, artefact 17140639082).
+- Critique facultative intégrée au directeur créatif, deux corrections locales maximum, conservation des images et du son, reprise persistante, comparaison indicative et validation liée à l'empreinte. Tests du lot à vérifier.
+- Mission de recette documentée ; aucun clip neuronal réel, installation locale ou validation de danse/chant. Les clients mobiles, Wan-Dancer et Mondo génératif restent à raccorder à la boucle. Voir GUIDE_AUTOCORRECTION.md.
