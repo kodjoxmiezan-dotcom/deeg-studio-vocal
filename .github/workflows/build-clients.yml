@@ -52,3 +52,67 @@ jobs:
           name: EBOULE-STUDIO-WINDOWS-PILOTE
           path: dist/
           if-no-files-found: error
+  studio-windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pyinstaller==6.11.1
+      - run: python clients/installateur/pack_payload.py
+      - run: python -m PyInstaller --noconfirm --clean --onefile --windowed --add-data "clients/installateur/studio-payload.zip;." --name EBOULE_STUDIO_SETUP_PILOTE clients/installateur/setup_studio.py
+      - shell: pwsh
+        run: |
+          (Get-FileHash dist/EBOULE_STUDIO_SETUP_PILOTE.exe -Algorithm SHA256).Hash + "  EBOULE_STUDIO_SETUP_PILOTE.exe" | Set-Content dist/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EBOULE-STUDIO-SETUP-PILOTE
+          path: dist/
+          if-no-files-found: error
+  mac:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install pyinstaller==6.11.1
+      - run: python -m PyInstaller --noconfirm --clean --windowed --name EbouleStudio --osx-bundle-identifier ci.eedutech.eboulestudio clients/desktop/studio_client.py
+      - run: |
+          mkdir -p package out
+          cp -R dist/EbouleStudio.app package/
+          ln -s /Applications package/Applications
+          hdiutil create -volname "Eboule Studio" -srcfolder package -format UDZO out/EBOULE_STUDIO_CLIENT_MAC.dmg
+          shasum -a 256 out/*.dmg > out/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EBOULE-STUDIO-MAC-${{ matrix.runner }}
+          path: out/
+          if-no-files-found: error
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update -o Acquire::Retries=3 && sudo apt-get install -y python3-tk
+      - run: python -m pip install pyinstaller==6.11.1
+      - run: python -m PyInstaller --noconfirm --clean --onefile --name EBOULE_STUDIO_CLIENT_LINUX clients/desktop/studio_client.py
+      - run: |
+          mkdir -p out
+          tar -czf out/EBOULE_STUDIO_CLIENT_LINUX.tar.gz -C dist EBOULE_STUDIO_CLIENT_LINUX
+          sha256sum out/*.tar.gz > out/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EBOULE-STUDIO-LINUX-PILOTE
+          path: out/
+          if-no-files-found: error
