@@ -27,6 +27,8 @@ def choices():
             found.append((item["name"],key))
         except (ValueError,OSError,KeyError,TypeError):
             pass
+    import voix_afrique as africa
+    found.extend((x['name']+' — '+x['pays'],x['id']) for x in africa.available())
     return found
 
 def speak(key,text,consent):
@@ -36,8 +38,15 @@ def speak(key,text,consent):
         raise ValueError("Texte de 1 à 500 caractères requis.")
     if key in ("personnelle","personnelle-animation"):
         ref=v.preferred("animation") if key=="personnelle-animation" else v.preferred(); speed=100
+    elif key.startswith("AF-"):
+        import voix_afrique as africa
+        record,ref=africa.resolve(key);speed=100
     else:
         record,ref=h.resolve(key); speed=int(record["speed"])
+    return synthesize_reference(ref,text,speed)
+
+def synthesize_reference(ref,text,speed):
+    if not isinstance(text,str) or not 1<=len(text.strip())<=500:raise ValueError("Texte invalide.")
     script=Path(__file__).resolve().parent/"cloner_voix.py"
     with tempfile.TemporaryDirectory(prefix="eboule-heritage-") as tmp:
         out=Path(tmp)/"synthese"
