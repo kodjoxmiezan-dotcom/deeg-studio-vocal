@@ -75,3 +75,12 @@ def test_remix_and_reference(tmp_path,monkeypatch):
     monkeypatch.setattr(p.v,"preferred",lambda:vocal)
     with pytest.raises(ValueError,match="changé"):
         p.convert(vocal,"wrong")
+
+
+def test_lyrics_review():
+    import controle_paroles as r
+    assert r.compare("[Couplet]\nBonjour à tous !","bonjour à tous")["wer_indicatif"]==0
+    assert r.compare("un deux trois","un trois")["distance"]==1
+    assert r.compare("un","un deux trois")["wer_indicatif"]==2
+    with pytest.raises(ValueError):
+        r.compare("[Refrain]","bonjour")
