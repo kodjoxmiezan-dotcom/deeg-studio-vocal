@@ -70,6 +70,18 @@ def profiles():
     return sorted(p.stem for p in folder.glob("*.json") if ID.fullmatch(p.stem) and not p.is_symlink())
 
 
+def install_ace():
+    source=Path(__file__).resolve().parent/"profils_comfy"/"ace-step-15-fr.json"
+    dest=root()/"profils"/source.name
+    dest.parent.mkdir(parents=True,exist_ok=True)
+    try:
+        with dest.open("x",encoding="utf8") as f:
+            f.write(source.read_text(encoding="utf8"))
+    except FileExistsError:
+        pass
+    return dest.stem
+
+
 def profile(name):
     p = root()/"profils"/(checked(name)+".json")
     if p.is_symlink() or p.stat().st_size>MAX_JSON:
@@ -82,9 +94,15 @@ def profile(name):
             raise ValueError("Export JSON API ComfyUI requis, pas le JSON visuel.")
     if not isinstance(x.get("bindings"),dict) or not set(x["bindings"]) <= {"prompt","lyrics","seed","duration"}:
         raise ValueError("Paramètres du profil invalides.")
-    for field, ref in x["bindings"].items():
-        if not isinstance(ref,list) or len(ref)!=2 or ref[0] not in x["graph"] or ref[1] not in x["graph"][ref[0]]["inputs"]:
+    for field, refs in x["bindings"].items():
+        if isinstance(refs,list) and len(refs)==2 and isinstance(refs[0],str):
+            refs=[refs]
+        if not isinstance(refs,list) or not refs:
             raise ValueError("Paramètre non trouvé dans le graphe.")
+        for ref in refs:
+            if not isinstance(ref,list) or len(ref)!=2 or not all(isinstance(v,str) for v in ref) or ref[0] not in x["graph"] or ref[1] not in x["graph"][ref[0]]["inputs"]:
+                raise ValueError("Paramètre non trouvé dans le graphe.")
+        x["bindings"][field]=refs
     return x
 
 
@@ -128,8 +146,9 @@ def submit(name,mode,prompt,lyrics,seed,duration,consent):
     if len(prompt or "")>2000 or len(lyrics or "")>10000 or not 0<=int(seed)<=2**32-1 or not 1<=int(duration)<=300:
         raise ValueError("Paramètres hors limites.")
     values=dict(prompt=prompt or "",lyrics=lyrics or "",seed=int(seed),duration=int(duration))
-    for field,(node,key) in x["bindings"].items():
-        x["graph"][node]["inputs"][key]=values[field]
+    for field,refs in x["bindings"].items():
+        for node,key in refs:
+            x["graph"][node]["inputs"][key]=values[field]
     key=uuid4().hex
     # Enregistrer avant POST : une coupure ne déclenche jamais un nouvel envoi.
     rec=dict(key=key,mode=mode,endpoint_hash=hashlib.sha256(base.encode()).hexdigest(),
