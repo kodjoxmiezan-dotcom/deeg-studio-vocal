@@ -109,3 +109,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 06 D : six builds réussis (50085020192), tests réussis (50085199520).
 - 12 fiches personnages, 16 tenues, 8 presets de clips, politique culturelle du scénariste/critique et atelier de composition. Tests à vérifier.
 - 100 cibles vocales documentées, aucune nouvelle voix homologuée. Mondo/Wan-Dancer, génération physique, voix réelles, installation moteurs et qualification artistique restent ouverts. Voir GUIDE_DIRECTION_AFRICAINE.md.
+
+## Lot 04 D ter.2 — personnages réutilisables et danse
+- Catalogue artistique : CI réussie (50090509691).
+- Registre privé des personnages, variantes par tenue approuvées, connecteur ComfyUI image+musique de danse, extraction audio, reprise, montage MP4 et contrôle des durées. Tests du lot à vérifier.
+- Wan-Dancer : profil spécifique et poids à installer et qualifier. Mondo : étude documentaire, pas de connecteur opérationnel. Aucun clip neuronal réel produit. 06 E installation assistée et 04 F.2 acquisition des voix restent ouverts. Voir GUIDE_CHOREGRAPHIE.md.

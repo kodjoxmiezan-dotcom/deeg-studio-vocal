@@ -1,0 +1,17 @@
+# Lot 04 D ter.2 — Personnages réutilisables et animation musicale
+
+## Atelier Personnages et danse
+Créer une fiche privée à partir du catalogue africain, puis importer une image en pied autorisée pour chaque tenue. Les variantes sont distinctes, sans écrasement silencieux. Les PNG sont normalisés sans métadonnées EXIF et vérifiés par SHA-256. Le registre est local (.personnages-prives), hors Git. L'opérateur confirme l'identité et la conformité de chaque variante ; le studio ne génère pas automatiquement de nouveaux vêtements et ne garantit pas une identité biométrique. Les tenues scolaires officielles et chorégraphiques restent distinctes.
+
+## Moteur local
+Wan-Dancer : https://github.com/Wan-Video/Wan-Dancer
+Workflow visuel ComfyUI : https://github.com/Comfy-Org/workflow_templates/blob/main/templates/video_wan_dancer.json
+Installer localement les nœuds, poids et dépendances de la version réellement choisie. Vérifier les licences du code et des poids, les capacités matérielles et l'absence de nœud commercial. Exporter le workflow API (pas le JSON visuel), l'envelopper dans un profil JSON kind=video, purpose=dance et bindings reference, audio_reference, prompt, duration. Le champ duration doit réellement accepter des secondes entières ; adapter le graphe si nécessaire, notamment si le modèle attend un nombre d'images ou une durée calculée depuis l'audio. Configurer EBOULE_COMFY_INPUT_DIR sur le dossier input local. Aucun graphe complet spécifique à une version de Wan-Dancer n'est livré ni homologué par ce lot.
+
+Choisir un personnage et sa tenue approuvée, un fichier musical autorisé, un extrait de 5 à 30 secondes, un profil local et une consigne. Le studio extrait le WAV 48 kHz stéréo, soumet la référence et l'audio au moteur local, conserve l'identifiant et permet de récupérer la même tâche. Une soumission incertaine ne doit pas être relancée. Le résultat doit être un MP4 assez long ; aucun faux remplacement par une animation d'image fixe. Le montage conserve la musique originale de l'extrait, à 25 images/s, et vérifie les durées. Les mouvements, la fidélité des vêtements, le rythme et les visages nécessitent votre validation visuelle. Les ensembles de personnages peuvent être fournis dans une même image de référence mais leur animation coordonnée n'est pas qualifiée. Pas de chant simultané ni de synchronisation labiale garantis. Pas de file globale pour cette nouvelle tâche ; éviter les autres traitements GPU simultanés.
+
+## Mondo
+https://github.com/hodgemann/mondo-music-video et https://github.com/hodgemann/mondo-music-video/blob/main/docs/AGENT_SETUP.md : candidat pour découpage musical, storyboards et orchestration. Il propose aussi des backends hébergés, qui restent interdits par défaut. Aucun appel CLI ou MCP Mondo n'est raccordé dans ce lot ; il faut qualifier une installation locale et le contrat d'échange de la version retenue.
+
+## Qualification
+Tests : création et variantes, refus d'écrasement, détection de modification, découpage et montage FFmpeg réels, reprise sans double soumission, durée de l'audio et de la vidéo, validation liée à l'empreinte. Les sorties du moteur neuronal sont simulées dans les tests. Aucun modèle téléchargé, aucune vraie danse produite, aucun service payant activé. Installation assistée des moteurs, Mondo, catalogue vocal réel et qualification GPU restent ouverts. Le code reste sur une branche distincte de Codex ; les compilations précédentes ne contiennent pas ce lot.
