@@ -2,6 +2,7 @@
 import cinema_agents as cinema
 import casting_heritage as cast
 import planificateur_ia as planner
+import benchmark_cinema as bench
 
 def installer(gr):
     with gr.Tab("Cinéma animé",id="cinema-anime"):
@@ -13,6 +14,14 @@ def installer(gr):
         refresh=gr.Button("Détecter les moteurs et les voix")
         brief=gr.Textbox(label="Mission",lines=4,max_length=2000)
         consent=gr.Checkbox(value=False,label="J'autorise les synthèses locales et dispose des droits sur les voix et portraits.")
+        with gr.Accordion("Performances et estimation",open=False):
+            n=gr.Slider(2,12,value=4,step=1,label="Nombre estimé de répliques")
+            secs=gr.Slider(2,120,value=20,step=1,label="Durée estimée du produit (s)")
+            estimate=gr.Button("Estimer à partir de l'historique")
+            benchmark=gr.Button("Mesurer l'encodage sur cet ordinateur")
+            perf=gr.JSON(label="Mesures et délai indicatif")
+            estimate.click(bench.estimate,[profile,n,secs],perf,api_visibility="private")
+            benchmark.click(bench.benchmark,outputs=perf,api_visibility="private",concurrency_id="cinema",concurrency_limit=1)
         launch=gr.Button("Confier le film aux agents",variant="primary")
         job=gr.Dropdown(cinema.jobs(),label="Missions enregistrées")
         reload=gr.Button("Actualiser les missions")
