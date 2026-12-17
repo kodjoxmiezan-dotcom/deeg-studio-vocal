@@ -315,5 +315,8 @@ def validate(key):
     r=read(key)
     if r["state"]!="a_valider" or not Path(r["output"]).is_file():
         raise ValueError("Aucun produit techniquement contrôlé à valider.")
+    summary=r.get("quality_summary")
+    if summary and pm.digest(r["output"])!=summary["proposed_sha256"]:
+        raise ValueError("La version proposée a été modifiée depuis son contrôle.")
     r["state"]="valide";write(r)
     return r
