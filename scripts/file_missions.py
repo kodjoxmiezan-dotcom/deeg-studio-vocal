@@ -109,7 +109,7 @@ def step():
         elif state=="prepare":
             rec=mod.execute(row["mission"])
         else:
-            finish(row,"failed",rec.get("error","État non relançable automatiquement."))
+            finish(row,"blocked" if rec.get("jobs") else "failed",rec.get("error","État non relançable automatiquement."))
             return True
         state=rec.get("state")
         if state=="attente":
