@@ -54,3 +54,10 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 04 F.3 : CI réussie (50055983282), pack privé préparé.
 - Agent vocal : choix automatique par indications explicites, choix manuel prioritaire, cinq essais, contrôle acoustique et lexical facultatif, nouvelle tentative technique bornée, rapport local.
 - Synthèse neuronale réelle, écoute et qualification du chant, casting africain et voix historiques à finaliser. Lots 03 bis, 04 D/E/G/H, 05–07 restent ouverts.
+
+## Lot 04 D bis / E / G — cinéma audio-guidé
+- 04 F.4 : CI réussie (50071074223).
+- 04 D bis : connecteur vidéo audio+image local, atelier de cinéma animé 2–4 locuteurs alternés, checkpoints, empreintes et montage WAV/SRT/MP4. Profils neuronaux réels à installer et qualifier.
+- 04 E : contrôle de décodage et de durée, pas de mesure effective de synchronisation labiale ni d'identité.
+- 04 G : benchmark FFmpeg 720p et historique cinéma ; tests du nouveau lot à vérifier. Mesure des modèles et gestion globale GPU restent à développer.
+- Lots 03 bis, 04 F.2, 04 H, 05–07 restent ouverts. Voir GUIDE_CINEMA_ANIME.md.
