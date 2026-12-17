@@ -1,7 +1,7 @@
 name: Tests montage local
 on:
   push:
-    branches: [studio-projets-previsualisation, studio-hybrid-lot01, studio-hybrid-lot02, studio-hybrid-lot02bis, studio-hybrid-lot03, studio-hybrid-agents, studio-hybrid-agents-04b, studio-hybrid-agents-04c, studio-hybrid-agents-04d, studio-hybrid-voix-personnelles, studio-hybrid-qualification-vocale, studio-hybrid-cinema-animation, studio-hybrid-industrialisation, studio-hybrid-collaboration, studio-hybrid-equipes, studio-hybrid-ressources, studio-hybrid-client-web, studio-hybrid-pilotage-mobile, studio-hybrid-installables, studio-hybrid-studio-integral, studio-hybrid-direction-africaine, studio-hybrid-choregraphie]
+    branches: [studio-projets-previsualisation, studio-hybrid-lot01, studio-hybrid-lot02, studio-hybrid-lot02bis, studio-hybrid-lot03, studio-hybrid-agents, studio-hybrid-agents-04b, studio-hybrid-agents-04c, studio-hybrid-agents-04d, studio-hybrid-voix-personnelles, studio-hybrid-qualification-vocale, studio-hybrid-cinema-animation, studio-hybrid-industrialisation, studio-hybrid-collaboration, studio-hybrid-equipes, studio-hybrid-ressources, studio-hybrid-client-web, studio-hybrid-pilotage-mobile, studio-hybrid-installables, studio-hybrid-studio-integral, studio-hybrid-direction-africaine, studio-hybrid-choregraphie, studio-hybrid-assistant-moteurs]
   pull_request:
     paths:
       - 'scripts/**'
@@ -25,13 +25,13 @@ jobs:
       - run: node --check scripts/previsualisation_montage.js
       - run: node --check scripts/mobile-sw.js
       - run: python -c "from pathlib import Path; print(Path('scripts/client_mobile.html').read_text(encoding='utf8').split('<script>')[1].split('</script>')[0])" | node --check
-      - run: pytest -q tests/test_projets_montage.py tests/test_hybride.py tests/test_comfy_studio.py tests/test_transcription.py tests/test_partage_projets.py tests/test_multipiste.py tests/test_directeur_missions.py tests/test_missions_creatives.py tests/test_chant_personnel.py tests/test_heritage_voix.py tests/test_styles_voix.py tests/test_qualification_voix.py tests/test_cinema_agents.py tests/test_file_missions.py tests/test_collaboration.py tests/test_equipes.py tests/test_pool_calcul.py tests/test_validation_mobile.py tests/test_pilotage_mobile.py tests/test_installables.py tests/test_studio_installer.py tests/test_direction_africaine.py tests/test_choregraphie.py tests/test_creation.py tests/test_montage.py tests/test_regie.py
+      - run: pytest -q tests/test_projets_montage.py tests/test_hybride.py tests/test_comfy_studio.py tests/test_transcription.py tests/test_partage_projets.py tests/test_multipiste.py tests/test_directeur_missions.py tests/test_missions_creatives.py tests/test_chant_personnel.py tests/test_heritage_voix.py tests/test_styles_voix.py tests/test_qualification_voix.py tests/test_cinema_agents.py tests/test_file_missions.py tests/test_collaboration.py tests/test_equipes.py tests/test_pool_calcul.py tests/test_validation_mobile.py tests/test_pilotage_mobile.py tests/test_installables.py tests/test_studio_installer.py tests/test_direction_africaine.py tests/test_choregraphie.py tests/test_assistant_moteurs.py tests/test_creation.py tests/test_montage.py tests/test_regie.py
       - run: |
           python - <<'PY'
           import sys
           sys.path.insert(0, 'scripts')
           import gradio as gr
-          import atelier_montage, panneau_hybride, panneau_comfy, panneau_transcription, panneau_multipiste, panneau_retouches, panneau_missions, panneau_creatif, panneau_heritage_voix, panneau_dialogues, panneau_cinema, panneau_file_missions, panneau_collaboration, panneau_equipes, panneau_pool, panneau_mobile, panneau_gratuit, panneau_danse, ateliers
+          import atelier_montage, panneau_hybride, panneau_comfy, panneau_transcription, panneau_multipiste, panneau_retouches, panneau_missions, panneau_creatif, panneau_heritage_voix, panneau_dialogues, panneau_cinema, panneau_file_missions, panneau_collaboration, panneau_equipes, panneau_pool, panneau_mobile, panneau_gratuit, panneau_danse, panneau_assistant_moteurs, ateliers
           with gr.Blocks():
               with gr.Tabs() as tabs:
                   atelier_montage.installer(gr)
@@ -52,5 +52,6 @@ jobs:
                   panneau_mobile.installer(gr)
                   panneau_gratuit.installer(gr)
                   panneau_danse.installer(gr)
+                  panneau_assistant_moteurs.installer(gr)
                   ateliers.installer(gr, tabs)
           PY
