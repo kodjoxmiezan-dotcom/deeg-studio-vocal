@@ -1,0 +1,311 @@
+{
+  "schema": 1,
+  "school_sources": [
+    "https://www.aip.ci/aip-fact-checking-fiche-dinformation-education-nationale-la-cote-divoire-veut-franchir-un-nouveau-cap-pour-une-ecole-plus-performante/",
+    "https://ivoire.ci/cote-divoire-rentree-scolaire-2026-2027-la-direction-des-ecoles-lycees-et-colleges-fixe-a-11-cm-la-longueur-des-jupes-des-eleves-filles",
+    "https://www.koaci.com/article/2026/09/05/cote-divoire/societe/cote-divoire-rentree-scolaire-2026-2027-voici-la-tenue-exigee-aux-eleves-garcons_200220.html",
+    "https://copema-ci.com/"
+  ],
+  "outfits": [
+    {
+      "id": "scolaire-g",
+      "label": "Uniforme secondaire garçon",
+      "region": "Côte d’Ivoire",
+      "description": "Chemise et pantalon kaki assortis, coupe classique droite, pantalon légèrement sous les chevilles, chaussures fermées; cheveux courts.",
+      "prompt": "Ivorian secondary school boy uniform, matching khaki shirt and straight trousers, closed shoes, short natural hair",
+      "school": true
+    },
+    {
+      "id": "scolaire-f",
+      "label": "Uniforme secondaire fille",
+      "region": "Côte d’Ivoire",
+      "description": "Chemisier blanc, jupe paysanne bleu marine à 11 cm au-dessus de la cheville, chaussures fermées; cheveux naturels courts.",
+      "prompt": "Ivorian secondary school girl uniform, white blouse, long navy skirt ending 11 cm above ankle, closed shoes, short natural hair",
+      "school": true
+    },
+    {
+      "id": "choreo-g",
+      "label": "Tenue chorégraphique garçon",
+      "region": "Côte d’Ivoire",
+      "description": "Polo kaki souple, pantalon droit extensible, baskets; création de scène, non uniforme réglementaire.",
+      "prompt": "Khaki flexible polo and straight stretch trousers, sneakers, modest school-inspired stage costume",
+      "school": true
+    },
+    {
+      "id": "choreo-f",
+      "label": "Tenue chorégraphique fille",
+      "region": "Côte d’Ivoire",
+      "description": "Haut blanc opaque, pantalon ample bleu marine ou jupe longue souple sécurisée, baskets; création de scène non réglementaire.",
+      "prompt": "Opaque white top, loose navy trousers or secure long flowing skirt, sneakers, modest school-inspired stage costume",
+      "school": true
+    },
+    {
+      "id": "sport",
+      "label": "Sport scolaire",
+      "region": "Côte d’Ivoire",
+      "description": "Polo ou tee-shirt, jogging ample, baskets; couleurs d’équipe.",
+      "prompt": "School sportswear, loose tracksuit, sneakers, coordinated team colors",
+      "school": true
+    },
+    {
+      "id": "pagne",
+      "label": "Pagne quotidien",
+      "region": "Afrique de l’Ouest",
+      "description": "Tissu imprimé, haut et bas coordonnés, coupe pratique et sobre.",
+      "prompt": "West African printed cloth outfit, coordinated modest practical cut",
+      "school": false
+    },
+    {
+      "id": "pagne-fete",
+      "label": "Pagne de fête",
+      "region": "Côte d’Ivoire",
+      "description": "Ensemble en pagne de fête, accessoires sobres.",
+      "prompt": "Elegant Ivorian celebration outfit in printed fabric, restrained accessories",
+      "school": false
+    },
+    {
+      "id": "baoule",
+      "label": "Pagne tissé baoulé",
+      "region": "Côte d’Ivoire",
+      "description": "Tissu tissé à bandes, tenue de cérémonie adaptée au contexte; validation culturelle.",
+      "prompt": "Baoule-inspired woven strip cloth ceremonial outfit, culturally reviewed styling",
+      "school": false
+    },
+    {
+      "id": "boubou",
+      "label": "Boubou",
+      "region": "Afrique de l’Ouest",
+      "description": "Boubou ample avec pantalon assorti; broderie selon contexte.",
+      "prompt": "West African flowing boubou with matching trousers, contextual embroidery",
+      "school": false
+    },
+    {
+      "id": "tunique",
+      "label": "Tunique moderne",
+      "region": "Afrique de l’Ouest",
+      "description": "Tunique et pantalon, motifs sobres, aisance des mouvements.",
+      "prompt": "Contemporary West African tunic and trousers, restrained pattern, ease of movement",
+      "school": false
+    },
+    {
+      "id": "ville",
+      "label": "Tenue de ville",
+      "region": "Afrique urbaine",
+      "description": "Chemise, pantalon ou robe de ville élégante, coupe contemporaine.",
+      "prompt": "Contemporary African city wear, elegant shirt and trousers or city dress",
+      "school": false
+    },
+    {
+      "id": "casual",
+      "label": "Style quotidien moderne",
+      "region": "Afrique urbaine",
+      "description": "Jean, polo ou haut moderne, baskets.",
+      "prompt": "Modern casual jeans, polo or contemporary top, sneakers",
+      "school": false
+    },
+    {
+      "id": "costume",
+      "label": "Costume professionnel",
+      "region": "Afrique urbaine",
+      "description": "Costume ajusté sans excès, chemise, chaussures habillées.",
+      "prompt": "Elegant tailored business suit, shirt, formal shoes",
+      "school": false
+    },
+    {
+      "id": "soiree",
+      "label": "Tenue de soirée",
+      "region": "Afrique urbaine",
+      "description": "Robe longue ou ensemble chic, accessoires élégants.",
+      "prompt": "Elegant long evening dress or refined evening ensemble",
+      "school": false
+    },
+    {
+      "id": "scene",
+      "label": "Costume de scène",
+      "region": "Afrique contemporaine",
+      "description": "Tenue coordonnée en textile africain ou fusion moderne, souple et opaque.",
+      "prompt": "Coordinated contemporary African textile stage costume, flexible opaque fabric",
+      "school": false
+    },
+    {
+      "id": "gala",
+      "label": "Gala et cérémonie",
+      "region": "Afrique contemporaine",
+      "description": "Costume de prestige ou robe de cérémonie, accessoires mesurés.",
+      "prompt": "Prestige suit or ceremonial gown, tasteful accessories",
+      "school": false
+    }
+  ],
+  "characters": [
+    {
+      "id": "eleve-g",
+      "label": "Lycéen ivoirien",
+      "age": "ado",
+      "region": "Côte d’Ivoire",
+      "outfit": "scolaire-g",
+      "prompt": "Ivorian secondary school teenage boy, short natural hair, realistic youthful face"
+    },
+    {
+      "id": "eleve-f",
+      "label": "Lycéenne ivoirienne",
+      "age": "ado",
+      "region": "Côte d’Ivoire",
+      "outfit": "scolaire-f",
+      "prompt": "Ivorian secondary school teenage girl, short natural hair, realistic youthful face"
+    },
+    {
+      "id": "chorale",
+      "label": "Chorale scolaire mixte",
+      "age": "ado",
+      "region": "Côte d’Ivoire",
+      "outfit": "scolaire-f",
+      "prompt": "Mixed Ivorian secondary school choir, teenage girls and boys, short natural hair, school-appropriate posture"
+    },
+    {
+      "id": "danse-eleves",
+      "label": "Troupe scolaire mixte",
+      "age": "ado",
+      "region": "Côte d’Ivoire",
+      "outfit": "choreo-f",
+      "prompt": "Mixed Ivorian secondary school teenage dance troupe, short natural hair, coordinated modest school-inspired stage wear"
+    },
+    {
+      "id": "chanteur",
+      "label": "Chanteur ivoirien",
+      "age": "adulte",
+      "region": "Côte d’Ivoire",
+      "outfit": "ville",
+      "prompt": "Adult Ivorian male singer, natural individual facial features"
+    },
+    {
+      "id": "chanteuse",
+      "label": "Chanteuse ivoirienne",
+      "age": "adulte",
+      "region": "Côte d’Ivoire",
+      "outfit": "pagne-fete",
+      "prompt": "Adult Ivorian female singer, natural individual facial features"
+    },
+    {
+      "id": "danseur",
+      "label": "Danseur africain",
+      "age": "adulte",
+      "region": "Afrique de l’Ouest",
+      "outfit": "scene",
+      "prompt": "Adult West African male dancer, natural individual facial features"
+    },
+    {
+      "id": "danseuse",
+      "label": "Danseuse africaine",
+      "age": "adulte",
+      "region": "Afrique de l’Ouest",
+      "outfit": "scene",
+      "prompt": "Adult West African female dancer, natural individual facial features"
+    },
+    {
+      "id": "prof",
+      "label": "Enseignant ivoirien",
+      "age": "adulte",
+      "region": "Côte d’Ivoire",
+      "outfit": "costume",
+      "prompt": "Adult Ivorian male teacher, professional warm demeanor"
+    },
+    {
+      "id": "prof-f",
+      "label": "Enseignante ivoirienne",
+      "age": "adulte",
+      "region": "Côte d’Ivoire",
+      "outfit": "tunique",
+      "prompt": "Adult Ivorian female teacher, professional warm demeanor"
+    },
+    {
+      "id": "animateur",
+      "label": "Animateur africain",
+      "age": "adulte",
+      "region": "Côte d’Ivoire",
+      "outfit": "costume",
+      "prompt": "Adult Ivorian male host, expressive and dignified stage presence"
+    },
+    {
+      "id": "presentatrice",
+      "label": "Présentatrice africaine",
+      "age": "adulte",
+      "region": "Afrique francophone",
+      "outfit": "soiree",
+      "prompt": "Adult francophone African female presenter, confident natural stage presence"
+    }
+  ],
+  "templates": [
+    {
+      "id": "excellence",
+      "label": "Excellence scolaire",
+      "character": "chorale",
+      "outfit": "scolaire-f",
+      "setting": "Cour de lycée ivoirien, émulation et travail en équipe",
+      "sound": "Chœur motivant, percussions modérées, français ivoirien naturel",
+      "sequence": "Entrée du groupe; chant collectif; échanges de regards; conclusion en équipe"
+    },
+    {
+      "id": "danse-scolaire",
+      "label": "Clip chorégraphique scolaire",
+      "character": "danse-eleves",
+      "outfit": "choreo-f",
+      "setting": "Terrain scolaire, troupe mixte, discipline et joie",
+      "sound": "Afropop original, rythme régulier, refrain de groupe",
+      "sequence": "Formation en lignes; pas latéraux; synchronisation des bras; salut final"
+    },
+    {
+      "id": "philo",
+      "label": "Philo Citations Challenge",
+      "character": "eleve-g",
+      "outfit": "scolaire-g",
+      "setting": "Lycée ivoirien, compétition pédagogique et animateur adulte",
+      "sound": "Jingle original dynamique, voix française ivoirienne",
+      "sequence": "Accueil; découverte; défi; célébration de la réussite"
+    },
+    {
+      "id": "culture",
+      "label": "Culture et pagnes",
+      "character": "chanteuse",
+      "outfit": "baoule",
+      "setting": "Scène culturelle ivoirienne, textile local identifié",
+      "sound": "Composition originale, instrumentation adaptée au contexte culturel",
+      "sequence": "Détail des textiles; chant; danse collective; final"
+    },
+    {
+      "id": "urbain",
+      "label": "Afropop urbain",
+      "character": "danseur",
+      "outfit": "casual",
+      "setting": "Ville africaine contemporaine, espace de scène sûr",
+      "sound": "Afropop original, basse et percussions, refrain",
+      "sequence": "Entrée; alternance solo et groupe; refrain; final"
+    },
+    {
+      "id": "gala",
+      "label": "Soirée de prestige",
+      "character": "chanteuse",
+      "outfit": "gala",
+      "setting": "Salle de cérémonie contemporaine",
+      "sound": "Ballade ou soul originale, accompagnement sobre",
+      "sequence": "Introduction; solo; plans d'ensemble; salut"
+    },
+    {
+      "id": "institution",
+      "label": "Communication institutionnelle",
+      "character": "prof-f",
+      "outfit": "tunique",
+      "setting": "Espace éducatif moderne en Côte d’Ivoire",
+      "sound": "Narration claire, musique discrète",
+      "sequence": "Présentation; démonstration; message final"
+    },
+    {
+      "id": "duo",
+      "label": "Duo chanté moderne",
+      "character": "chanteur",
+      "outfit": "scene",
+      "setting": "Plateau de scène africain contemporain",
+      "sound": "Duo original, alternance des voix, refrain",
+      "sequence": "Solo A; solo B; duo; final"
+    }
+  ]
+}

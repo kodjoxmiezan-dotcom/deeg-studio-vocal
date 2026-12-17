@@ -3,6 +3,7 @@ import json
 import re
 from urllib.request import Request, build_opener, ProxyHandler
 from serveur_hybride import NoRedirect
+from direction_africaine import POLICY
 
 BASE="http://127.0.0.1:11434"
 LIMIT=2*1024*1024
@@ -72,7 +73,7 @@ def plan(brief, model, count, duration, chant, corrections=""):
             "Écris les paroles dans la langue demandée, en français par défaut. "
             "Décris les images et mouvements en anglais pour les modèles visuels. "
             "Maintiens les mêmes personnages, vêtements et décors dans continuity. "
-            "N'attribue pas de voix personnelles ni de capacités absentes.")
+            "N'attribue pas de voix personnelles ni de capacités absentes. "+POLICY)
     body={"model":model,"stream":False,"format":SCHEMA,"keep_alive":0,
           "options":{"temperature":.3,"num_predict":4096},
           "messages":[{"role":"system","content":system},
@@ -102,7 +103,7 @@ def review(brief, model, plan, duration, chant):
               "Tu es critique éditorial indépendant du scénariste. Examine le plan, pas le média final. "
               "Vérifie le respect du brief, le style, la langue, la cohérence des personnages et "
               "la plausibilité des paroles pour la durée. Refuse les omissions significatives. "
-              "Ne prétends pas avoir vu ou écouté un produit. Réponds seulement selon le schéma."},
+              "Ne prétends pas avoir vu ou écouté un produit. Réponds seulement selon le schéma. "+POLICY},
               {"role":"user","content":json.dumps({"brief":brief,"plan":plan,"duration_seconds":duration,
                   "song":bool(chant)},ensure_ascii=False)}]}
     x=json.loads(request("/api/chat",body)["message"]["content"])

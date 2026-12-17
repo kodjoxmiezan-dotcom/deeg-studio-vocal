@@ -3,6 +3,7 @@ import missions_creatives as m
 import planificateur_ia as p
 import transcription as t
 import file_missions as queue
+import direction_africaine as da
 
 
 def installer(gr):
@@ -11,6 +12,23 @@ def installer(gr):
                     "Les profils et modèles doivent être installés et vérifiés. La conversion vers votre timbre est optionnelle et requiert Seed-VC, Demucs et votre référence locale. "
                     "Les contrôles actuels sont techniques, pas artistiques. Le mode sans profil vidéo produit un clip illustré.")
         brief=gr.Textbox(label="Votre mission",lines=5,max_length=5000)
+        with gr.Accordion("Direction artistique Afrique et Côte d’Ivoire",open=True):
+            template=gr.Dropdown(da.choices("templates"),value="excellence",label="Modèle de clip")
+            character=gr.Dropdown(da.choices("characters"),value="chorale",label="Personnage ou groupe")
+            outfit=gr.Dropdown(da.choices("outfits"),value="scolaire-f",label="Tenue")
+            details=gr.Textbox(label="Précisions créatives",max_length=2200,lines=2)
+            build=gr.Button("Préparer la mission artistique")
+            def select_template(k):
+                a,b=da.default_selection(k)
+                return gr.update(value=a),gr.update(value=b)
+            def compose(k,a,b,extra):
+                try:return da.compose(k,a,b,extra)
+                except ValueError as exc:raise gr.Error(str(exc)) from None
+            template.change(select_template,template,[character,outfit],api_visibility="private")
+            build.click(compose,[template,character,outfit,details],brief,api_visibility="private")
+        with gr.Accordion("Catalogue prévisionnel des voix africaines",open=False):
+            gr.Markdown("100 cibles de recrutement et qualification, pas 100 voix disponibles. Les références et consentements doivent être obtenus séparément.")
+            gr.JSON(value=da.voice_targets,label="Cibles de qualification")
         model=gr.Dropdown([],label="Scénariste Ollama local")
         image=gr.Dropdown(["SD-Turbo local","Pool GPU privé",*m.profile_choices("image")],value="SD-Turbo local",label="Moteur image")
         music=gr.Dropdown(m.music_choices(),label="Moteur musical local")

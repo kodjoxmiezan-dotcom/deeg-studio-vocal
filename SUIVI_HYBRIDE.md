@@ -104,3 +104,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 06 C : CI réussie (50083949407), client EXE Windows compilé (artefact 17131275513), Android échoué sur sdkmanager absent.
 - Correction SDK Android, installateur EXE du code studio avec manifeste et refus d'écrasement, préparation Python/FFmpeg séparée ; workflows DMG Intel/ARM et Linux tar.gz. Builds/tests à vérifier.
 - Pas de modèles intégrés, de migration Codex, de signature commerciale ni de qualification physique. 04 D ter/E/F.2/G.4, 05 C, iOS natif, AppImage et 07 restent ouverts. Voir GUIDE_INSTALLATEUR_STUDIO.md.
+
+## Lots 04 D ter / F.2 — direction artistique africaine
+- 06 D : six builds réussis (50085020192), tests réussis (50085199520).
+- 12 fiches personnages, 16 tenues, 8 presets de clips, politique culturelle du scénariste/critique et atelier de composition. Tests à vérifier.
+- 100 cibles vocales documentées, aucune nouvelle voix homologuée. Mondo/Wan-Dancer, génération physique, voix réelles, installation moteurs et qualification artistique restent ouverts. Voir GUIDE_DIRECTION_AFRICAINE.md.
