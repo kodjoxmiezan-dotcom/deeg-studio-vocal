@@ -251,6 +251,8 @@ def creer_interface():
             panneau_gratuit.installer(gr)
             import panneau_danse
             panneau_danse.installer(gr)
+            import panneau_assistant_moteurs
+            panneau_assistant_moteurs.installer(gr)
     return demo
 
 
