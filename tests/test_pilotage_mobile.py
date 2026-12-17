@@ -101,3 +101,26 @@ def test_cloudflare_failure(tmp_path,monkeypatch):
     assert cf.status()["bloque"]
     with pytest.raises(ValueError):cf.image("test",True)
     assert len(calls)==1
+
+
+def test_quality_preset_and_replay(setup,monkeypatch):
+    import os
+    config=Path(os.environ["EBOULE_MOBILE_PRESETS"])
+    x=json.loads(config.read_text())
+    x["Clip local"].update(video="animation",critic_model="vision-local",auto_repair=True)
+    config.write_text(json.dumps(x))
+    assert p.options()["quality"]["Clip local"]=={"review":True,"max_corrections":2}
+    row=p.submit(data())
+    assert row["state"]=="queued"
+    assert setup[0][-2:]==("vision-local",True)
+    config.unlink()
+    assert p.submit(data())["id"]==row["id"] and len(setup)==1
+
+def test_invalid_quality_preset(setup):
+    import os
+    config=Path(os.environ["EBOULE_MOBILE_PRESETS"])
+    x=json.loads(config.read_text())
+    x["Clip local"]["auto_repair"]=True
+    config.write_text(json.dumps(x))
+    with pytest.raises(ValueError):p.options()
+    assert not setup
