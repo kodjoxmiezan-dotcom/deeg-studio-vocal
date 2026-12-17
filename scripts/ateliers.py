@@ -3,6 +3,7 @@ from pathlib import Path
 import subprocess
 
 import creation as c
+import hybride
 
 
 def installer(gr, tabs):
@@ -28,13 +29,15 @@ def installer(gr, tabs):
         play.click(action(c.composer), [style,tempo,bars,seed], track, api_visibility="private")
 
     with gr.Tab("Images", id="img"):
-        gr.Markdown("### Illustration IA · SD-Turbo\nGénération sur processeur, 512 × 512 pixels. "
+        gr.Markdown("### Illustration IA · SD-Turbo\nGénération locale CPU/GPU ou serveur privé, 512 × 512 pixels. "
                     "Décrivez le sujet, les couleurs et la lumière, de préférence en anglais. "
                     "[Fiche et licence du modèle](https://huggingface.co/stabilityai/sd-turbo)")
         prompt = gr.Textbox(label="Description de l’illustration", lines=2, max_length=500,
                             placeholder="A sunlit library beside a lagoon, gouache illustration, warm ochre and teal")
         seed = gr.Number(value=42, precision=0, minimum=0, maximum=999999, label="Variation")
-        draw = gr.Button("Générer une illustration locale", variant="primary")
+        mode = gr.Radio(hybride.MODES, value=hybride.MODES[0], label="Moteur de calcul")
+        consent = gr.Checkbox(value=False, label="Autoriser l’envoi du texte au serveur privé et les frais éventuels.")
+        draw = gr.Button("Générer une illustration", variant="primary")
         with gr.Accordion("Créer une affiche avec titre, sans IA", open=True):
             title = gr.Textbox(label="Titre", max_length=80, value="Éboulé Studio")
             with gr.Row():
@@ -42,7 +45,7 @@ def installer(gr, tabs):
                 size = gr.Radio(["Carré","Portrait","Paysage"],value="Paysage",label="Format")
             poster = gr.Button("Créer l’affiche")
         result = gr.Image(label="Résultat PNG", interactive=False, format="png")
-        draw.click(action(c.illustrer), [prompt,seed],result,concurrency_limit=1,api_visibility="private")
+        draw.click(action(c.illustrer), [prompt,seed,mode,consent],result,concurrency_limit=1,api_visibility="private")
         poster.click(action(c.affiche), [title,colors,size],result,api_visibility="private")
 
     with gr.Tab("Avatar", id="ava"):
