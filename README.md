@@ -17,12 +17,14 @@ L’accueil regroupe huit ateliers et une bibliothèque. Les paramètres restent
 
 ### Montage vidéo
 
-Installez FFmpeg avec les encodeurs libx264, AAC et le filtre subtitles (libass), ainsi que FFprobe. Le montage fonctionne hors ligne.
+L’atelier fonctionne hors ligne. Utilisez une version récente de FFmpeg (testé avec 9.1) avec FFprobe, libx264, AAC et les filtres subtitles, xfade, acrossfade et zoompan.
 
-1. Dans **Montage**, choisissez les images de la bibliothèque ou ajoutez des fichiers PNG, JPEG ou WebP. Les images importées suivent la sélection locale. La galerie numérote les sources.
-2. Laissez l’ordre vide ou indiquez une suite de numéros, par exemple `2 1 3 2`. Vous pouvez affecter une durée à chaque plan, par exemple `3 4,5 6 3` secondes. Sans durées, les plans se partagent la narration ou suivent la durée par image choisie.
-3. Sélectionnez une narration, une musique et un SRT facultatifs. Pour chaque piste, un fichier importé remplace la sélection locale. Réglez les deux volumes. La musique boucle avec un fondu final. Le dernier plan se prolonge si nécessaire pour conserver la voix et les sous-titres.
-4. Choisissez paysage (1280 × 720), portrait (720 × 1280) ou carré (1080 × 1080). Cliquez sur **Exporter en MP4**. La vidéo H.264 à 25 images/s et le son stéréo AAC sont enregistrés dans **Mes créations** et dans `sorties-video-local/montages/`. Les sous-titres sont incrustés de façon permanente. Limites par export de 150 plans et une heure.
+1. Ouvrez **Montage**. Sélectionnez des images ou vidéos dans **Mes créations** ou importez des fichiers PNG, JPEG, WebP, MP4, MOV, M4V, WebM et MKV. Les codecs doivent être lisibles par FFmpeg. Le curseur de durée s’applique aux nouvelles images. Les clips commencent avec leur durée complète.
+2. Glissez les vignettes pour les réordonner ou utilisez **Avant** et **Après**. Tirez la poignée orange pour changer la durée. Sélectionnez un plan pour ajuster le point d’entrée d’un clip, sa durée ou son cadrage. Les commandes **+** et **−** modifient l’échelle de la frise. **Retirer** conserve le média dans la liste des sources. **Annuler** et **Rétablir** concernent les modifications de la frise, jusqu’à 30 opérations. L’ajout d’une nouvelle source renouvelle cet historique.
+3. Dans **Caméra**, choisissez un zoom avant ou arrière ou un panoramique vers la gauche, la droite, le haut ou le bas. Ces mouvements numériques recadrent le contenu. Le mode Fixe conserve le cadre original.
+4. Réglez la transition sur le plan sortant. Une coupe juxtapose les plans. Le fondu enchaîné, le fondu au noir, le balayage, le glissement et l’ouverture circulaire font se chevaucher les deux plans et leurs pistes sonores. Le chevauchement réel est plafonné à la moitié du plus court des deux plans. Le compteur tient compte de ce chevauchement.
+5. Réglez séparément le son des clips, la narration et la musique. Mettez le son des clips à 0 pour ne garder que la narration et la musique. Un fichier importé remplace la sélection locale pour la piste correspondante. La musique boucle avec un fondu final. Les sous-titres SRT restent calés sur le début du montage. Si la narration ou les sous-titres dépassent la frise, la dernière image est prolongée à l’export.
+6. Choisissez paysage (1280 × 720), portrait (720 × 1280) ou carré (1080 × 1080). Cliquez sur **Exporter en MP4**. Vérifiez le résultat dans le lecteur. Les effets sont rendus à l’export. La vidéo H.264 à 25 images/s et le son stéréo AAC sont enregistrés dans **Mes créations** et dans `sorties-video-local/montages/`. Les sous-titres sont incrustés. Limites de 150 plans et une heure par export, selon les ressources de la machine. La frise reste en mémoire dans la page. Exportez avant de fermer ou de recharger le navigateur.
 
 ### Autres ateliers
 

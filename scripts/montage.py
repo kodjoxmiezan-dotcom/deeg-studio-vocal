@@ -9,6 +9,7 @@ import tempfile
 from PIL import Image, ImageOps, ImageFilter, ImageEnhance
 
 import creation as c
+import regie
 
 FORMATS = {"Paysage 16:9": (1280, 720), "Portrait 9:16": (720, 1280), "Carré 1:1": (1080, 1080)}
 FPS = 25
@@ -116,7 +117,7 @@ def prepare(path, size, target):
 
 
 def export(images, voice=None, music=None, srt=None, order="", lengths="", default=4,
-           ratio="Paysage 16:9", voice_gain=100, music_gain=18):
+           ratio="Paysage 16:9", voice_gain=100, music_gain=18, *, frise=None, clip_gain=100):
     voice = str(Path(voice).resolve()) if voice else None
     music = str(Path(music).resolve()) if music else None
     if not 0 <= voice_gain <= 150 or not 0 <= music_gain <= 100 or ratio not in FORMATS:
@@ -124,36 +125,50 @@ def export(images, voice=None, music=None, srt=None, order="", lengths="", defau
     text, sub_end = captions(srt)
     if music:
         duration(music)
-    plan = timeline(images, order, lengths, default, duration(voice) if voice else 0, sub_end)
-    total = sum(count for _, count in plan) / FPS
+    voice_length = duration(voice) if voice else 0
+    if frise:
+        if not 0 <= clip_gain <= 150:
+            raise ValueError("Volume des clips invalide.")
+        plan, total, extra = regie.plan_for(images, frise, max(sub_end,voice_length))
+    else:
+        plan = timeline(images, order, lengths, default, voice_length, sub_end)
+        total = sum(count for _, count in plan) / FPS
     target = c.destination("montages", "mp4")
     cache = target.parent.parent.parent / ".cache-studio"
     cache.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=cache) as tmp:
         folder = Path(tmp)
-        entries = ["ffconcat version 1.0"]
-        for i, (path, count) in enumerate(plan):
-            filename = f"plan{i}.png"
-            prepare(path, FORMATS[ratio], folder / filename)
-            entries.extend([f"file {filename}", f"duration {count/FPS:.3f}"])
-        entries.append(f"file {filename}")
-        (folder/"plans.txt").write_text("\n".join(entries)+"\n",encoding="ascii")
-        args = ["ffmpeg", "-nostdin", "-v", "error", "-f", "concat", "-safe", "1", "-i", "plans.txt"]
-        video = f"[0:v]fps={FPS},setsar=1"
+        args = ["ffmpeg","-nostdin","-v","error","-filter_complex_threads","2"]
+        filters, channels, first = [], [], 1
+        if frise:
+            sources, filters, video = regie.graph(plan, FORMATS[ratio], extra, folder, prepare, clip_gain)
+            args.extend(sources)
+            channels.append("[original]")
+            first = len(plan)
+        else:
+            entries = ["ffconcat version 1.0"]
+            for i, (path, count) in enumerate(plan):
+                filename = f"plan{i}.png"
+                prepare(path, FORMATS[ratio], folder / filename)
+                entries.extend([f"file {filename}", f"duration {count/FPS:.3f}"])
+            entries.append(f"file {filename}")
+            (folder/"plans.txt").write_text("\n".join(entries)+"\n",encoding="ascii")
+            args.extend(["-f", "concat", "-safe", "1", "-i", "plans.txt"])
+            video = f"[0:v]fps={FPS},setsar=1"
         if text:
             (folder/"titres.srt").write_text(text, encoding="utf8")
             font_size = 14 if ratio == "Portrait 9:16" else 17
             video += (",subtitles=titres.srt:force_style='FontName=Arial,FontSize="
                       f"{font_size},Bold=1,Outline=1.5,Shadow=0,MarginV=23,Alignment=2'")
-        filters = [video + ",format=yuv420p[v]"]
-        channels = []
+        filters.append(video + ",format=yuv420p[v]")
         for path, gain, loop in ((voice, voice_gain, False), (music, music_gain, True)):
             if not path:
                 continue
             if loop:
                 args += ["-stream_loop","-1"]
             args += ["-protocol_whitelist","file,pipe","-i",path]
-            idx = len(channels) + 1
+            idx = first
+            first += 1
             suffix = f"[a{idx}]"
             chain = (f"[{idx}:a:0]aresample=48000,aformat=channel_layouts=stereo,"
                      f"apad,atrim=duration={total},asetpts=PTS-STARTPTS,volume={gain/100:.4f}")
@@ -167,7 +182,8 @@ def export(images, voice=None, music=None, srt=None, order="", lengths="", defau
         else:
             filters.append("".join(channels) + f"amix=inputs={len(channels)}:normalize=0,"
                            "alimiter=limit=0.95:level=false:latency=true[out]")
-        args += ["-filter_complex", ";".join(filters), "-map", "[v]", "-map", "[out]",
+        (folder/"filters.txt").write_text(";".join(filters), encoding="utf8")
+        args += ["-/filter_complex", "filters.txt", "-map", "[v]", "-map", "[out]",
                  "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-c:a", "aac",
                  "-b:a", "192k", "-t", str(total), "-movflags", "+faststart", "export.part.mp4"]
         run(args, folder)
