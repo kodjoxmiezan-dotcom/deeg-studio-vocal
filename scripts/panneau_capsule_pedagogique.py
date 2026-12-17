@@ -40,7 +40,7 @@ def installer(gr):
         gr.HTML('<div class="studio-step"><h3>4 · Tester le parcours apprenant</h3><p>Une réponse à la fois, correction expliquée, progression et bilan.</p></div>')
         state=gr.State(None)
         question=gr.Textbox(label="Question",interactive=False)
-        options=gr.Radio([],label="Choisissez une réponse")
+        options=gr.Radio([],label="Choisis une réponse")
         feedback=gr.Textbox(label="Correction et feedback",interactive=False,lines=5)
         progress=gr.Markdown("Aucune activité lancée.")
         submit=gr.Button("Valider ma réponse",variant="primary",interactive=False)
@@ -52,7 +52,7 @@ def installer(gr):
         def respond(st,choice):
             if st is None:raise gr.Error("Lancez une activité.")
             st,result=ex.answer(st,choice);n=len(st["order"]);pos=st["position"]
-            msg=("Réponse correcte." if result["correct"] else "Réponse à revoir.")+"\n"+result["feedback"]+"\nRéponse attendue : "+result["reponse_attendue"]+"\nCours : "+result["extrait_cours"]
+            msg=("Ta réponse est correcte." if result["correct"] else "Revois ta réponse.")+"\n"+result["feedback"]+"\nRéponse attendue : "+result["reponse_attendue"]+"\nCours : "+result["extrait_cours"]
             return st,gr.update(interactive=False),msg,f"**{pos}/{n} réponses · {st['score']} correcte(s).**",gr.update(interactive=False),gr.update(interactive=pos<n)
         submit.click(respond,[state,options],[state,options,feedback,progress,submit,next_button],api_visibility="private",concurrency_limit=1,trigger_mode="once")
         def advance(st):
