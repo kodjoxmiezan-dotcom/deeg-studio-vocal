@@ -13,7 +13,7 @@ import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "sorties-clonage"
+OUT = Path(os.environ.get("DEEG_CLONE_OUT", str(ROOT / "sorties-clonage"))).resolve()
 DEFAULT_TEXT = ROOT / "narrations" / "texte.txt"
 REFERENCE = ROOT / ".modeles" / "reference_tanguy.wav"
 
@@ -67,7 +67,7 @@ def main() -> None:
             "configurez le secret GitHub DEEG_TANGUY_REFERENCE_URL."
         )
 
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     # Les bibliothèques volumineuses sont importées uniquement pendant la génération.
     import torch
     import torchaudio
