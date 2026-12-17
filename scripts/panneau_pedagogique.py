@@ -67,7 +67,7 @@ def installer(gr):
         hint=gr.Textbox(label="Indice",interactive=False)
         exercise=gr.Textbox(label="Exercice de vérification",interactive=False)
         citation=gr.Textbox(label="Appui exact dans le cours",interactive=False)
-        answer=gr.Textbox(label="Votre réponse à l’exercice",lines=3)
+        answer=gr.Textbox(label="Ta réponse à l’exercice",lines=3)
         def feedback(k,m,q,a="",prev=""):
             x=p.tutor(k,m,q,a,prev)
             return x["explication"],x["indice"],x["exercice"],x["extrait_cours"],""
