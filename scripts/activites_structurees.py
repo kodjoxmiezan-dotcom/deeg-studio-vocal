@@ -23,6 +23,7 @@ def checked(data,course):
         for seq in (a,b):
             for v in seq:p.text(v,400,"élément")
             if len({p.norm(v).casefold() for v in seq})!=len(seq):raise ValueError("Éléments répétés.")
+        if x["type"]=="texte_a_completer" and any(v.count("___")!=1 for v in a):raise ValueError("Un seul blanc ___ par phrase requis.")
         if x["type"]=="ordre" and set(a)!=set(b):raise ValueError("L'ordre attendu doit réutiliser les mêmes éléments.")
         if p.norm(x["extrait_cours"]) not in p.norm(course):raise ValueError("Appui documentaire absent.")
     return data
