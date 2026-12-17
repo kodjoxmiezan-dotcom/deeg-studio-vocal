@@ -35,7 +35,7 @@ def test_creative_render(tmp_path,monkeypatch):
     Image.new("RGB",(160,90),"teal").save(image)
     song=tmp_path/"song.wav"
     m.m.run(["ffmpeg","-v","error","-f","lavfi","-i","sine=frequency=440:duration=5",str(song)])
-    monkeypatch.setattr(m.planner,"plan",lambda *args:sample(2))
+    monkeypatch.setattr(m.planner,"reviewed_plan",lambda *args:{"plan":sample(2),"reviews":[{"approved":True,"feedback":""}]})
     monkeypatch.setattr(m.c,"illustrer",lambda *args:str(image))
     m.comfy.write_json(m.comfy.root()/"profils"/"music.json",{
       "kind":"audio","graph":{"1":{"class_type":"AudioTest","inputs":{"text":"","lyrics":"","duration":5}}},
@@ -70,3 +70,17 @@ def test_uncertain_submission(tmp_path,monkeypatch):
     with pytest.raises(ValueError,match="incertaine"):
         m.generate(rec,"song","music","style","lyrics",42,10)
     assert len(calls)==1
+
+
+def test_review_correction(monkeypatch):
+    seen=[]
+    def plan(*args):
+        seen.append(args[-1])
+        return sample(2)
+    replies=iter([{"approved":False,"feedback":"Préciser les lieux."},
+                  {"approved":True,"feedback":"Cohérent."}])
+    monkeypatch.setattr(p,"plan",plan)
+    monkeypatch.setattr(p,"review",lambda *args:next(replies))
+    result=p.reviewed_plan("École","local",2,10,True)
+    assert seen==["","Préciser les lieux."]
+    assert len(result["reviews"])==2
