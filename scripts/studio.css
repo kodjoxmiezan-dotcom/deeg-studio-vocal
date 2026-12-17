@@ -43,3 +43,41 @@
 .edit .fiche h3 {color:#ffcc92!important}
 .gradio-container .tab-wrapper{overflow-y:hidden}
 .gradio-container .tab-container{flex-wrap:wrap!important}
+
+/* Professional workspace, scoped so legacy workshop layouts remain usable. */
+.gradio-container {max-width:1600px!important;width:100%!important;margin:auto!important}
+.gradio-container .app{padding:clamp(10px,2vw,28px)!important}
+.studio-shell {align-items:flex-start!important;gap:22px!important}
+.studio-sidebar {border:1px solid var(--border-color-primary)!important;padding:16px!important;border-radius:17px!important;background:var(--block-background-fill)!important;gap:12px!important}
+.nav-brand h3 {font-size:22px!important;margin:4px 0!important;letter-spacing:-.6px}
+.nav-brand p {font-size:13px!important;margin:0;color:var(--body-text-color-subdued)}
+.eyebrow{font-size:10px!important;letter-spacing:2px;font-weight:800;text-transform:uppercase}
+.studio-sidebar button{min-height:40px!important;border-radius:9px!important}
+.studio-main{min-width:0!important}
+#studio-workspace>.tab-wrapper .tab-container{flex-wrap:nowrap!important;overflow-x:auto!important;max-width:100%!important}
+#studio-workspace>.tab-wrapper .tab-container button{white-space:nowrap!important;font-size:12px!important}
+.studio-hero {background:radial-gradient(ellipse at 98% 110%,#347d66 0,transparent 65%),#123b3b;border-radius:18px;padding:clamp(20px,3vw,44px);color:white!important}
+.studio-hero .eyebrow{color:#f3c99d}
+.studio-hero h2{font:700 clamp(26px,4vw,48px)/1.05 system-ui!important;color:white!important;letter-spacing:-1.4px;margin:12px 0!important}
+.studio-hero p{font-size:15px!important;line-height:1.6;max-width:660px;color:#e1efea!important}
+.hero-rule{width:72px;height:3px;background:#e7b77e;margin:18px 0}
+.studio-hero small{font-size:12px;color:#f3c99d}
+.studio-status{border:1px solid var(--border-color-primary);border-radius:9px;padding:9px 12px!important;font-size:12px!important}
+.studio-section-title{padding-top:18px;padding-bottom:3px}
+.studio-section-title .eyebrow{color:var(--body-text-color-subdued)}
+.studio-section-title h2{font:700 23px/1.2 system-ui!important;letter-spacing:-.5px;margin:5px 0!important}
+.studio-card{border:1px solid var(--border-color-primary)!important;border-radius:14px!important;padding:16px!important;background:var(--block-background-fill)!important;gap:8px!important}
+.studio-card-copy .card-num{display:inline-block;border:1px solid #bb9859;border-radius:8px;padding:4px 8px;font-size:11px;font-weight:700;color:var(--body-text-color)}
+.studio-card-copy h3{font-size:19px!important;letter-spacing:-.3px;margin:11px 0 5px!important}
+.studio-card-copy p{font-size:13px!important;line-height:1.5;min-height:40px;color:var(--body-text-color-subdued)}
+.studio-card button{border-radius:8px!important;text-align:left}
+.studio-step{border-left:3px solid #258674;padding:8px 12px;margin:8px 0}
+.studio-step h3{margin:0 0 4px!important;font-size:19px!important}
+.studio-step p{margin:0!important;color:var(--body-text-color-subdued);font-size:13px!important}
+@media(max-width:760px){
+ .studio-shell{gap:12px!important;flex-direction:column!important}
+ .studio-sidebar,.studio-main{width:100%!important;min-width:0!important}
+ .studio-sidebar .nav-brand p{display:none}
+ .studio-hero{padding:22px}
+ .studio-card-copy p{min-height:0}
+}
