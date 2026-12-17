@@ -243,6 +243,8 @@ def creer_interface():
             panneau_collaboration.installer(gr)
             import panneau_equipes
             panneau_equipes.installer(gr)
+            import panneau_pool
+            panneau_pool.installer(gr)
     return demo
 
 

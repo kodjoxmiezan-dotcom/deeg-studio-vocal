@@ -12,7 +12,7 @@ def installer(gr):
                     "Les contrôles actuels sont techniques, pas artistiques. Le mode sans profil vidéo produit un clip illustré.")
         brief=gr.Textbox(label="Votre mission",lines=5,max_length=5000)
         model=gr.Dropdown([],label="Scénariste Ollama local")
-        image=gr.Dropdown(["SD-Turbo local",*m.profile_choices("image")],value="SD-Turbo local",label="Moteur image")
+        image=gr.Dropdown(["SD-Turbo local","Pool GPU privé",*m.profile_choices("image")],value="SD-Turbo local",label="Moteur image")
         music=gr.Dropdown(m.music_choices(),label="Moteur musical local")
         video=gr.Dropdown([("Clip illustré",""),*[(x,x) for x in m.profile_choices("animation")]],value="",label="Animation image→vidéo")
         refresh=gr.Button("Détecter les moteurs installés")
@@ -24,7 +24,7 @@ def installer(gr):
         asr=gr.Dropdown([("Non activé",""),*[(x,x) for x in t.installed()]],value="",label="Contrôle des paroles par transcription locale (indicatif)")
         compare=gr.Button("Comparer les stratégies et délais mesurés")
         estimates=gr.JSON(label="Estimations (si calibrées)")
-        consent=gr.Checkbox(value=False,label="J'autorise les moteurs locaux de confiance et dispose des droits sur la production. Les profils ne doivent utiliser aucun service payant.")
+        consent=gr.Checkbox(value=False,label="J'autorise les moteurs de confiance, et l'envoi des descriptions aux GPU privés si ce mode est choisi. Aucun service payant. Je dispose des droits sur la production.")
         launch=gr.Button("Lancer la mission",variant="primary")
         job=gr.Dropdown(m.list_missions(),label="Missions enregistrées")
         reload=gr.Button("Actualiser les missions")
@@ -39,7 +39,7 @@ def installer(gr):
                 names=p.models()
             except (ValueError,OSError,KeyError,TypeError):
                 names=[]
-            return (gr.update(choices=names),gr.update(choices=["SD-Turbo local",*m.profile_choices("image")]),
+            return (gr.update(choices=names),gr.update(choices=["SD-Turbo local","Pool GPU privé",*m.profile_choices("image")]),
                     gr.update(choices=m.music_choices()),gr.update(choices=[("Clip illustré",""),*[(x,x) for x in m.profile_choices("animation")]]),gr.update(choices=[("Non activé",""),*[(x,x) for x in t.installed()]]))
         def show(r):
             return r,r.get("output")

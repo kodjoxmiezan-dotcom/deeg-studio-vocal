@@ -12,11 +12,11 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
-def config():
-    base = os.environ.get("EBOULE_WORKER_URL", "").rstrip("/")
-    token = os.environ.get("EBOULE_WORKER_TOKEN", "")
+def config(endpoint=None):
+    base, token = endpoint if endpoint is not None else (os.environ.get("EBOULE_WORKER_URL", ""), os.environ.get("EBOULE_WORKER_TOKEN", ""))
+    base = base.rstrip("/")
     p = urlsplit(base)
-    if (not p.hostname or p.username or p.password or p.query or p.fragment or
+    if (not p.hostname or p.username or p.password or p.query or p.fragment or p.path not in ("", "/") or
             p.scheme not in ("http", "https") or
             (p.scheme == "http" and p.hostname not in ("127.0.0.1", "::1", "localhost"))):
         raise ValueError("Configurez une URL HTTPS du serveur privé (HTTP seulement en boucle locale).")
@@ -25,12 +25,12 @@ def config():
     return base, token
 
 
-def request(route, payload=None, consent=False):
+def request(route, payload=None, consent=False, endpoint=None):
     if not consent:
         raise ValueError("Autorisez explicitement la connexion au serveur distant.")
     if route not in ("/health", "/image"):
         raise ValueError("Opération distante non autorisée.")
-    base, token = config()
+    base, token = config(endpoint)
     req = Request(base+route, data=json.dumps(payload).encode() if payload is not None else None,
                   headers={"Authorization":"Bearer "+token, "Content-Type":"application/json"})
     opener = build_opener(ProxyHandler({}), NoRedirect())
@@ -41,8 +41,8 @@ def request(route, payload=None, consent=False):
         return data, res.headers.get_content_type()
 
 
-def health(consent=False):
-    data, kind = request("/health", consent=consent)
+def health(consent=False, endpoint=None):
+    data, kind = request("/health", consent=consent, endpoint=endpoint)
     if kind != "application/json":
         raise ValueError("Réponse de diagnostic invalide.")
     x = json.loads(data)
@@ -51,12 +51,12 @@ def health(consent=False):
     return x
 
 
-def image(prompt, seed, consent=False):
+def image(prompt, seed, consent=False, endpoint=None):
     import io
     from PIL import Image
     if not isinstance(prompt, str) or not 1 <= len(prompt.strip()) <= 500:
         raise ValueError("Description de 1 à 500 caractères requise.")
-    data, kind = request("/image", {"prompt":prompt.strip(), "seed":int(seed)}, consent)
+    data, kind = request("/image", {"prompt":prompt.strip(), "seed":int(seed)}, consent, endpoint)
     if kind != "image/png":
         raise ValueError("Le serveur n'a pas retourné une image PNG.")
     with Image.open(io.BytesIO(data)) as im:
