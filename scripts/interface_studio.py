@@ -125,6 +125,7 @@ def creer_interface():
     # Un « # » dans TEMP tronque les liens de prévisualisation du navigateur.
     os.environ.setdefault("GRADIO_TEMP_DIR", str(ROOT / ".cache-studio"))
     import gradio as gr
+    import styles_voix
 
     source_initiale = os.getenv("DEEG_REFERENCE_INITIALE", "").strip()
     if source_initiale and not Path(source_initiale).is_file():
@@ -157,7 +158,7 @@ def creer_interface():
                                           label="Début de l'extrait de référence (10 s)")
                         vitesse = gr.Slider(60, 130, value=85, step=5,
                                             label="Vitesse de lecture (%)")
-                        voix_preferentielle = gr.Checkbox(value=False, label="Utiliser ma voix préférentielle enregistrée")
+                        voix_preferentielle = gr.Checkbox(value=bool(styles_voix.available()), label="Utiliser ma voix préférentielle enregistrée")
                         style_personnel = gr.Radio([("Calme et posée","calme"),("Animateur de jeu","animation")],value="calme",label="Style de ma voix")
                         consentement = gr.Checkbox(
                             label="Je dispose des droits nécessaires pour reproduire cette voix.",
