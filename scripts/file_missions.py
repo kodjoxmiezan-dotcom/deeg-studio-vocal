@@ -117,7 +117,8 @@ def step():
         elif state in ("a_valider","valide"):
             finish(row,"done")
         else:
-            finish(row,"failed",rec.get("error","Échec de la mission."))
+            # A failed mission with a submitted engine job may still occupy the GPU.
+            finish(row,"blocked" if rec.get("jobs") else "failed",rec.get("error","Échec de la mission."))
     except Exception as exc:
         # The task may be executing on an external engine; do not issue another job.
         finish(row,"blocked",str(exc))
@@ -149,7 +150,7 @@ def release_after_check(row_id,confirmed):
 
 def abandon(row_id,confirmed):
     if not confirmed:
-        raise ValueError("Confirmez l'abandon ; il ne stoppe pas un calcul déjà soumis.")
+        raise ValueError("Confirmez que les calculs externes sont terminés ou arrêtés avant abandon.")
     with LOCK:
         if THREAD is not None and THREAD.is_alive():
             raise ValueError("Arrêtez d'abord le worker local.")
@@ -158,7 +159,7 @@ def abandon(row_id,confirmed):
             if not row or row["state"] not in ("queued","waiting","blocked","running","failed"):
                 raise ValueError("Tâche non abandonnable.")
             con.execute("UPDATE queue SET state='abandoned',updated=?,detail=? WHERE id=?",
-                        (time.time(),"Abandon confirmé ; aucune annulation externe garantie.",int(row_id)))
+                        (time.time(),"Abandon confirmé après contrôle des moteurs ; aucune annulation envoyée.",int(row_id)))
     return "Mission retirée de la file. Aucun calcul externe n'est annulé."
 
 def loop():
