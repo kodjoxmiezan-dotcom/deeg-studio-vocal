@@ -61,3 +61,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - 04 E : contrôle de décodage et de durée, pas de mesure effective de synchronisation labiale ni d'identité.
 - 04 G : benchmark FFmpeg 720p et historique cinéma ; tests du nouveau lot à vérifier. Mesure des modèles et gestion globale GPU restent à développer.
 - Lots 03 bis, 04 F.2, 04 H, 05–07 restent ouverts. Voir GUIDE_CINEMA_ANIME.md.
+
+## Lot 04 G/H — industrialisation
+- File SQLite commune aux réalisateurs cinéma et créatif, worker local, reprise des attentes, blocage des soumissions incertaines et tableau de supervision. Tests du lot à vérifier.
+- Audit des offres gratuites Cloudflare/Hugging Face, aucun fournisseur connecté ; plafond dur et politique zéro dépense requis. Gestion globale du GPU et parallélisme restent à développer.
+- Collaboration 05, clients 06 et qualification 07 restent ouverts. Voir GUIDE_INDUSTRIALISATION.md.

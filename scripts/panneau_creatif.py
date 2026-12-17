@@ -2,6 +2,7 @@
 import missions_creatives as m
 import planificateur_ia as p
 import transcription as t
+import file_missions as queue
 
 
 def installer(gr):
@@ -31,7 +32,7 @@ def installer(gr):
         confirm=gr.Checkbox(value=False,label="Aucune autre exécution de cette mission n'est active")
         resume=gr.Button("Reprendre")
         approve=gr.Button("Valider le résultat")
-        status=gr.JSON(label="Journal et contrôles")
+        status=gr.JSON(label="Journal et contrôles (Consulter pour actualiser)")
         product=gr.Video(label="Clip à valider",interactive=False)
         def detect():
             try:
@@ -45,7 +46,9 @@ def installer(gr):
         def run(*args):
             try:
                 key=m.create(*args)
-                r=m.execute(key)
+                queue.enqueue("creative",key)
+                queue.start()
+                r=m.read(key)
                 return gr.update(choices=m.list_missions(),value=key),*show(r)
             except (ValueError,OSError,KeyError,TypeError) as exc:
                 raise gr.Error(str(exc)) from None
@@ -56,7 +59,10 @@ def installer(gr):
                      [job,status,product],concurrency_id="creative",concurrency_limit=1,trigger_mode="once",api_visibility="private")
         reload.click(lambda:gr.update(choices=m.list_missions()),outputs=job,api_visibility="private")
         inspect.click(lambda k:show(m.read(k)),job,[status,product],api_visibility="private")
-        resume.click(lambda k,ok:show(m.resume(k,ok)),[job,confirm],[status,product],
+        def manual_resume(k,ok):
+            queue.assert_manual("creative",k)
+            return show(m.resume(k,ok))
+        resume.click(manual_resume,[job,confirm],[status,product],
                      concurrency_id="creative",concurrency_limit=1,trigger_mode="once",api_visibility="private")
         approve.click(lambda k:show(m.validate(k)),job,[status,product],
                      concurrency_id="creative",concurrency_limit=1,api_visibility="private")

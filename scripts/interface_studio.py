@@ -237,6 +237,8 @@ def creer_interface():
             panneau_dialogues.installer(gr)
             import panneau_cinema
             panneau_cinema.installer(gr)
+            import panneau_file_missions
+            panneau_file_missions.installer(gr)
     return demo
 
 
