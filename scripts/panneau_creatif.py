@@ -26,6 +26,9 @@ def installer(gr):
                 except ValueError as exc:raise gr.Error(str(exc)) from None
             template.change(select_template,template,[character,outfit],api_visibility="private")
             build.click(compose,[template,character,outfit,details],brief,api_visibility="private")
+        with gr.Accordion("Catalogue prévisionnel des voix africaines",open=False):
+            gr.Markdown("100 cibles de recrutement et qualification, pas 100 voix disponibles. Les références et consentements doivent être obtenus séparément.")
+            gr.JSON(value=da.voice_targets,label="Cibles de qualification")
         model=gr.Dropdown([],label="Scénariste Ollama local")
         image=gr.Dropdown(["SD-Turbo local","Pool GPU privé",*m.profile_choices("image")],value="SD-Turbo local",label="Moteur image")
         music=gr.Dropdown(m.music_choices(),label="Moteur musical local")
