@@ -24,10 +24,16 @@ def presets():
     for k,p in x.items():
         if not isinstance(k,str) or not 1<=len(k)<=60 or not isinstance(p,dict):
             raise ValueError("Preset invalide.")
-        if set(p)!={"model","image","music","video","chant","personal_voice"}:
+        required={"model","image","music","video","chant","personal_voice"}
+        if not required<=set(p) or set(p)-required-{"critic_model","auto_repair"}:
             raise ValueError("Champs du preset invalides.")
         if not all(isinstance(p[a],str) for a in ("model","image","music","video")) or any(type(p[a]) is not bool for a in ("chant","personal_voice")):
             raise ValueError("Types du preset invalides.")
+        p.setdefault("critic_model","");p.setdefault("auto_repair",False)
+        if not isinstance(p["critic_model"],str) or type(p["auto_repair"]) is not bool:
+            raise ValueError("Options de qualification invalides.")
+        if p["auto_repair"] and (not p["critic_model"] or not p["video"]):
+            raise ValueError("Correction : modèle critique et animation locale requis.")
         if p["image"]=="Pool GPU privé":
             raise ValueError("Les missions mobiles sont limitées aux moteurs locaux approuvés.")
     return x
@@ -44,7 +50,8 @@ def db():
     finally:con.close()
 
 def options():
-    return {"presets":list(presets()),"strategies":list(creative.STRATEGIES),
+    config=presets()
+    return {"presets":list(config),"quality":{k:{"review":bool(p["critic_model"]),"max_corrections":2 if p["auto_repair"] else 0} for k,p in config.items()},"strategies":list(creative.STRATEGIES),
             "min_duration":5,"max_duration":120,
             "note":"Presets autorisés par l'administrateur local ; aucune API commerciale."}
 
@@ -69,16 +76,18 @@ def parameters(data):
 
 def estimate(data):
     _,p,_=parameters(data)
-    return creative.estimate(data["strategy"],data["duration"],p["image"],p["music"],p["video"],p["model"],p["chant"],p["personal_voice"])
+    return creative.estimate(data["strategy"],data["duration"],p["image"],p["music"],p["video"],p["model"],p["chant"],p["personal_voice"],None,p["critic_model"],p["auto_repair"])
 
 def submit(data):
-    key,p,brief=parameters(data)
+    if not isinstance(data,dict) or "id" not in data:raise ValueError("Demande invalide.")
+    key=pm.checked(data["id"])
     digest=hashlib.sha256(json.dumps(data,sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     with db() as con:
         existing=con.execute("SELECT * FROM requests WHERE id=?",(key,)).fetchone()
         if existing:
             if existing["digest"]!=digest:raise ValueError("Identifiant déjà utilisé pour une autre demande.")
             return public(dict(existing))
+        key,p,brief=parameters(data)
         est=estimate(data)
         con.execute("BEGIN IMMEDIATE")
         try:
@@ -93,7 +102,7 @@ def submit(data):
             con.commit()
         except BaseException:con.rollback();raise
     try:
-        mission=creative.create(brief,p["model"],data["strategy"],data["duration"],p["chant"],p["image"],p["music"],p["video"],True,p["personal_voice"])
+        mission=creative.create(brief,p["model"],data["strategy"],data["duration"],p["chant"],p["image"],p["music"],p["video"],True,p["personal_voice"],None,p["critic_model"],p["auto_repair"])
         with db() as con:con.execute("UPDATE requests SET mission=? WHERE id=?",(mission,key))
         queue.enqueue("creative",mission)
         with db() as con:con.execute("UPDATE requests SET state='queued' WHERE id=?",(key,))
@@ -109,6 +118,9 @@ def public(row):
         try:
             r=creative.read(row["mission"])
             out["production"]=r["state"]
+            q=r.get("quality") or {}; summary=r.get("quality_summary") or {}
+            out["quality"]={"review":bool(q.get("model")),"max_corrections":2 if q.get("repair") else 0,
+                "attempted":summary.get("attempted"),"final_review_required":bool(summary)}
             out["stages"]=[{"name":k,"state":x.get("status"),"seconds":x.get("seconds")} for k,x in r.get("stages",{}).items()]
         except (OSError,ValueError,KeyError):out["production"]="non confirmée"
     return out
