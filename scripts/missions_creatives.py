@@ -74,7 +74,7 @@ def estimate(strategy,duration,image,music,video,model=None,chant=None,personal_
             r=read(key)
             if (r.get("state") in ("a_valider","valide") and r.get("spec")==spec
                     and r.get("strategy")==strategy and r.get("model")==model
-                    and r.get("chant")==chant and bool(r.get("voice_digest"))==bool(personal_voice) and r.get("asr")==asr and r.get("duration")==int(duration) and r.get("elapsed",0)>0):
+                    and r.get("chant")==chant and bool(r.get("voice_digest"))==bool(personal_voice) and (r.get("asr") or None)==(asr or None) and r.get("duration")==int(duration) and r.get("elapsed",0)>0):
                 values.append(r["elapsed"])
         except (ValueError,OSError,KeyError,TypeError):
             continue
@@ -112,7 +112,7 @@ def create(brief,model,strategy,duration,chant,image,music,video,consent,persona
         if not chant:
             raise ValueError("Le contrôle des paroles exige une chanson.")
         paroles.t.model_path(asr)
-    rec={"asr":asr,"voice_digest":personal.voice_digest() if personal_voice else None,"id":uuid4().hex,"brief":brief,"model":model,"strategy":strategy,"duration":duration,
+    rec={"asr":asr or None,"voice_digest":personal.voice_digest() if personal_voice else None,"id":uuid4().hex,"brief":brief,"model":model,"strategy":strategy,"duration":duration,
          "chant":bool(chant),"spec":{"image":image,"music":music,"video":video},
          "count":n,"state":"prepare","stages":{},"jobs":{},"elapsed":0}
     write(rec)
@@ -264,7 +264,7 @@ def execute(key):
                 raise ValueError("Son absent ou trop faible.")
             return {"duree":float(info["format"]["duration"]),"volume_db":float(level.group(1)),
                     "artistique":"non qualifie","identite":"non qualifie","lipsync":"non qualifie",
-                    "paroles_effectives":"non verifiees"}
+                    "paroles_effectives":"indicateur lexical séparé" if rec.get("asr") else "non verifiees"}
         try:
             stage(rec,"controle_technique",qualify)
         except ValueError:
