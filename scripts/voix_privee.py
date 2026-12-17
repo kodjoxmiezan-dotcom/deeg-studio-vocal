@@ -37,7 +37,7 @@ def enroll(source, consent):
     return "Référence locale enregistrée. Le clonage et la ressemblance restent à tester à l'écoute."
 
 
-def preferred():
+def preferred_legacy():
     import re
     p=root()/"profil.json"
     if not p.is_file():
@@ -52,7 +52,14 @@ def preferred():
     return src
 
 
+def preferred(style="calme"):
+    import styles_voix
+    return styles_voix.preferred(style)
+
+
 def revoke():
+    import styles_voix
+    styles_voix.revoke(True)
     # Remove all enrolled references, not other audio output files.
     (root()/"profil.json").unlink(missing_ok=True)
     import re
