@@ -168,3 +168,8 @@ Références : https://github.com/AcademySoftwareFoundation/OpenTimelineIO ; htt
 - Tests PED.01 et PED.02 réussis (50119733476, 50121305626).
 - Tableau à texte exact avec révélation progressive, montage d'une phase avec répliques cinéma validées et pauses, plans d'activité fournis ou mode illustré explicite, sous-titres et empreintes. Banque QCM/vrai-faux validée, feedback et progression. Tests à vérifier.
 - Pas de génération de classe collective, de qualification neuronale, de diffusion autonome ou de compilation EXE. Voir GUIDE_CAPSULES_PEDAGOGIQUES.md.
+
+## PED.04 — Décors et espace apprenant
+- PED.03 : recette réussie (50122935387).
+- Bibliothèque de salles multiangles, copie au projet, distribution secondaire et références de plans ; parcours local avec vidéos de toutes les phases, banque validée, exercices et tuteur, contrôle des empreintes et approbation humaine. Tests à vérifier.
+- Pas de génération de classe collective, ambiance, gestes, éducateurs, diffusion réseau ou application apprenant autonome ; aucun EXE. Voir GUIDE_CLASSE_APPRENANT.md.
