@@ -109,6 +109,7 @@ def attach_activity(key,mission,job,consent):
         return shot["id"]
 
 def mounted(p):
+    if not p.get("montage"):raise ValueError("Phase non montée.")
     m=p["montage"]
     for k in ("video","srt","report"):
         if pm.digest(m[k])!=m[k+"_sha"]:raise ValueError("Livrable modifié ou manquant.")
