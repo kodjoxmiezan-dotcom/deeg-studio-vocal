@@ -225,6 +225,8 @@ def creer_interface():
             panneau_retouches.installer(gr)
             import panneau_missions
             panneau_missions.installer(gr)
+            import panneau_creatif
+            panneau_creatif.installer(gr)
     return demo
 
 
