@@ -11,14 +11,18 @@ MODES = ["Automatique", "CPU", "NVIDIA CUDA"]
 MODELS = ("tiny", "base", "small", "medium", "large-v3", "large-v3-turbo")
 LANGS = {"Français":"fr", "Anglais":"en", "Automatique":None}
 MEDIA = {".mp3",".wav",".m4a",".aac",".flac",".ogg",".mp4",".mov",".mkv",".webm",".m4v"}
-REQUIRED = ("model.bin","config.json","tokenizer.json","preprocessor_config.json","vocabulary.json")
+# The official multilingual Tiny/Base models use vocabulary.txt and may omit
+# preprocessor_config.json (Faster-Whisper then uses the default extractor).
+# Require the local tokenizer so the library never fetches one implicitly.
+REQUIRED = ("model.bin","config.json","tokenizer.json")
+VOCABULARIES = ("vocabulary.json","vocabulary.txt")
 
 
 def model_path(name):
     if name not in MODELS:
         raise ValueError("Modèle inconnu.")
     path=c.OUT.parent/".modeles"/"whisper"/name
-    if not all((path/f).is_file() for f in REQUIRED):
+    if not all((path/f).is_file() for f in REQUIRED) or not any((path/f).is_file() for f in VOCABULARIES):
         raise ValueError("Modèle local incomplet : "+name+". Installez ses fichiers avant de transcrire.")
     return path
 

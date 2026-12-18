@@ -1,0 +1,2 @@
+# The public-facing pilot requires no neural framework or private corpus.
+Pillow>=10.1,<13

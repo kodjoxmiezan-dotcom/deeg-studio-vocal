@@ -30,6 +30,7 @@ def test_transcription_pipeline(tmp_path,monkeypatch):
     model.mkdir(parents=True)
     for f in t.REQUIRED:
         (model/f).touch()
+    (model/"vocabulary.json").touch()
     wav=tmp_path/"test.wav"
     with wave.open(str(wav),"wb") as w:
         w.setnchannels(1);w.setsampwidth(2);w.setframerate(16000);w.writeframes(b"\0"*32000)
@@ -40,3 +41,15 @@ def test_transcription_pipeline(tmp_path,monkeypatch):
     _,srt,txt,_=t.transcribe(wav,"small","CPU","Français")
     assert Path(srt).is_file() and Path(txt).read_text(encoding="utf8")=="Bonjour\n"
     assert t.c.catalogue("Documents",".srt")
+
+def test_official_tiny_layout(tmp_path,monkeypatch):
+    monkeypatch.setattr(t.c,"OUT",tmp_path/"out")
+    model=tmp_path/".modeles"/"whisper"/"tiny"
+    model.mkdir(parents=True)
+    for f in t.REQUIRED:
+        (model/f).write_text("fixture")
+    (model/"vocabulary.txt").write_text("fixture")
+    assert t.model_path("tiny")==model
+    (model/"tokenizer.json").unlink()
+    with pytest.raises(ValueError):
+        t.model_path("tiny")

@@ -17,7 +17,7 @@ def test_inventory(tmp_path,monkeypatch):
         return {"service":"acemusic"} if route=="/api/identity" else {"readiness":"ready"}
     monkeypatch.setattr(a,"get_json",get)
     report,path=a.report(False)
-    assert len(report["moteurs"])==10 and not calls
+    assert len(report["moteurs"])==11 and not calls
     assert all(not x["inference_testee"] for x in report["moteurs"])
     assert Path(path).is_file()
     report,_=a.report(True)

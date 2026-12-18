@@ -28,6 +28,7 @@ ENGINES={
  "chatterbox":("Chatterbox","https://github.com/resemble-ai/chatterbox","Utiliser requirements-clonage.txt et préparer les poids Multilingual V3 ; importer les références autorisées."),
  "sd":("SD-Turbo","https://huggingface.co/stabilityai/sd-turbo","Installer requirements-images.txt et placer les poids compatibles dans .modeles/sd-turbo ; vérifier la licence d'usage."),
  "seed":("Seed-VC et Demucs","https://github.com/Plachtaa/seed-vc","Installer Seed-VC dans son propre environnement ; configurer les quatre chemins EBOULE_SEEDVC_* et les poids Demucs locaux."),
+ "piper":("Piper","https://github.com/OHF-Voice/piper1-gpl","Installer Piper et les deux fichiers de la voix synthétique de test dans .modeles/piper ; aucune référence personnelle."),
  "whisper":("Faster-Whisper","https://github.com/SYSTRAN/faster-whisper","Installer le moteur et les fichiers complets d'un modèle local de transcription."),
  "wan":("Wan-Dancer","https://github.com/Wan-Video/Wan-Dancer","Installer le moteur et le workflow ComfyUI compatible ; commencer par un essai de 5 secondes."),
  "infinite":("InfiniteTalk","https://github.com/MeiGen-AI/InfiniteTalk","Installer les poids et un profil vidéo audio+image compatible."),
@@ -68,6 +69,12 @@ def probe(name):
         details={"bibliotheques":{x:present(x) for x in ("torch","diffusers","transformers","safetensors")},"manifeste_modele":(c.MODEL/"model_index.json").is_file()};ready=all(details["bibliotheques"].values()) and details["manifeste_modele"]
     elif name=="seed":
         ready=seed.preflight();details={"prerequis_verifies":bool(ready)}
+    elif name=="piper":
+        import qualification_neurale as q
+        library=present("piper") or present("piper_tts")
+        try:q.piper_model();weights=True
+        except ValueError:weights=False
+        details={"bibliotheque":library,"poids_locaux":weights};ready=library and weights
     elif name=="whisper":
         details={"bibliotheque":present("faster_whisper"),"modeles":tr.installed()};ready=bool(details["bibliotheque"] and details["modeles"])
     elif name=="wan":
@@ -137,6 +144,11 @@ def smoke(kind,model="",voice="",consent=False):
             with Image.open(target) as im:
                 im.verify()
             result["details"]={"mode":"local"}
+        elif kind in ("piper","whisper"):
+            import qualification_neurale as q
+            audio,details=q.piper_speak(q.PHRASE,True)
+            if kind=="piper":target=audio;result["details"]=details
+            else:target,result["details"]=q.whisper_sample(audio,model or "tiny",True)
         elif kind=="chatterbox":
             import qualification_voix as q
             if voice not in dict((key,label) for label,key in casting.choices()):

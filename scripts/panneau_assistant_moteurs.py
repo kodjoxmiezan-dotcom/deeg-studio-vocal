@@ -22,7 +22,7 @@ def installer(gr):
             return msg,rows,r,path
         run.click(diagnostic,net,[summary,table,report,file],api_visibility="private",concurrency_limit=1)
         gr.HTML('<div class="studio-step"><h3>2 · Produire un échantillon réel</h3><p>Choisissez un moteur déjà installé. Les références vocales restent locales.</p></div>')
-        kind=gr.Radio([("Montage FFmpeg","ffmpeg"),("Scénario Ollama","ollama"),("Image SD-Turbo","sd"),("Voix Chatterbox","chatterbox")],value="ffmpeg",label="Essai")
+        kind=gr.Radio([("Montage FFmpeg","ffmpeg"),("Scénario Ollama","ollama"),("Image SD-Turbo","sd"),("Voix Chatterbox","chatterbox"),("Voix synthétique Piper","piper"),("Transcription Tiny sur voix synthétique","whisper")],value="ffmpeg",label="Essai")
         model=gr.Dropdown([],label="Modèle Ollama local")
         voice=gr.Dropdown(casting.choices(),label="Voix autorisée")
         def refresh():
@@ -41,8 +41,8 @@ def installer(gr):
             result=gr.JSON(label="Résultat de qualification")
             evidence=gr.File(label="Rapport de qualification",interactive=False)
         def smoke(k,m,v,ok):
-            r,p,e=a.smoke(k,m,v,ok)
+            r,p,e=a.smoke(k,"tiny" if k=="whisper" else m,v,ok)
             msg="**Échantillon produit — à examiner.**" if p else "**Essai non confirmé.** Consultez le rapport technique."
-            return msg,p,gr.update(value=p if k=="ffmpeg" else None,visible=bool(p and k=="ffmpeg")),gr.update(value=p if k=="sd" else None,visible=bool(p and k=="sd")),gr.update(value=p if k=="chatterbox" else None,visible=bool(p and k=="chatterbox")),r,e
+            return msg,p,gr.update(value=p if k=="ffmpeg" else None,visible=bool(p and k=="ffmpeg")),gr.update(value=p if k=="sd" else None,visible=bool(p and k=="sd")),gr.update(value=p if k in ("chatterbox","piper") else None,visible=bool(p and k in ("chatterbox","piper"))),r,e
         test.click(smoke,[kind,model,voice,consent],[verdict,output,video,image,audio,result,evidence],api_visibility="private",concurrency_limit=1,trigger_mode="once")
         gr.HTML('<div class="studio-step"><h3>3 · Consolider la recette</h3><p>Dans Recette générale, associez le rapport et l’échantillon. Une preuve cohérente ne vaut pas homologation artistique.</p></div>')

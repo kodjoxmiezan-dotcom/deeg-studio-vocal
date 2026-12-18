@@ -1,0 +1,74 @@
+name: Qualification moteurs externes et hébergement
+on:
+  push:
+    branches: [studio-moteurs-hebergement-20261218]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  recette:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -r requirements-interface.txt -r requirements-multipiste.txt -r requirements-hebergement.txt pytest
+      - run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - run: python -m compileall -q scripts
+      - run: python -m pytest -q
+      - run: |
+          python - <<'PY'
+          import sys, gradio as gr
+          sys.path.insert(0,"scripts")
+          import panneau_assistant_moteurs
+          with gr.Blocks():
+              panneau_assistant_moteurs.installer(gr)
+          PY
+  inference-cpu-reelle:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      HF_HUB_DISABLE_TELEMETRY: '1'
+      HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+      OMP_NUM_THREADS: '2'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'faster-whisper==1.1.1' 'piper-tts==1.3.0' numpy Pillow
+      - run: command -v ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Préparer exclusivement les deux modèles publics épinglés
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from huggingface_hub import snapshot_download, hf_hub_download
+          from pathlib import Path
+          import shutil
+          import qualification_neurale as q
+          snapshot_download("Systran/faster-whisper-tiny", revision=q.WHISPER_REV,
+              local_dir=".modeles/whisper/tiny", allow_patterns=["config.json","model.bin","tokenizer.json","vocabulary.txt"],token=False)
+          base="fr/fr_FR/tom/medium/"
+          dest=Path(".modeles/piper")
+          dest.mkdir(parents=True,exist_ok=True)
+          for name in (q.VOICE+".onnx",q.VOICE+".onnx.json","MODEL_CARD"):
+              path=hf_hub_download("rhasspy/piper-voices",base+name,revision=q.PIPER_REV,token=False)
+              shutil.copyfile(path,dest/name)
+          PY
+      - name: Inférence CPU locale (aucun téléchargement pendant le test)
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python scripts/qualification_neurale.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rapport-inference-cpu-synthetique
+          path: |
+            sorties-video-local/qualification-neurale/*.json
+            sorties-video-local/qualification-piper/*.wav
+            sorties-video-local/sous-titres/*.srt
+            sorties-video-local/sous-titres/*.txt
+          if-no-files-found: warn
+          retention-days: 7
