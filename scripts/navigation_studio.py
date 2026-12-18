@@ -7,7 +7,7 @@ GROUPS={
     "Démarrer":[("Accueil","home"),("Mise en service","assistant-moteurs"),("Recette générale","recette-studio")],
     "Créer avec les agents":[("Réalisation autonome","creative"),("Missions IA","missions"),("Suivi des missions","queue-missions")],
     "Images, cinéma et danse":[("Images et affiches","img"),("Génération IA","comfy"),("Personnages et danse","danse"),("Cinéma animé","cinema-anime"),("Avatar illustré","ava"),("Retouches","retouches")],
-    "Musique et voix":[("Musique instrumentale","mus"),("Voix et narration","voix"),("Ma voix","voice-profile"),("Voix africaines","voix-afrique"),("Voix DEEG","heritage-voices"),("Dialogues IA","dialogues-ia"),("Podcast en ligne","pod")],
+    "Musique et voix":[("Musique instrumentale","mus"),("Voix et narration","voix"),("Ma voix","voice-profile"),("Voix africaines","voix-afrique"),("Voix DEEG","heritage-voices"),("Voix d’élèves","voix-eleves"),("Dialogues IA","dialogues-ia"),("Podcast en ligne","pod")],
     "Montage et qualité":[("Montage vidéo","edit"),("Montage musical","montage-musical"),("Multipiste","multi"),("Sous-titres IA","asr"),("Conseil de qualification","conseil-qualite"),("Mes créations","lib")],
     "Mobilité et équipes":[("Validation mobile","mobile-review"),("Collaboration","collaboration"),("Équipes et versions","equipes"),("Calcul distribué","pool-calcul")],
     "Configuration avancée":[("Moteurs et GPU","hybrid"),("Ressources gratuites","ressources-gratuites"),("LTX 2.5 — externe","ltx"),("PixVerse — externe","pix")],
