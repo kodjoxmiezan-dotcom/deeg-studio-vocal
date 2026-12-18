@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import sys
+import subprocess
 import time
 import wave
 import numpy as np
@@ -55,7 +56,8 @@ def demucs():
     if any(abs(x["duration"]-6)>.15 for x in items) or items[0]["sha256"]==items[1]["sha256"]:
         raise ValueError("Pistes non conformes.")
     if max(x["rms_dbfs"] for x in items)<-45:raise ValueError("Sorties silencieuses.")
-    return evidence("demucs",files[0],{"modele":"htdemucs","pistes":items,"limite":"Pas une mesure de séparation sur chant humain."},start)
+    r,report=evidence("demucs",files[0],{"modele":"htdemucs","pistes":items,"limite":"Pas une mesure de séparation sur chant humain."},start)
+    return r,report,files
 
 def sd():
     start=time.monotonic()
@@ -106,4 +108,11 @@ def main():
     if args.moteur=="ollama":ollama(args.model)
     else:{"demucs":demucs,"sd":sd,"chatterbox":chatterbox,"comfy":comfy_core}[args.moteur]()
 
-if __name__=="__main__":main()
+if __name__=="__main__":
+    try:main()
+    except subprocess.CalledProcessError as exc:
+        # CI uses synthetic inputs only; expose the failing worker's stderr
+        # here, not in the user-facing production adapter.
+        print((exc.stderr or b"").decode("utf-8","replace")[-6000:],file=sys.stderr)
+        raise
+

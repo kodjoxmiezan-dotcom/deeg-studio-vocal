@@ -22,7 +22,7 @@ def installer(gr):
             return msg,rows,r,path
         run.click(diagnostic,net,[summary,table,report,file],api_visibility="private",concurrency_limit=1)
         gr.HTML('<div class="studio-step"><h3>2 · Produire un échantillon réel</h3><p>Choisissez un moteur déjà installé. Les références vocales restent locales.</p></div>')
-        kind=gr.Radio([("Montage FFmpeg","ffmpeg"),("Scénario Ollama","ollama"),("Image SD-Turbo","sd"),("Voix Chatterbox","chatterbox"),("Voix synthétique Piper","piper"),("Transcription Tiny sur voix synthétique","whisper")],value="ffmpeg",label="Essai")
+        kind=gr.Radio([("Montage FFmpeg","ffmpeg"),("Scénario Ollama","ollama"),("Image SD-Turbo","sd"),("Voix Chatterbox","chatterbox"),("Voix synthétique Piper","piper"),("Transcription Tiny sur voix synthétique","whisper"),("Séparation HTDemucs","demucs"),("Conversion Seed-VC sur voix synthétique","seed")],value="ffmpeg",label="Essai")
         model=gr.Dropdown([],label="Modèle Ollama local")
         voice=gr.Dropdown(casting.choices(),label="Voix autorisée")
         def refresh():
@@ -43,6 +43,28 @@ def installer(gr):
         def smoke(k,m,v,ok):
             r,p,e=a.smoke(k,"tiny" if k=="whisper" else m,v,ok)
             msg="**Échantillon produit — à examiner.**" if p else "**Essai non confirmé.** Consultez le rapport technique."
-            return msg,p,gr.update(value=p if k=="ffmpeg" else None,visible=bool(p and k=="ffmpeg")),gr.update(value=p if k=="sd" else None,visible=bool(p and k=="sd")),gr.update(value=p if k in ("chatterbox","piper") else None,visible=bool(p and k in ("chatterbox","piper"))),r,e
+            return msg,p,gr.update(value=p if k=="ffmpeg" else None,visible=bool(p and k=="ffmpeg")),gr.update(value=p if k=="sd" else None,visible=bool(p and k=="sd")),gr.update(value=p if k in ("chatterbox","piper","demucs","seed") else None,visible=bool(p and k in ("chatterbox","piper","demucs","seed"))),r,e
         test.click(smoke,[kind,model,voice,consent],[verdict,output,video,image,audio,result,evidence],api_visibility="private",concurrency_limit=1,trigger_mode="once")
-        gr.HTML('<div class="studio-step"><h3>3 · Consolider la recette</h3><p>Dans Recette générale, associez le rapport et l’échantillon. Une preuve cohérente ne vaut pas homologation artistique.</p></div>')
+        import qualification_externe as ext
+        with gr.Accordion("3 · Qualifier les moteurs asynchrones locaux",open=False):
+            gr.Markdown("Sélectionnez uniquement un profil local approuvé. Aucune API payante, aucun média personnel. La soumission est effectuée une seule fois ; la collecte ne relance pas.")
+            engine=gr.Radio([("ACE Music","ace"),("ACE-Step","ace_step"),("Wan-Dancer","wan"),("InfiniteTalk","infinite")],value="ace",label="Moteur")
+            profile=gr.Dropdown([],label="Profil local dédié")
+            refresh_profiles=gr.Button("Actualiser les profils")
+            refresh_profiles.click(lambda k:gr.update(choices=ext.profiles(k),value=None),engine,profile,api_visibility="private")
+            engine.change(lambda k:gr.update(choices=ext.profiles(k),value=None),engine,profile,api_visibility="private")
+            agree=gr.Checkbox(False,label="J'autorise un essai unique sur le moteur local configuré.")
+            job=gr.Dropdown(ext.jobs(),label="Tâche de qualification")
+            state=gr.JSON(label="État de la qualification")
+            report2=gr.File(label="Rapport",interactive=False)
+            media=gr.File(label="Production à examiner",interactive=False)
+            def launch(k,p,ok):
+                r,path=ext.launch(k,p,ok)
+                return gr.update(choices=ext.jobs(),value=r["id"]),r,path
+            def collect(k,ok):
+                r,f,path=ext.collect(k,ok)
+                return r,path,f
+            gr.Button("Soumettre une fois",variant="primary").click(launch,[engine,profile,agree],[job,state,report2],api_visibility="private",concurrency_limit=1,trigger_mode="once")
+            gr.Button("Actualiser les tâches").click(lambda:gr.update(choices=ext.jobs()),outputs=job,api_visibility="private")
+            gr.Button("Collecter la sortie sans relancer").click(collect,[job,agree],[state,report2,media],api_visibility="private",concurrency_limit=1)
+        gr.HTML('<div class="studio-step"><h3>4 · Consolider la recette</h3><p>Dans Recette générale, associez le rapport et l’échantillon. Une preuve cohérente ne vaut pas homologation artistique.</p></div>')

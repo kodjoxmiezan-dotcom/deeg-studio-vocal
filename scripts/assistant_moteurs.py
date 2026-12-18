@@ -27,12 +27,14 @@ ENGINES={
  "ace":("ACE Music","https://github.com/ACE-Music/ACE-Music-V1-Flash","Installer la version compatible avec le connecteur /api/identity et /api/sessions, puis démarrer sur 127.0.0.1:23765."),
  "chatterbox":("Chatterbox","https://github.com/resemble-ai/chatterbox","Utiliser requirements-clonage.txt et préparer les poids Multilingual V3 ; importer les références autorisées."),
  "sd":("SD-Turbo","https://huggingface.co/stabilityai/sd-turbo","Installer requirements-images.txt et placer les poids compatibles dans .modeles/sd-turbo ; vérifier la licence d'usage."),
- "seed":("Seed-VC et Demucs","https://github.com/Plachtaa/seed-vc","Installer Seed-VC dans son propre environnement ; configurer les quatre chemins EBOULE_SEEDVC_* et les poids Demucs locaux."),
+ "demucs":("HTDemucs","https://github.com/facebookresearch/demucs","Installer Demucs 4.0.1 avec PyTorch compatible et les poids locaux HTDemucs + htdemucs.yaml."),
+ "ace_step":("ACE-Step via ComfyUI","https://github.com/ace-step/ACE-Step","Installer un graphe audio local approuvé et ses poids ; aucun endpoint payant."),
+ "seed":("Seed-VC","https://github.com/Plachtaa/seed-vc","Installer Seed-VC dans son propre environnement ; configurer les quatre chemins EBOULE_SEEDVC_* et les poids Demucs locaux."),
  "piper":("Piper","https://github.com/OHF-Voice/piper1-gpl","Installer Piper et les deux fichiers de la voix synthétique de test dans .modeles/piper ; aucune référence personnelle."),
  "whisper":("Faster-Whisper","https://github.com/SYSTRAN/faster-whisper","Installer le moteur et les fichiers complets d'un modèle local de transcription."),
  "wan":("Wan-Dancer","https://github.com/Wan-Video/Wan-Dancer","Installer le moteur et le workflow ComfyUI compatible ; commencer par un essai de 5 secondes."),
  "infinite":("InfiniteTalk","https://github.com/MeiGen-AI/InfiniteTalk","Installer les poids et un profil vidéo audio+image compatible."),
- "mondo":("Mondo Music Video","https://github.com/hodgemann/mondo-music-video","Installation séparée ; sélectionner exclusivement les backends locaux. Le connecteur de production reste à développer.")
+ "mondo":("Mondo Music Video","https://github.com/hodgemann/mondo-music-video","Connecteur de statut local GET ; sélectionner les backends locaux et valider la production dans Mondo.")
 }
 
 def root():return c.OUT.parent/"diagnostics-moteurs"
@@ -67,6 +69,14 @@ def probe(name):
         details={"bibliotheques":{x:present(x) for x in ("torch","torchaudio","chatterbox")},"references_importees":len(casting.choices())};ready=all(details["bibliotheques"].values()) and details["references_importees"]>0
     elif name=="sd":
         details={"bibliotheques":{x:present(x) for x in ("torch","diffusers","transformers","safetensors")},"manifeste_modele":(c.MODEL/"model_index.json").is_file()};ready=all(details["bibliotheques"].values()) and details["manifeste_modele"]
+    elif name=="demucs":
+        import retouches_locales as ret
+        folder=ret.MODELS()/"demucs"
+        details={"bibliotheque":present("demucs"),"manifeste":(folder/"htdemucs.yaml").is_file(),"poids":bool(list(folder.glob("*.th")))}
+        ready=all(details.values())
+    elif name=="ace_step":
+        import qualification_externe as q
+        details={"profils_audio":q.profiles("ace_step")};ready=bool(details["profils_audio"])
     elif name=="seed":
         ready=seed.preflight();details={"prerequis_verifies":bool(ready)}
     elif name=="piper":
@@ -82,14 +92,15 @@ def probe(name):
     elif name=="infinite":
         details={"profils_audio_image":[x for x in cinema.profiles() if x not in dance.profiles()]};ready=bool(details["profils_audio_image"])
     else:
-        details={"cli_detectee":bool(shutil.which("mondo-music-video-agent")),"connecteur":False};ready=False
+        import mondo_local
+        details=mondo_local.status(True);ready=True
     return ready,details
 
 def inspect(name,network):
     title,url,instructions=ENGINES[name]
     item={"id":name,"moteur":title,"source":url,"installation":instructions,
           "etat":"non_confirme","inference_testee":False}
-    if name in ("ollama","comfy","ace") and not network:
+    if name in ("ollama","comfy","ace","mondo") and not network:
         item["detail"]="Sonde locale non autorisée.";return item
     try:
         ready,details=probe(name)
@@ -149,6 +160,12 @@ def smoke(kind,model="",voice="",consent=False):
             audio,details=q.piper_speak(q.PHRASE,True)
             if kind=="piper":target=audio;result["details"]=details
             else:target,result["details"]=q.whisper_sample(audio,model or "tiny",True)
+        elif kind=="demucs":
+            import qualification_moteurs_cpu as q
+            r,_,files=q.demucs();target=files[0];result["details"]=r["details"]
+        elif kind=="seed":
+            import qualification_externe as q
+            r,target=q.seed_sample(True);result["details"]=r["details"]
         elif kind=="chatterbox":
             import qualification_voix as q
             if voice not in dict((key,label) for label,key in casting.choices()):

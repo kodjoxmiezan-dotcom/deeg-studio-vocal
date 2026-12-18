@@ -2,7 +2,7 @@ name: Compilation des clients pilotes
 on:
   push:
     branches: [studio-hybrid-installables, studio-hybrid-studio-integral, studio-release-multiplateforme-20261218, studio-qualification-integrale-20261218]
-    paths: ['clients/**', '.github/workflows/build-clients.yml']
+    paths: ['clients/**', 'scripts/**', 'requirements-*.txt', '.github/workflows/build-clients.yml']
   workflow_dispatch:
 permissions:
   contents: read

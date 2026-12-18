@@ -16,8 +16,10 @@ def test_inventory(tmp_path,monkeypatch):
         if port==8188:return {"system":{},"devices":[]}
         return {"service":"acemusic"} if route=="/api/identity" else {"readiness":"ready"}
     monkeypatch.setattr(a,"get_json",get)
+    import mondo_local
+    monkeypatch.setattr(mondo_local,"status",lambda consent:{"inference_testee":False})
     report,path=a.report(False)
-    assert len(report["moteurs"])==11 and not calls
+    assert len(report["moteurs"])==13 and not calls
     assert all(not x["inference_testee"] for x in report["moteurs"])
     assert Path(path).is_file()
     report,_=a.report(True)

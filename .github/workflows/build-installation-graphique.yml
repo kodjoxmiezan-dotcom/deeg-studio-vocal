@@ -2,7 +2,7 @@ name: Installation graphique Windows pilote
 on:
   push:
     branches: [studio-hybrid-installation-integrale, studio-release-multiplateforme-20261218, studio-qualification-integrale-20261218]
-    paths: ['clients/installateur/**','scripts/protection_studio.py','.github/workflows/build-installation-graphique.yml']
+    paths: ['clients/installateur/**','scripts/**','requirements-*.txt','.github/workflows/build-installation-graphique.yml']
   workflow_dispatch:
 permissions:
   contents: read

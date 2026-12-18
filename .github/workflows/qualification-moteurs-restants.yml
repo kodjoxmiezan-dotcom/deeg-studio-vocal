@@ -59,7 +59,7 @@ jobs:
         run: |
           mkdir -p .modeles/demucs
           curl -fL --retry 2 --max-time 180 -o .modeles/demucs/955717e8-8726e21a.th https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th
-          sha256sum .modeles/demucs/955717e8-8726e21a.th | grep '^8726e21a'
+          echo '8726e21a993978c7ba086d3872e7608d7d5bfca646ca4aca459ffda844faa8b4  .modeles/demucs/955717e8-8726e21a.th' | sha256sum -c -
           printf "models: ['955717e8']\n" > .modeles/demucs/htdemucs.yaml
       - run: python scripts/qualification_moteurs_cpu.py demucs
       - uses: actions/upload-artifact@v4
@@ -153,12 +153,19 @@ jobs:
         run: |
           git clone --depth 1 --branch v0.3.50 https://github.com/Comfy-Org/ComfyUI.git "$RUNNER_TEMP/ComfyUI"
           test "$(git -C "$RUNNER_TEMP/ComfyUI" rev-parse HEAD)" = d5c1954d5cd4a789bbf84d2b75a955a5a3f93de8
-          pip install -r "$RUNNER_TEMP/ComfyUI/requirements.txt" numpy Pillow
+          pip install -r "$RUNNER_TEMP/ComfyUI/requirements.txt" "transformers==4.53.3" numpy Pillow
       - name: Vérifier le vrai protocole local sans le confondre avec une inférence IA
         run: |
-          python "$RUNNER_TEMP/ComfyUI/main.py" --cpu --listen 127.0.0.1 --port 8188 --disable-all-custom-nodes > "$RUNNER_TEMP/comfy.log" 2>&1 &
-          trap 'kill $! 2>/dev/null || true' EXIT
-          for i in $(seq 1 90); do curl -fsS http://127.0.0.1:8188/system_stats >/dev/null && break; sleep 1; done
+          python "$RUNNER_TEMP/ComfyUI/main.py" --cpu --listen 127.0.0.1 --port 8188 --disable-all-custom-nodes --disable-api-nodes > "$RUNNER_TEMP/comfy.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; tail -n 100 "$RUNNER_TEMP/comfy.log"' EXIT
+          ready=0
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:8188/system_stats >/dev/null 2>&1; then ready=1; break; fi
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          test "$ready" = 1
           python scripts/qualification_moteurs_cpu.py comfy
       - uses: actions/upload-artifact@v4
         if: always()
@@ -167,5 +174,48 @@ jobs:
           path: |
             sorties-video-local/preuves-comfy/*.json
             sorties-video-local/comfy-image/*.png
+          if-no-files-found: warn
+          retention-days: 7
+  mondo-statut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install 'torch==2.6.0' --index-url https://download.pytorch.org/whl/cpu
+      - name: Installer Mondo à révision fixe, sans modèles ni fournisseur commercial
+        run: |
+          pip install 'git+https://github.com/hodgemann/mondo-music-video.git@936e5a0da04205f8736eb259719f8a056da212d5'
+      - name: Vérifier uniquement le serveur réel en lecture seule
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: |
+          python -c 'import uvicorn, os; from pathlib import Path; from webapp.mondo_web import create_app; uvicorn.run(create_app(Path(os.environ["RUNNER_TEMP"])/"mondo-neuf"),host="127.0.0.1",port=8091)' > "$RUNNER_TEMP/mondo.log" 2>&1 &
+          pid=$!
+          trap 'kill "$pid" 2>/dev/null || true; tail -n 80 "$RUNNER_TEMP/mondo.log"' EXIT
+          ready=0
+          for i in $(seq 1 90); do
+            if curl -fsS http://127.0.0.1:8091/api/status >/dev/null 2>&1; then ready=1; break; fi
+            kill -0 "$pid" 2>/dev/null || break
+            sleep 1
+          done
+          test "$ready" = 1
+          PYTHONPATH=scripts python - <<'PY'
+          import json, mondo_local
+          from pathlib import Path
+          r=mondo_local.status(True)
+          assert r["runtime_detecte"] and not r["inference_testee"] and not r["production_automatique"]
+          p=Path("sorties-video-local/preuves-mondo/statut.json");p.parent.mkdir(parents=True,exist_ok=True)
+          p.write_text(json.dumps(r,ensure_ascii=False,indent=2),encoding="utf8")
+          print(json.dumps(r,ensure_ascii=False,indent=2))
+          PY
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-mondo-statut
+          path: sorties-video-local/preuves-mondo/*.json
           if-no-files-found: warn
           retention-days: 7

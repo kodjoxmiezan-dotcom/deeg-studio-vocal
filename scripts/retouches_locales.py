@@ -91,12 +91,14 @@ def separate(path):
         montage.run(["ffmpeg","-nostdin","-v","error","-protocol_whitelist","file,pipe",
                      "-i",str(path.resolve()),"-map","0:a:0","-t","600","-ar","44100","-ac","2",str(inp)])
         out=Path(tmp)/"stems"
-        subprocess.run([sys.executable,"-m","demucs","--repo",str(repo),"-n","htdemucs",
-                        "--device","cpu","--two-stems","vocals","-o",str(out),str(inp)],
+        # Use the official model API in an isolated subprocess, but deterministic
+        # PCM I/O rather than torchaudio's optional save backends.
+        script=Path(__file__).with_name("demucs_worker.py")
+        subprocess.run([sys.executable,str(script),str(repo),str(inp),str(out)],
                        check=True,capture_output=True,timeout=1800)
         files=[]
         for name in ("vocals","no_vocals"):
-            src=out/"htdemucs"/"source"/(name+".wav")
+            src=out/(name+".wav")
             if not src.is_file():
                 raise ValueError("Piste Demucs absente.")
             target=c.destination("separation-"+name,"wav")

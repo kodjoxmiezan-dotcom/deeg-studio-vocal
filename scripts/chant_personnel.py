@@ -33,6 +33,15 @@ def convert(source,expected_digest,steps=25):
     ref=v.preferred()
     if pm.digest(ref)!=expected_digest:
         raise ValueError("La référence préférentielle a changé ; créez une nouvelle mission.")
+    return convert_reference(source,ref,expected_digest,steps,True)
+
+
+def convert_reference(source,ref,expected_digest,steps=25,consent=False):
+    """Explicit local reference; used for synthetic qualification as well as production."""
+    if consent is not True:raise ValueError("Autorisation locale requise.")
+    source,ref=Path(source).resolve(strict=True),Path(ref).resolve(strict=True)
+    if not source.is_file() or not ref.is_file() or pm.digest(ref)!=expected_digest:
+        raise ValueError("Référence ou source invalide.")
     repo,python,checkpoint,yaml=config()
     if steps not in (15,25,35):
         raise ValueError("Profil Seed-VC non reconnu.")

@@ -13,9 +13,15 @@ REQUIRED={
  "chatterbox":"Narration locale",
  "piper":"Voix synthétique Piper (CPU)",
  "whisper":"Transcription Faster-Whisper (CPU)",
+ "demucs":"Séparation HTDemucs",
+ "seed":"Conversion vocale Seed-VC",
+ "ace":"Composition ACE Music",
+ "ace_step":"Composition ACE-Step",
+ "wan":"Danse Wan-Dancer (profil déclaré)",
+ "infinite":"Dialogue InfiniteTalk (profil déclaré)",
 }
-PENDING=["Composition musicale","Conversion chantée avec référence personnelle",
-         "Danse neuronale sur musique","Synchronisation labiale","Continuité artistique et culturelle",
+PENDING=["Conversion chantée avec référence personnelle",
+         "Validation de la synchronisation et du rythme","Continuité artistique et culturelle",
          "Essai physique de pilotage mobile"]
 
 def inspect_artifact(kind,report_path,artifact):
