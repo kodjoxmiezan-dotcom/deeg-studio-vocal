@@ -25,7 +25,7 @@ jobs:
       - run: node --check scripts/previsualisation_montage.js
       - run: node --check scripts/mobile-sw.js
       - run: python -c "from pathlib import Path; print(Path('scripts/client_mobile.html').read_text(encoding='utf8').split('<script>')[1].split('</script>')[0])" | node --check
-      - run: pytest -q
+      - run: python -m pytest -q
       - run: |
           python - <<'PY'
           import sys
