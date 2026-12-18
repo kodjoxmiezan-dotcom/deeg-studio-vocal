@@ -237,6 +237,8 @@ def creer_interface():
                     panneau_creatif.installer(gr)
                     import panneau_heritage_voix
                     panneau_heritage_voix.installer(gr)
+                    import panneau_pocket_tts
+                    panneau_pocket_tts.installer(gr)
                     import panneau_dialogues
                     panneau_dialogues.installer(gr)
                     import panneau_cinema
@@ -318,3 +320,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
