@@ -9,7 +9,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"scripts"))
 import voix_eleves as v
 import casting_heritage as cast
 
-def pack(path, corrupt=False, unexpected=False):
+def pack(path, corrupt=False, unexpected=False, roles=None):
     wav=io.BytesIO()
     with wave.open(wav,"wb") as w:
         w.setparams((1,2,24000,0,"NONE",""))
@@ -23,6 +23,7 @@ def pack(path, corrupt=False, unexpected=False):
             profiles.append({"id":key,"nom":f"Voix test {i}","original_sha256":v.digest(original),
                 "wav_sha256":"0"*64 if corrupt and i==1 else v.digest(audio),
                 "autorisation":True,"categorie":"Fille"})
+            if roles is not None: profiles[-1]["personnage"]=roles[i]
             z.writestr(key+"/original.mp4",original);z.writestr(key+"/enregistrement.wav",audio)
         if unexpected:z.writestr("../unexpected",b"x")
         z.writestr("manifest.json",json.dumps({"schema":1,"profiles":profiles,"casting":{"titre":"Test","roles":{"Élève A":[{"id":"VOIX_001","scene":"Accueil","texte":"Bonjour."}],"Élève B":[]}}}))
@@ -79,3 +80,45 @@ def test_segment_and_casting(tmp_path,monkeypatch):
     v.authorize(k,"test consent",True);assert Path(v.export_segment(k,sid)).exists()
     v.assign(k,"Élève B");assert not v.segment(k,sid)["replique"]
     v.import_pack(p);assert v.read(k)[0]["personnage"]=="Élève B"
+
+def test_import_explicit_roles(tmp_path, monkeypatch):
+    monkeypatch.setattr(v.voix_privee.c,"OUT",tmp_path/"out")
+    p=tmp_path/"pack.zip"; k,k2=pack(p,roles=["Élève A","Élève B"])
+    v.import_pack(p)
+    assert [v.read(x)[0]["personnage"] for x in (k,k2)]==["Élève A","Élève B"]
+    assert v.refs(k)[0]["id"]=="VOIX_001"
+    assert not v.read(k)[0]["autorisation"]
+    v.import_pack(p)
+    assert v.read(k)[0]["personnage"]=="Élève A"
+
+def test_reimport_roles_preserves_local_edits(tmp_path, monkeypatch):
+    monkeypatch.setattr(v.voix_privee.c,"OUT",tmp_path/"out")
+    p=tmp_path/"pack.zip"; k,k2=pack(p)
+    v.import_pack(p)
+    v.rename(k,"Pseudonyme personnalisé","Garçon")
+    sid=v.segments(k)[0]["id"]
+    v.save_segment(k,sid,"Éclat de rire","Rire",0,.5,"","",False)
+    v.authorize(k,"autorisation test",True)
+    pack(p,roles=["Élève A","Élève B"])
+    v.import_pack(p)
+    r,_=v.read(k)
+    assert (r["nom"],r["categorie"],r["autorisation"],r["personnage"])==("Pseudonyme personnalisé","Garçon",True,"Élève A")
+    assert v.segment(k,sid)["titre"]=="Éclat de rire"
+    assert v.read(k2)[0]["personnage"]=="Élève B"
+
+@pytest.mark.parametrize("roles",[["Élève A","Élève A"],["Inconnu","Élève B"]])
+def test_invalid_roles_no_partial_import(tmp_path,monkeypatch,roles):
+    monkeypatch.setattr(v.voix_privee.c,"OUT",tmp_path/"out")
+    p=tmp_path/"pack.zip";pack(p,roles=roles)
+    with pytest.raises(ValueError): v.import_pack(p)
+    assert not v.catalogue()
+
+def test_reimport_conflicting_roles_preserves_assignments(tmp_path,monkeypatch):
+    monkeypatch.setattr(v.voix_privee.c,"OUT",tmp_path/"out")
+    p=tmp_path/"pack.zip"; k,k2=pack(p)
+    v.import_pack(p)
+    v.assign(k2,"Élève A")
+    pack(p,roles=["Élève A","Élève B"])
+    with pytest.raises(ValueError): v.import_pack(p)
+    assert v.read(k)[0]["personnage"]==v.UNASSIGNED
+    assert v.read(k2)[0]["personnage"]=="Élève A"

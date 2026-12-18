@@ -90,6 +90,7 @@ def import_pack(source):
                 raise ValueError("Manifeste invalide.")
             expected = {"manifest.json"}
             loaded = {}
+            assigned = set()
             for row in profiles:
                 key = row["id"]; folder(key)
                 if key in loaded: raise ValueError("Profil en double.")
@@ -100,20 +101,48 @@ def import_pack(source):
                 original, audio = z.read(original_name), z.read(wav_name)
                 if not original or digest(original)!=row["original_sha256"] or digest(audio)!=row["wav_sha256"] or key!="VE-"+digest(original)[:16]:
                     raise ValueError("Empreinte non conforme.")
-                loaded[key] = (nom.strip(), original, audio, metrics(audio))
+                role = row.get("personnage", UNASSIGNED)
+                if role != UNASSIGNED:
+                    if not isinstance(role, str) or role not in casting["roles"] or role in assigned:
+                        raise ValueError("Attribution de personnage invalide ou en double.")
+                    assigned.add(role)
+                loaded[key] = (nom.strip(), original, audio, metrics(audio), role)
             if set(z.namelist())!=expected: raise ValueError("Entrée ZIP inattendue.")
     except (BadZipFile, KeyError, TypeError, wave.Error) as exc:
         raise ValueError("Archive ou enregistrement invalide.") from exc
     root().mkdir(parents=True,exist_ok=True)
     # Validation intégrale avant écriture. Réimportation non destructive.
-    for key, (_,o,a,_) in loaded.items():
+    existing = {}
+    for key, (_,o,a,_,role) in loaded.items():
         if folder(key).exists():
             r,_ = read(key)
             if (r["original_sha256"],r["wav_sha256"]) != (digest(o),digest(a)):
                 raise ValueError("Le profil existant est différent.")
+            if role != UNASSIGNED:
+                old_cast = r.get("casting", {})
+                if old_cast.get("roles") and old_cast != casting:
+                    raise ValueError("Le référentiel de casting existant est différent.")
+                if r.get("personnage", UNASSIGNED) not in (UNASSIGNED, role):
+                    raise ValueError("Attribution locale différente : corrigez-la explicitement avant réimportation.")
+            existing[key] = r
+        if role != UNASSIGNED:
+            for other in catalogue():
+                if other["id"] == key: continue
+                rr,_ = read(other["id"])
+                if rr.get("casting", {}).get("titre") == casting["titre"] and rr.get("personnage") == role:
+                    raise ValueError("Ce personnage est déjà attribué à un autre profil.")
     count=0
-    for key,(nom,original,audio,stats) in loaded.items():
-        if folder(key).exists(): continue
+    updated=0
+    for key,(nom,original,audio,stats,role) in loaded.items():
+        if key in existing:
+            r = existing[key]
+            if role != UNASSIGNED and r.get("personnage", UNASSIGNED) == UNASSIGNED:
+                r["casting"] = casting
+                r["personnage"] = role
+                for segment in r.get("segments", []): segment["replique"] = ""
+                storage.write_json(folder(key)/"profil.json", r)
+                updated += 1
+            continue
         with tempfile.TemporaryDirectory(dir=root()) as tmp:
             staged=Path(tmp)/"profil"; staged.mkdir()
             (staged/"original.mp4").write_bytes(original)
@@ -121,11 +150,11 @@ def import_pack(source):
             storage.write_json(staged/"profil.json",{
                 "id":key,"nom":nom,"categorie":"Non renseigné","usage":"lecture_originale_seulement",
                 "original_sha256":digest(original),"wav_sha256":digest(audio),"mesures":stats,
-                "autorisation":False,"preuve_autorisation":"","personnage":UNASSIGNED,
+                "autorisation":False,"preuve_autorisation":"","personnage":role,
                 "casting":casting,"segments":suggest_segments(audio)})
             os.rename(staged,folder(key))
             count+=1
-    return f"{count} nouvel(aux) enregistrement(s), {len(loaded)-count} déjà présent(s). Aucun accès au clonage."
+    return f"{count} nouvel(aux) enregistrement(s), {len(loaded)-count} déjà présent(s), {updated} attribution(s) complétée(s). Aucun accès au clonage."
 
 def rename(key,name,category):
     if not isinstance(name,str) or not 1<=len(name.strip())<=80 or category not in CATEGORIES:

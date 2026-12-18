@@ -32,6 +32,12 @@ Render est un service de pilotage, et non un hébergement pour ces enregistremen
 Le pack peut apporter un référentiel de casting privé (titre, personnages,
 identifiants et textes des répliques). Écouter chaque voix, puis associer le
 personnage correspondant. L'affectation initiale n'est pas supposée.
+Si le manifeste contient le champ facultatif `personnage` avec une attribution
+explicite choisie par l'utilisateur, elle est importée directement. Un ancien
+profil non attribué peut ainsi être complété à la réimportation : ses
+découpages, son nom personnalisé et ses autorisations sont conservés.
+Une attribution en conflit ou un autre référentiel existant est refusé ;
+il faut résoudre le conflit manuellement. Aucun accord légal n'est importé.
 Les propositions découpent l'enregistrement sur les pauses mesurées ; elles
 ne constituent ni une transcription ni une détection des rires. Les intitulés
 et bornes peuvent être modifiés, et de nouvelles séquences créées. Les types
