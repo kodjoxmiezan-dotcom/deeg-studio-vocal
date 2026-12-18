@@ -11,6 +11,8 @@ REQUIRED={
  "ollama":"Scénario local",
  "sd":"Image locale",
  "chatterbox":"Narration locale",
+ "piper":"Voix synthétique Piper (CPU)",
+ "whisper":"Transcription Faster-Whisper (CPU)",
 }
 PENDING=["Composition musicale","Conversion chantée avec référence personnelle",
          "Danse neuronale sur musique","Synchronisation labiale","Continuité artistique et culturelle",

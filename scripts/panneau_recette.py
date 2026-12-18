@@ -19,5 +19,5 @@ def installer(gr):
             names={"preuve_fichier_coherente":"Fichier et rapport concordants","non_confirme":"Non confirmé","a_realiser":"À réaliser"}
             rows=[[x["test"],names.get(x["etat"],x["etat"])] for x in r["preuves"]]
             rows.extend([x,"À qualifier sur le poste"] for x in r["autres_essais_a_qualifier"])
-            return f"**{r['preuves_coherentes']}/4 preuves concordantes.** Recette générale non homologuée.",rows,r,p
+            return f"**{r['preuves_coherentes']}/{len(recipe.REQUIRED)} preuves concordantes.** Recette générale non homologuée.",rows,r,p
         gr.Button("Vérifier les preuves",variant="primary").click(evaluate,[consent,*fields],[summary,table,result,file],api_visibility="private",concurrency_limit=1)

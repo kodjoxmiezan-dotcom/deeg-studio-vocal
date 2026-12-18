@@ -9,6 +9,7 @@ import json
 import os
 import re
 import socket
+import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -59,6 +60,27 @@ def relay(base, secret, route, method, data):
         "Authorization":"Bearer "+secret,"Accept-Encoding":"identity",
         "Content-Type":"application/json"})
     return build_opener(ProxyHandler({}),NoRedirect()).open(request,timeout=30)
+
+class BoundedServer(ThreadingHTTPServer):
+    # Limit simultaneous sockets, including long video transfers. Overload
+    # closes the connection; no unbounded threads or retry loops.
+    def __init__(self,*args,**kwargs):
+        self.slots=threading.BoundedSemaphore(8)
+        super().__init__(*args,**kwargs)
+    def process_request(self,request,client_address):
+        if not self.slots.acquire(blocking=False):
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request,client_address)
+        except BaseException:
+            self.slots.release()
+            raise
+    def process_request_thread(self,request,client_address):
+        try:
+            super().process_request_thread(request,client_address)
+        finally:
+            self.slots.release()
 
 def server(host,port,secret,base="",upstream_secret="",transport=relay):
     if not TOKEN.fullmatch(secret):
@@ -183,7 +205,7 @@ def server(host,port,secret,base="",upstream_secret="",transport=relay):
                             remaining-=len(block)
                     except OSError:
                         pass
-    return ThreadingHTTPServer((host,port),Handler)
+    return BoundedServer((host,port),Handler)
 
 if __name__=="__main__":
     srv=server("0.0.0.0",int(os.getenv("PORT","10000")),

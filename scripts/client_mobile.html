@@ -34,6 +34,8 @@ const $=id=>document.getElementById(id);
 function clear(){epoch++;for(const u of urls)URL.revokeObjectURL(u);urls=[];$("list").replaceChildren();}
 async function request(path,options={}){
  const res=await fetch(path,{...options,cache:"no-store",headers:{Authorization:"Bearer "+token,...(options.headers||{})}});
+ if(res.status===503)throw Error("Service disponible mais studio privé non raccordé ou temporairement indisponible. Ne relancez pas une mission sans vérifier son suivi.");
+ if(res.status===502)throw Error("Le studio privé ne répond pas correctement. Vérifiez le suivi avant toute relance.");
  if(!res.ok)throw Error("Accès ou opération non confirmé ("+res.status+").");
  return res;
 }
