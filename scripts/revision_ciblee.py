@@ -57,7 +57,7 @@ def replace(base,replacement,start,end,consent):
                 vf=(f"fps=25,trim=start_frame={first}:end_frame={first+count},setpts=PTS-STARTPTS,"
                     f"scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1")
                 m.run(["ffmpeg","-nostdin","-v","error","-i",str(source),"-map","0:v:0","-an",
-                       "-vf",vf,"-frames:v",str(count),"-c:v","libx264","-preset","veryfast","-crf","18",
+                       "-vf",vf,"-frames:v",str(count),"-r","25","-fps_mode","cfr","-c:v","libx264","-preset","veryfast","-crf","18",
                        "-pix_fmt","yuv420p",str(folder/name)])
                 if abs(cinema.probe(folder/name,"video")-count/25)>.02:raise ValueError("Plan insuffisant.")
                 parts.append("file "+name)

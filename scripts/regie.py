@@ -144,7 +144,7 @@ def graph(plan, size, extra, folder, prepare, gain):
             if s["move"] == "still":
                 chain += f",loop=loop={n-1}:size=1:start=0"
         chain += movement(s["move"],n,w,h,s["clip"])
-        filters.append(chain + f",setsar=1,format=yuv444p,fps={FPS},settb=1/{FPS},setpts=N[v{i}]")
+        filters.append(chain + f",setsar=1,format=yuv444p,settb=1/{FPS},setpts=N,fps={FPS}[v{i}]")
         audio = (f"[{i}:a:0]aresample=48000,aformat=channel_layouts=stereo,volume={gain/100},apad"
                  if s["sound"] and gain else "anullsrc=r=48000:cl=stereo")
         filters.append(audio+f",atrim=end_sample={n*1920},asetpts=N/SR/TB[s{i}]")
@@ -156,7 +156,7 @@ def graph(plan, size, extra, folder, prepare, gain):
         if overlap:
             vf = f"xfade=transition={TRANS[prev['effect']]}:duration={overlap/FPS}:offset={(pos-overlap)/FPS}"
             af = f"acrossfade=ns={overlap*1920}"
-        filters.extend([f"[{v}][v{i}]{vf},settb=1/{FPS},setpts=N[x{i}]",
+        filters.extend([f"[{v}][v{i}]{vf},settb=1/{FPS},setpts=N,fps={FPS}[x{i}]",
                         f"[{a}][s{i}]{af}[y{i}]"])
         v,a = f"x{i}",f"y{i}"
         pos += plan[i]["length"]-overlap

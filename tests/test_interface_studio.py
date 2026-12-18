@@ -69,7 +69,16 @@ def test_application_ecoute_locale_uniquement():
     texte = SOURCE.read_text(encoding="utf-8")
     assert 'server_name="127.0.0.1"' in texte
     assert "share=False" in texte
-    assert "allowed_paths=[str(OUTPUT.resolve())]" in texte
+    import ast
+    tree = ast.parse(texte)
+    launch = next(n for n in ast.walk(tree) if isinstance(n, ast.Call)
+                  and isinstance(n.func, ast.Attribute) and n.func.attr == "launch")
+    allowed = next(k.value for k in launch.keywords if k.arg == "allowed_paths")
+    assert isinstance(allowed, ast.List)
+    assert [ast.unparse(e) for e in allowed.elts] == [
+        "str(OUTPUT.resolve())", "str(projets_montage.assets().resolve())",
+        "str(exchanges.resolve())"]
+
 
 
 def test_previsualisation_reference(tmp_path, monkeypatch):

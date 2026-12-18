@@ -1,7 +1,7 @@
 name: Compilation des clients pilotes
 on:
   push:
-    branches: [studio-hybrid-installables, studio-hybrid-studio-integral]
+    branches: [studio-hybrid-installables, studio-hybrid-studio-integral, studio-release-multiplateforme-20261218]
     paths: ['clients/**', '.github/workflows/build-clients.yml']
   workflow_dispatch:
 permissions:
@@ -90,7 +90,8 @@ jobs:
           cp -R dist/EbouleStudio.app package/
           ln -s /Applications package/Applications
           hdiutil create -volname "Eboule Studio" -srcfolder package -format UDZO out/EBOULE_STUDIO_CLIENT_MAC.dmg
-          shasum -a 256 out/*.dmg > out/SHA256.txt
+          ditto -c -k --sequesterRsrc --keepParent dist/EbouleStudio.app out/EBOULE_STUDIO_CLIENT_MAC_APP.zip
+          shasum -a 256 out/*.dmg out/*.zip > out/SHA256.txt
       - uses: actions/upload-artifact@v4
         with:
           name: EBOULE-STUDIO-MAC-${{ matrix.runner }}
@@ -114,5 +115,25 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: EBOULE-STUDIO-LINUX-PILOTE
+          path: out/
+          if-no-files-found: error
+  web-pwa:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m pip install -r requirements-interface.txt -r requirements-multipiste.txt pytest
+      - run: python -m pytest -q tests/test_installables.py tests/test_mobile_runtime.py tests/test_fp_prive.py tests/test_navigation_studio.py
+      - run: |
+          python clients/installateur/pack_payload.py --graphique
+          mkdir -p out
+          cp clients/installateur/studio-payload.zip out/EBOULE_STUDIO_WEB_PWA_SOURCE.zip
+          sha256sum out/*.zip > out/SHA256.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EBOULE-STUDIO-WEB-PWA-SOURCE
           path: out/
           if-no-files-found: error
