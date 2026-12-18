@@ -80,7 +80,16 @@ def main() -> None:
     else:
         device = "cpu"
     print(f"Chatterbox V3 — dispositif: {device} ; langue: français", flush=True)
-    model = ChatterboxMultilingualTTS.from_pretrained(device=device, t3_model="v3")
+    explicit = os.getenv("EBOULE_CHATTERBOX_MODEL_DIR")
+    local = Path(explicit).resolve() if explicit else ROOT / ".modeles" / "chatterbox"
+    if explicit or local.exists():
+        required = ("ve.pt", "t3_mtl23ls_v3.safetensors", "s3gen.pt",
+                    "grapheme_mtl_merged_expanded_v1.json", "conds.pt", "Cangjie5_TC.json")
+        if not all((local / f).is_file() for f in required):
+            raise ValueError("Dossier local Chatterbox V3 incomplet.")
+        model = ChatterboxMultilingualTTS.from_local(local, device, t3_model="v3")
+    else:
+        model = ChatterboxMultilingualTTS.from_pretrained(device=device, t3_model="v3")
     model.prepare_conditionals(str(chemin), exaggeration=0.32)
 
     portions = passages(texte)

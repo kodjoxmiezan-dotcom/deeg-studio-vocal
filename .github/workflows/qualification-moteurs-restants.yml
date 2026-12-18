@@ -1,0 +1,171 @@
+name: Qualification réelle des moteurs restants
+on:
+  push:
+    branches: [studio-qualification-integrale-20261218]
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  HF_HUB_DISABLE_TELEMETRY: '1'
+  HF_HUB_DISABLE_IMPLICIT_TOKEN: '1'
+  OMP_NUM_THREADS: '2'
+  MKL_NUM_THREADS: '2'
+jobs:
+  ollama:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install numpy Pillow
+      - name: Installer le serveur Ollama officiel vérifié
+        run: |
+          curl -fL --retry 2 --max-time 300 -o "$RUNNER_TEMP/ollama.tgz" https://github.com/ollama/ollama/releases/download/v0.9.6/ollama-linux-amd64.tgz
+          echo "e6cf44273391ad14835e556627a77f0e80bd18f3cdddca38ef5be215710e1871  $RUNNER_TEMP/ollama.tgz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/ollama"
+          tar xzf "$RUNNER_TEMP/ollama.tgz" -C "$RUNNER_TEMP/ollama"
+          rm "$RUNNER_TEMP/ollama.tgz"
+          echo "$RUNNER_TEMP/ollama/bin" >> "$GITHUB_PATH"
+      - name: Télécharger le modèle public Qwen et tester le scénario avec l'adaptateur réel
+        run: |
+          OLLAMA_HOST=127.0.0.1:11434 OLLAMA_NO_CLOUD=1 ollama serve > "$RUNNER_TEMP/ollama.log" 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do curl -fsS http://127.0.0.1:11434/api/tags >/dev/null && break; sleep 1; done
+          ollama pull qwen2.5:1.5b-instruct
+          python scripts/qualification_moteurs_cpu.py ollama
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-ollama
+          path: |
+            sorties-video-local/qualification-ollama/*.json
+            sorties-video-local/preuves-ollama/*.json
+          if-no-files-found: warn
+          retention-days: 7
+  demucs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch==2.5.1 torchaudio==2.5.1 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install 'demucs==4.0.1' 'numpy<2' Pillow
+      - run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Poids publics officiels et manifeste local HTDemucs
+        run: |
+          mkdir -p .modeles/demucs
+          curl -fL --retry 2 --max-time 180 -o .modeles/demucs/955717e8-8726e21a.th https://dl.fbaipublicfiles.com/demucs/hybrid_transformer/955717e8-8726e21a.th
+          sha256sum .modeles/demucs/955717e8-8726e21a.th | grep '^8726e21a'
+          printf "models: ['955717e8']\n" > .modeles/demucs/htdemucs.yaml
+      - run: python scripts/qualification_moteurs_cpu.py demucs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-demucs
+          path: |
+            sorties-video-local/preuves-demucs/*.json
+            sorties-video-local/separation-*/*.wav
+          if-no-files-found: warn
+          retention-days: 7
+  sd-turbo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements-images.txt numpy Pillow
+      - name: Préparer le modèle public SD-Turbo à révision verrouillée
+        run: |
+          python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download("stabilityai/sd-turbo",revision="b261bac6fd2cf515557d5d0707481eafa0485ec2",local_dir=".modeles/sd-turbo",
+              allow_patterns=["model_index.json","LICENSE.md","scheduler/*","tokenizer/*","text_encoder/*.json","text_encoder/*.fp16.safetensors","unet/*.json","unet/*.fp16.safetensors","vae/*.json","vae/*.fp16.safetensors"], token=False)
+          PY
+      - name: Inférence CPU avec le vrai moteur SD-Turbo
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python scripts/qualification_moteurs_cpu.py sd
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-sd-turbo
+          path: |
+            sorties-video-local/preuves-sd/*.json
+            sorties-video-local/images/*.png
+          if-no-files-found: warn
+          retention-days: 7
+  chatterbox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch==2.6.0 torchaudio==2.6.0 torchvision==0.21.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements-clonage.txt 'piper-tts==1.3.0' Pillow requests
+      - run: command -v ffmpeg && command -v ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Modèles publics Chatterbox V3 et Piper, aucun enregistrement personnel
+        run: |
+          PYTHONPATH=scripts python - <<'PY'
+          from pathlib import Path
+          from huggingface_hub import snapshot_download, hf_hub_download
+          import shutil
+          import qualification_neurale as q
+          snapshot_download("ResembleAI/chatterbox",revision="5bb1f6ee58e50c3b8d408bc82a6d3740c2db6e18",local_dir=".modeles/chatterbox",
+              allow_patterns=["ve.pt","t3_mtl23ls_v3.safetensors","s3gen.pt","grapheme_mtl_merged_expanded_v1.json","conds.pt","Cangjie5_TC.json"],token=False)
+          dest=Path(".modeles/piper"); dest.mkdir(parents=True,exist_ok=True)
+          for name in (q.VOICE+".onnx",q.VOICE+".onnx.json"):
+              shutil.copyfile(hf_hub_download("rhasspy/piper-voices","fr/fr_FR/tom/medium/"+name,revision=q.PIPER_REV,token=False),dest/name)
+          PY
+      - name: Inférence locale sur référence synthétique
+        env:
+          HF_HUB_OFFLINE: '1'
+          TRANSFORMERS_OFFLINE: '1'
+        run: python scripts/qualification_moteurs_cpu.py chatterbox
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-chatterbox
+          path: |
+            sorties-video-local/preuves-chatterbox/*.json
+            sorties-video-local/voix-heritage/*.wav
+          if-no-files-found: warn
+          retention-days: 7
+  comfy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch==2.6.0 torchvision==0.21.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+      - name: Serveur ComfyUI officiel sans extension ni modèle téléchargé
+        run: |
+          git clone --depth 1 --branch v0.3.50 https://github.com/Comfy-Org/ComfyUI.git "$RUNNER_TEMP/ComfyUI"
+          test "$(git -C "$RUNNER_TEMP/ComfyUI" rev-parse HEAD)" = d5c1954d5cd4a789bbf84d2b75a955a5a3f93de8
+          pip install -r "$RUNNER_TEMP/ComfyUI/requirements.txt" numpy Pillow
+      - name: Vérifier le vrai protocole local sans le confondre avec une inférence IA
+        run: |
+          python "$RUNNER_TEMP/ComfyUI/main.py" --cpu --listen 127.0.0.1 --port 8188 --disable-all-custom-nodes > "$RUNNER_TEMP/comfy.log" 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 90); do curl -fsS http://127.0.0.1:8188/system_stats >/dev/null && break; sleep 1; done
+          python scripts/qualification_moteurs_cpu.py comfy
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qualification-comfy-protocole
+          path: |
+            sorties-video-local/preuves-comfy/*.json
+            sorties-video-local/comfy-image/*.png
+          if-no-files-found: warn
+          retention-days: 7

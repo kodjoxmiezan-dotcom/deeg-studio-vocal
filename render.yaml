@@ -5,7 +5,7 @@ services:
     runtime: python
     plan: free
     region: frankfurt
-    branch: studio-moteurs-hebergement-20261218
+    branch: studio-qualification-integrale-20261218
     autoDeployTrigger: "off"
     buildCommand: pip install -r requirements-hebergement.txt
     startCommand: python scripts/hosted_mobile.py
