@@ -1,0 +1,13 @@
+test_correction (test_muse_studio.TestMission.test_correction) ... ok
+test_doc_and_audio (test_muse_studio.TestMission.test_doc_and_audio) ... ok
+test_false_success (test_muse_studio.TestMission.test_false_success) ... ok
+test_no_consent (test_muse_studio.TestMission.test_no_consent) ... ok
+test_preparation (test_muse_studio.TestMission.test_preparation) ... ok
+test_production_acceptance (test_muse_studio.TestMission.test_production_acceptance) ... ok
+test_sources (test_muse_studio.TestMission.test_sources) ... ok
+test_validation (test_muse_studio.TestMission.test_validation) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.015s
+
+OK
