@@ -1,142 +1,120 @@
-"""Interface graphique sans terminal pour les missions Muse et les ateliers historiques."""
+"""Éboulé Studio V11.2 — Interface de mission Muse.ai."""
 import tkinter as tk
-from tkinter import ttk, filedialog, messagebox
-import os, sys, threading, subprocess, webbrowser
+from tkinter import ttk,filedialog,messagebox
+import os,sys,subprocess,webbrowser
 from pathlib import Path
 from muse_studio import *
 
+def open_folder(p):
+    if os.name=="nt":os.startfile(p)
+    elif sys.platform=="darwin":subprocess.Popen(["open",str(p)])
+    else:subprocess.Popen(["xdg-open",str(p)])
+
 class Studio(tk.Tk):
     def __init__(self):
-        super().__init__(); self.title("ÉBOULÉ STUDIO V11 — Mes missions"); self.geometry("1050x795"); self.minsize(760,620)
-        self.p=None; self.sources=[]; self.busy=False
-        style=ttk.Style(self); style.theme_use("clam"); style.configure("TButton",padding=8); style.configure("TLabel",font=("Arial",11)); style.configure("Title.TLabel",font=("Arial",22,"bold"),foreground="#155e75")
-        main=ttk.Frame(self,padding=20); main.pack(fill="both",expand=True)
-        ttk.Label(main,text="ÉBOULÉ STUDIO",style="Title.TLabel").pack(anchor="w")
-        ttk.Label(main,text="Une mission, trois ateliers. Préparer, valider, produire.").pack(anchor="w",pady=(3,14))
-        services=ttk.LabelFrame(main,text="Services",padding=8); services.pack(fill="x")
-        for label,url in [("Ouvrir Muse.ai",MUSE),("Connecter Muse Code",CODE),("Aide Meta", "https://dev.meta.ai/docs/muse-code")]:
-            ttk.Button(services,text=label,command=lambda u=url:webbrowser.open(u)).pack(side="left",padx=3)
-        ttk.Button(services,text="Installer Muse Code",command=self.install_engine).pack(side="left",padx=3)
-        ttk.Button(services,text="Vérifier Muse Code",command=self.check).pack(side="left",padx=3)
-        ttk.Button(services,text="Authentifier localement",command=self.auth_local).pack(side="left",padx=3)
-        self.status=tk.StringVar(value="Muse Code : présence locale à vérifier. Muse.ai : session dans le navigateur.")
-        ttk.Label(main,textvariable=self.status,wraplength=930).pack(anchor="w",pady=8)
-        self.atelier=tk.StringVar(value=ATELIERS[0]); row=ttk.Frame(main); row.pack(fill="x")
-        for a in ATELIERS: ttk.Radiobutton(row,text=a,variable=self.atelier,value=a).pack(side="left",padx=9)
-        ttk.Label(main,text="Ma mission").pack(anchor="w",pady=(10,3))
-        self.text=tk.Text(main,height=5,wrap="word",font=("Arial",12)); self.text.pack(fill="x")
-        row=ttk.Frame(main); row.pack(fill="x",pady=6)
-        ttk.Button(row,text="Joindre des documents",command=self.attach).pack(side="left")
-        self.count=tk.StringVar(value="Aucun document"); ttk.Label(row,textvariable=self.count).pack(side="left",padx=8)
-        ttk.Button(row,text="Créer la mission",command=self.create_mission).pack(side="left",padx=5)
-        ttk.Button(row,text="Reprendre une mission",command=self.resume).pack(side="left")
-        self.where=tk.StringVar(value="Aucune mission sélectionnée"); ttk.Label(main,textvariable=self.where,wraplength=930).pack(anchor="w",pady=6)
-        self.agree=tk.BooleanVar(value=False); ttk.Checkbutton(main,text="J'autorise l'envoi des pièces à Muse Code et l'utilisation de son quota / de sa facturation configurée.",variable=self.agree).pack(anchor="w")
-        actions=ttk.Frame(main); actions.pack(fill="x",pady=8)
-        for label,fn in [("Préparer avec Muse Code",lambda:self.run("preparer")),("Copier pour Muse.ai",self.handoff),("Lire / importer les documents",lambda:self.open_dir("validation")),("Corriger",self.edit),("Valider les documents",self.approve)]:
-            ttk.Button(actions,text=label,command=fn).pack(side="left",padx=2)
-        actions=ttk.Frame(main); actions.pack(fill="x",pady=3)
-        for label,fn in [("Produire",lambda:self.run("produire")),("Voir / importer les résultats",lambda:self.open_dir("resultats")),("Valider le résultat final",self.accept),("Ouvrir les ateliers locaux avancés",self.legacy)]:
-            ttk.Button(actions,text=label,command=fn).pack(side="left",padx=2)
-        self.log=tk.Text(main,height=7,wrap="word",font=("Arial",10)); self.log.pack(fill="both",expand=True,pady=10); self.log.insert("end","Les outils historiques sont conservés. Les missions Muse.ai utilisent le navigateur ; Muse Code exécute les tâches depuis ce studio lorsque le moteur est installé et authentifié.\n")
-    def say(self,t): self.log.insert("end",str(t)+"\n"); self.log.see("end")
-    def check(self):
-        path=locate_muse(); self.status.set("Muse Code détecté : "+path if path else "Muse Code non détecté sur cet ordinateur. L'installation et l'authentification locales restent nécessaires.")
-    def auth_local(self):
+        super().__init__(); self.title("ÉBOULÉ STUDIO V11.2 — Muse.ai"); self.geometry("960x740"); self.minsize(760,650); self.p=None; self.sources=[]; self.shared=None; self.last_status=""
+        settings=ROOT.parent/"studio-settings.json"
         try:
-            exe=locate_muse()
-            if not exe:raise ValueError("Installez d’abord Muse Code.")
-            p=ROOT.parent/"Connexion Muse"; p.mkdir(parents=True,exist_ok=True)
-            if os.name=="nt":subprocess.Popen([exe],cwd=p,creationflags=getattr(subprocess,"CREATE_NEW_CONSOLE",0))
-            else:
-                terminal=shutil.which("x-terminal-emulator")
-                if not terminal:raise RuntimeError("Ouvrez l’aide officielle Meta pour l’authentification sur ce système.")
-                subprocess.Popen([terminal,"-e",exe],cwd=p)
-            self.say("Suivez les choix de connexion Meta dans la fenêtre ouverte. Fermez-la ensuite. Aucun mot de passe dans Éboulé Studio.")
-        except Exception as e:self.showerr(e)
-    def install_engine(self):
-        if self.busy:return
-        if not messagebox.askyesno("Installation","Télécharger et exécuter l’installateur officiel Meta en arrière-plan ?"):return
-        self.busy=True; self.say("Installation de Muse Code en cours.")
-        def worker():
-            try:msg=install_muse()
-            except Exception as e:msg="Installation non confirmée : "+str(e)
-            self.after(0,lambda:self.finish(msg))
-        threading.Thread(target=worker,daemon=True).start()
-    def attach(self):
-        self.sources=list(filedialog.askopenfilenames()); self.count.set(f"{len(self.sources)} document(s)")
+            x=json.loads(settings.read_text(encoding="utf-8")).get("shared"); self.shared=Path(x) if x and Path(x).is_dir() else None
+        except (OSError,ValueError):pass
+        style=ttk.Style(self); style.theme_use("clam");style.configure("TButton",padding=7);style.configure("Title.TLabel",font=("Arial",24,"bold"),foreground="#155e75");style.configure("TLabel",font=("Arial",11))
+        main=ttk.Frame(self,padding=18);main.pack(fill="both",expand=True)
+        ttk.Label(main,text="ÉBOULÉ STUDIO",style="Title.TLabel").pack(anchor="w")
+        bar=ttk.Frame(main);bar.pack(fill="x",pady=(5,12))
+        ttk.Label(bar,text="Muse.ai · Agent unique de production").pack(side="left")
+        ttk.Button(bar,text="Ouvrir Muse.ai",command=lambda:webbrowser.open(MUSE)).pack(side="right")
+        ttk.Button(bar,text="Dossier partagé",command=self.configure_shared).pack(side="right",padx=5)
+        self.atelier=tk.StringVar(value=ATELIERS[0]); row=ttk.Frame(main);row.pack(fill="x")
+        for a in ATELIERS:ttk.Radiobutton(row,text=a,value=a,variable=self.atelier).pack(side="left",padx=8)
+        ttk.Label(main,text="Ma mission").pack(anchor="w",pady=(12,4))
+        self.text=tk.Text(main,height=5,wrap="word",font=("Arial",12));self.text.pack(fill="x")
+        row=ttk.Frame(main);row.pack(fill="x",pady=7)
+        ttk.Button(row,text="Joindre les documents",command=self.attach).pack(side="left")
+        self.count=tk.StringVar(value="Aucun document");ttk.Label(row,textvariable=self.count).pack(side="left",padx=7)
+        ttk.Button(row,text="Créer / enregistrer",command=self.create_mission).pack(side="left",padx=4)
+        ttk.Button(row,text="Reprendre",command=self.resume).pack(side="left")
+        self.status=tk.StringVar(value="Aucune mission");ttk.Label(main,textvariable=self.status,wraplength=900).pack(anchor="w",pady=4)
+        phase1=ttk.LabelFrame(main,text="1 — Préparation et validation",padding=8);phase1.pack(fill="x",pady=6)
+        for label,fn in [("Préparer avec Muse.ai",lambda:self.send("preparer")),("Recevoir les documents",lambda:self.receive("preparer")),("Lire",lambda:self.view("validation")),("Corriger",lambda:self.feedback("preparer")),("Valider",self.validate_plan)]:
+            ttk.Button(phase1,text=label,command=fn).pack(side="left",padx=2)
+        phase2=ttk.LabelFrame(main,text="2 — Production et validation finale",padding=8);phase2.pack(fill="x",pady=6)
+        for label,fn in [("Produire avec Muse.ai",lambda:self.send("produire")),("Recevoir la production",lambda:self.receive("produire")),("Regarder",lambda:self.view("resultats")),("Corriger",lambda:self.feedback("produire")),("Valider",self.validate_final)]:
+            ttk.Button(phase2,text=label,command=fn).pack(side="left",padx=2)
+        ttk.Button(main,text="Mes créations",command=self.library).pack(anchor="w",pady=6)
+        self.log=tk.Text(main,height=6,wrap="word",font=("Arial",10));self.log.pack(fill="both",expand=True);self.say("Échanges avec Muse.ai : un seul ZIP de mission à joindre, un ZIP de résultats à importer. Vous pouvez aussi configurer un dossier partagé synchronisé pour recevoir automatiquement les résultats. Le connecteur Muse et la tâche de lecture restent à activer.")
+        self.after(5000,self.poll)
+    def configure_shared(self):
+        try:
+            n=filedialog.askdirectory(title="Choisir le dossier PRIVÉ synchronisé avec Muse.ai (Drive ou Dropbox)")
+            if not n:return
+            self.shared=Path(n);ROOT.parent.mkdir(parents=True,exist_ok=True);write_json(ROOT.parent/"studio-settings.json",{"shared":str(self.shared.resolve())}); (self.shared/"INSTRUCTIONS_MUSE.txt").write_text(connection_instructions(),encoding="utf-8"); self.clipboard_clear(); self.clipboard_append(connection_instructions());self.say("Dossier partagé configuré localement. Instructions copiées ; autorisez le connecteur et configurez la tâche de lecture dans Muse.ai. Aucun service activé automatiquement.")
+        except Exception as e:self.error(e)
+    def poll(self):
+        try:
+            if self.p and self.shared and load(self.p).get("pending"):
+                msg,changed=pending_status(self.p,self.shared)
+                if msg!=self.last_status:self.say(msg);self.last_status=msg
+                if changed:self.refresh()
+        except Exception as e:self.say("Retour à vérifier : "+str(e))
+        finally:self.after(5000,self.poll)
+    def say(self,t):self.log.insert("end",str(t)+"\n");self.log.see("end")
+    def error(self,e):messagebox.showerror("Éboulé Studio",str(e))
     def need(self):
-        if self.p is None: raise ValueError("Créez ou reprenez une mission.")
-        if self.busy: raise ValueError("Une mission est déjà en cours.")
+        if not self.p:raise ValueError("Créez ou reprenez une mission.")
         return self.p
-    def showerr(self,exc): messagebox.showerror("Éboulé Studio",str(exc))
+    def refresh(self):self.status.set(f"{load(self.need())['phase']} · {self.need().name}")
+    def attach(self):
+        self.sources=list(filedialog.askopenfilenames());self.count.set(f"{len(self.sources)} document(s)")
     def create_mission(self):
         try:
-            if self.busy: raise ValueError("Une mission est en cours.")
-            self.p=create(self.atelier.get(),self.text.get("1.0","end"),self.sources); self.where.set(str(self.p)); self.say("Mission créée.")
-        except Exception as e:self.showerr(e)
+            if self.p and not messagebox.askyesno("Nouvelle mission","Conserver la mission actuelle et en créer une nouvelle ?"):return
+            self.p=create(self.atelier.get(),self.text.get("1.0","end"),self.sources);self.refresh();self.say("Mission créée.")
+        except Exception as e:self.error(e)
     def resume(self):
         try:
-            if self.busy: raise ValueError("Une mission est en cours.")
-            n=filedialog.askdirectory(initialdir=str(ROOT)); p=Path(n)
+            n=filedialog.askdirectory(initialdir=str(ROOT))
             if not n:return
-            s=load(p); self.p=p; self.atelier.set(s["atelier"]); self.text.delete("1.0","end"); self.text.insert("1.0",s["mission"]); self.where.set(str(p)); self.say("Mission reprise : "+s["phase"])
-        except Exception as e:self.showerr(e)
-    def open_dir(self,name):
+            p=Path(n);s=load(p);self.p=p;
+            if s.get("pending"):self.shared=Path(s["pending"]["folder"])
+            self.atelier.set(s["atelier"]);self.text.delete("1.0","end");self.text.insert("1.0",s["mission"]);self.refresh();self.say("Mission reprise.")
+        except Exception as e:self.error(e)
+    def send(self,phase):
         try:
-            p=self.need()/name
-            if os.name=="nt":os.startfile(p)
-            elif sys.platform=="darwin":subprocess.Popen(["open",str(p)])
-            else:subprocess.Popen(["xdg-open",str(p)])
-        except Exception as e:self.showerr(e)
-    def handoff(self):
+            if not self.p:self.create_mission()
+            p=self.need()
+            if phase=="produire" and not validated(p):raise ValueError("Validez d'abord les documents.")
+            if not messagebox.askyesno("Transmission","Préparer l'archive pour Muse.ai ? Seules les ressources autorisées doivent être jointes au chat."):return
+            if self.shared:
+                job=enqueue(p,phase,self.shared); self.say("Mission déposée : "+job.name+". Attente de la prise en charge par Muse.ai.");return
+            path,instruction=export(p,phase);self.clipboard_clear();self.clipboard_append(instruction);self.update();webbrowser.open(MUSE);open_folder(path.parent)
+            self.say("Archive prête : "+path.name+". Joignez ce seul ZIP au chat Muse.ai et collez l'instruction. Aucun transfert automatique ni lancement de génération effectué par ce bouton.")
+        except Exception as e:self.error(e)
+    def receive(self,phase):
         try:
-            p=self.need(); phase="produire" if is_validated(p) else "preparer"; self.clipboard_clear(); self.clipboard_append(prompt(p,phase)); self.update(); webbrowser.open(MUSE); self.say("Instruction copiée. Collez-la dans Muse.ai et joignez uniquement les sources autorisées. Rapatriez les documents / résultats dans le dossier correspondant. Aucun envoi automatique.")
-        except Exception as e:self.showerr(e)
-    def edit(self):
+            p=self.need();names=filedialog.askopenfilenames(title="Sélectionnez le ZIP ou les fichiers retournés par Muse.ai")
+            if not names:return
+            n=import_files(p,names,phase);self.refresh();self.say(f"{n} fichier(s) importé(s). Vérifiez le contenu.")
+        except Exception as e:self.error(e)
+    def view(self,folder):
+        try:open_folder(self.need()/folder)
+        except Exception as e:self.error(e)
+    def feedback(self,phase):
         try:
-            p=self.need(); d=tk.Toplevel(self); d.title("Corrections"); box=tk.Text(d,height=9,width=65); box.pack()
+            p=self.need();d=tk.Toplevel(self);d.title("Demander une correction");b=tk.Text(d,height=8,width=70);b.pack(padx=8,pady=8)
             def save():
-                try:correct(p,box.get("1.0","end")); d.destroy(); self.say("Corrections enregistrées. Préparez une nouvelle version, puis validez.")
-                except Exception as e:self.showerr(e)
-            ttk.Button(d,text="Enregistrer",command=save).pack(pady=6)
-        except Exception as e:self.showerr(e)
-    def approve(self):
+                try:correct(p,b.get("1.0","end"),phase);d.destroy();self.refresh();self.say("Correction enregistrée. Renvoi vers Muse.ai disponible.")
+                except Exception as e:self.error(e)
+            ttk.Button(d,text="Enregistrer",command=save).pack(pady=8)
+        except Exception as e:self.error(e)
+    def validate_plan(self):
         try:
-            p=self.need()
-            if messagebox.askyesno("Validation","Confirmez-vous avoir lu et approuvé tous les documents ?"):approve(p); self.say("Documents approuvés.")
-        except Exception as e:self.showerr(e)
-    def accept(self):
+            if messagebox.askyesno("Validation","Avez-vous lu et approuvé les documents ?"):approve(self.need());self.refresh();self.say("Préparation approuvée.")
+        except Exception as e:self.error(e)
+    def validate_final(self):
         try:
-            p=self.need()
-            if messagebox.askyesno("Validation finale","Confirmez-vous avoir contrôlé les livrables ?"):accept(p); self.say("Production validée.")
-        except Exception as e:self.showerr(e)
-    def run(self,phase):
-        try:
-            p=self.need(); auth=self.agree.get()
-            if not auth:raise ValueError("Cochez l'autorisation d'envoi et de consommation du quota.")
-            if phase=="produire" and not is_validated(p):raise ValueError("Validez d'abord les documents.")
-            if not locate_muse():raise ValueError("Muse Code n'est pas installé sur cet ordinateur.")
-            self.busy=True; self.say("Muse Code travaille. Les résultats seront enregistrés dans le dossier de mission.")
-            def worker():
-                try:message=run_code(p,phase,auth)
-                except Exception as e:message="Échec : "+str(e)
-                self.after(0,lambda:self.finish(message))
-            threading.Thread(target=worker,daemon=True).start()
-        except Exception as e:self.showerr(e)
-    def finish(self,message):self.busy=False; self.agree.set(False); self.say(message)
-    def legacy(self):
-        try:
-            start=Path(__file__).resolve().parent
-            candidates=[start/"STUDIO_LOCAL"/"scripts"/"interface_studio.py", start/"scripts"/"interface_studio.py"]
-            n=filedialog.askdirectory(title="Sélectionnez votre studio V10 existant (Annuler : ouvrir le pilote inclus)")
-            target=Path(n)/"scripts"/"interface_studio.py" if n else next((x for x in candidates if x.is_file()),None)
-            if target is None:return
-            if not target.is_file():raise ValueError("Studio local introuvable.")
-            root=target.parent.parent
-            interpreters=[root/".venv"/"Scripts"/"pythonw.exe",root/".venv"/"bin"/"python",root/"venv"/"Scripts"/"pythonw.exe",root/"venv"/"bin"/"python",Path(sys.executable)]
-            exe=next(x for x in interpreters if x.is_file())
-            subprocess.Popen([str(exe),str(target)],cwd=str(root)); self.say("Ateliers avancés lancés.")
-        except Exception as e:self.showerr(e)
-
+            if messagebox.askyesno("Validation","Avez-vous vérifié les livrables ?"):accept(self.need());self.refresh();self.say("Production validée.")
+        except Exception as e:self.error(e)
+    def library(self):
+        try:ROOT.mkdir(parents=True,exist_ok=True);open_folder(ROOT)
+        except Exception as e:self.error(e)
 if __name__=="__main__":Studio().mainloop()
