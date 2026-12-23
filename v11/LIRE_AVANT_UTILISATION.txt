@@ -1,37 +1,35 @@
-ÉBOULÉ STUDIO V11.1 — MISE À JOUR MUSE
-23 décembre 2026
+ÉBOULÉ STUDIO V11.2 — MUSE.AI EXCLUSIF
+Préparation, validation, film, contrôle et corrections.
 
-1. Décompresser le ZIP. Double-cliquer sur EBOULE_STUDIO_V11.pyw sur un PC
-   possédant déjà Python avec Tkinter (comme une installation Python standard
-   sous Windows). Ce kit est une version source, pas un EXE compilé.
-2. Services : Ouvrir Muse.ai, Connecter Muse Code, Installer Muse Code,
-   Vérifier Muse Code, Authentifier localement.
-   L'installation automatique appelle uniquement l'installateur officiel
-   de Meta en arrière-plan (Windows : PowerShell interne ; macOS/Linux : bash).
-   Elle ne demande aucune commande à saisir. La connexion de développement
-   peut ouvrir la fenêtre officielle du client Muse pour autoriser le compte.
-   En cas de refus d'exécution ou de restriction régionale, aucun contournement.
-   La session du navigateur ne suffit pas à authentifier le client local.
-3. Atelier : Films et images, Voix et musique, Documents et pédagogie.
-   Saisir la mission, joindre ses pièces, créer. Autoriser explicitement
-   la consommation du quota (ou la facturation configurée). Préparer avec
-   Muse Code ; vérifier les documents dans le dossier validation ; corriger
-   si besoin, valider ; produire ; vérifier les fichiers puis valider.
-   Les fichiers attendus doivent être présents. Un retour CLI 0 ne suffit pas.
-   Les corrections invalident la validation et les résultats antérieurs sont
-   déplacés vers versions/ au lancement d'une nouvelle production.
-4. Muse.ai : le bouton copie l'instruction et ouvre le site. Les pièces
-   et résultats sont à transférer manuellement tant qu'une interface
-   d'exécution officielle n'a pas été qualifiée. Ne confondez pas les quotas
-   Muse.ai, Muse Code et API. La clé / l'abonnement ne sont pas incorporés.
-5. Les ateliers locaux existants sont accessibles via le bouton Avancés :
-   sélectionnez votre installation V10 ou ouvrez le pilote inclus si ses
-   dépendances sont déjà installées. Les archives V10 et le dossier maître
-   ont été conservés tels quels dans SAUVEGARDES. Les moteurs validés ne
-   sont pas supprimés. Wan reste pour les chorégraphies, LTX pour le local,
-   Whisper/Rhubarb/FFmpeg pour contrôle, lèvres 2D et montage.
-6. Recette : 8 tests Python passent avec moteur simulé. La connexion
-   locale de Muse Code, son installation effective, le rendu MP4 réel,
-   le lancement graphique sur Windows et l'automatisation intégrale
-   de Muse.ai ne sont pas homologués. Le bouton de validation finale
-   nécessite le contrôle humain des médias, sans prétendre certifier la qualité.
+1. Décompresser le ZIP puis double-cliquer sur EBOULE_STUDIO_V11.pyw.
+   Windows : Python avec Tkinter doit être déjà installé.
+   Kit source ; aucun EXE signé ou test Windows réel à ce stade.
+2. Choisir un atelier (Films et images / Voix et musique / Documents et pédagogie).
+   Écrire la mission, joindre les sources et créer.
+3. Deux modes de transfert :
+   A. Dossier partagé : choisir un dossier PRIVÉ de Google Drive ou Dropbox
+      synchronisé localement et accessible à Muse.ai. Le studio crée des
+      instructions pour le connecteur. Connecter le dossier et autoriser
+      explicitement la lecture périodique dans Muse.ai. Le studio prépare
+      chaque demande avec un ZIP et request.json, puis attend status.json
+      et livrables.zip. Il vérifie l'identifiant et le SHA-256 avant import.
+      Le service distant, son connecteur et son déclenchement ne sont pas
+      encore configurés/testés en conditions réelles.
+   B. Navigateur : le bouton Préparer/Produire ouvre muse.ai, le dossier de
+      l'archive et copie l'instruction. Joindre le ZIP dans le chat.
+      Importer ensuite le ZIP de réponse par le bouton Recevoir.
+      Les gros fichiers peuvent dépasser les limites de téléchargement
+      indiquées par Muse ; utiliser le dossier synchronisé dans ce cas.
+4. Lire et valider la fiche, le scénario et le storyboard. Corriger au besoin.
+   Une modification des documents invalide la validation. Lancer la production
+   uniquement après validation. Importer/recevoir, contrôler puis valider.
+5. Muse.ai est le seul prestataire actif. Aucun autre moteur à installer.
+   Les moteurs historiques restent dans les anciens dossiers et archives
+   de sauvegarde, sans être intégrés à cette distribution.
+6. Muse indique ne pas exposer d'API entrante pour l'agent personnel.
+   Le mode partagé est une intégration inversée : Muse récupère les missions.
+   Les délais, quotas et autorisations restent ceux de Muse.ai.
+   Les 2 milliards de tokens ne sont pas un quota vidéo. Les chorégraphies,
+   le clonage vocal fidèle et la musique autonome sont à qualifier.
+7. Recette locale : 10 tests réussis (protocole et fichiers simulés), compilation
+   syntaxique Python réussie. Pas de génération réelle ni de test Windows.
