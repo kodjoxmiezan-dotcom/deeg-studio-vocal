@@ -1,0 +1,37 @@
+ÉBOULÉ STUDIO V11.1 — MISE À JOUR MUSE
+23 décembre 2026
+
+1. Décompresser le ZIP. Double-cliquer sur EBOULE_STUDIO_V11.pyw sur un PC
+   possédant déjà Python avec Tkinter (comme une installation Python standard
+   sous Windows). Ce kit est une version source, pas un EXE compilé.
+2. Services : Ouvrir Muse.ai, Connecter Muse Code, Installer Muse Code,
+   Vérifier Muse Code, Authentifier localement.
+   L'installation automatique appelle uniquement l'installateur officiel
+   de Meta en arrière-plan (Windows : PowerShell interne ; macOS/Linux : bash).
+   Elle ne demande aucune commande à saisir. La connexion de développement
+   peut ouvrir la fenêtre officielle du client Muse pour autoriser le compte.
+   En cas de refus d'exécution ou de restriction régionale, aucun contournement.
+   La session du navigateur ne suffit pas à authentifier le client local.
+3. Atelier : Films et images, Voix et musique, Documents et pédagogie.
+   Saisir la mission, joindre ses pièces, créer. Autoriser explicitement
+   la consommation du quota (ou la facturation configurée). Préparer avec
+   Muse Code ; vérifier les documents dans le dossier validation ; corriger
+   si besoin, valider ; produire ; vérifier les fichiers puis valider.
+   Les fichiers attendus doivent être présents. Un retour CLI 0 ne suffit pas.
+   Les corrections invalident la validation et les résultats antérieurs sont
+   déplacés vers versions/ au lancement d'une nouvelle production.
+4. Muse.ai : le bouton copie l'instruction et ouvre le site. Les pièces
+   et résultats sont à transférer manuellement tant qu'une interface
+   d'exécution officielle n'a pas été qualifiée. Ne confondez pas les quotas
+   Muse.ai, Muse Code et API. La clé / l'abonnement ne sont pas incorporés.
+5. Les ateliers locaux existants sont accessibles via le bouton Avancés :
+   sélectionnez votre installation V10 ou ouvrez le pilote inclus si ses
+   dépendances sont déjà installées. Les archives V10 et le dossier maître
+   ont été conservés tels quels dans SAUVEGARDES. Les moteurs validés ne
+   sont pas supprimés. Wan reste pour les chorégraphies, LTX pour le local,
+   Whisper/Rhubarb/FFmpeg pour contrôle, lèvres 2D et montage.
+6. Recette : 8 tests Python passent avec moteur simulé. La connexion
+   locale de Muse Code, son installation effective, le rendu MP4 réel,
+   le lancement graphique sur Windows et l'automatisation intégrale
+   de Muse.ai ne sont pas homologués. Le bouton de validation finale
+   nécessite le contrôle humain des médias, sans prétendre certifier la qualité.
