@@ -1,13 +1,15 @@
-test_correction (test_muse_studio.TestMission.test_correction) ... ok
-test_doc_and_audio (test_muse_studio.TestMission.test_doc_and_audio) ... ok
-test_false_success (test_muse_studio.TestMission.test_false_success) ... ok
-test_no_consent (test_muse_studio.TestMission.test_no_consent) ... ok
-test_preparation (test_muse_studio.TestMission.test_preparation) ... ok
-test_production_acceptance (test_muse_studio.TestMission.test_production_acceptance) ... ok
-test_sources (test_muse_studio.TestMission.test_sources) ... ok
-test_validation (test_muse_studio.TestMission.test_validation) ... ok
+test_archive_path (test_muse_studio.TestStudio.test_archive_path) ... ok
+test_correction (test_muse_studio.TestStudio.test_correction) ... ok
+test_digest (test_muse_studio.TestStudio.test_digest) ... ok
+test_export (test_muse_studio.TestStudio.test_export) ... ok
+test_missing_document (test_muse_studio.TestStudio.test_missing_document) ... ok
+test_plan (test_muse_studio.TestStudio.test_plan) ... ok
+test_production (test_muse_studio.TestStudio.test_production) ... ok
+test_queue_round_trip (test_muse_studio.TestStudio.test_queue_round_trip) ... ok
+test_validation_required (test_muse_studio.TestStudio.test_validation_required) ... ok
+test_wrong_queue_hash (test_muse_studio.TestStudio.test_wrong_queue_hash) ... ok
 
 ----------------------------------------------------------------------
-Ran 8 tests in 0.015s
+Ran 10 tests in 0.054s
 
 OK
