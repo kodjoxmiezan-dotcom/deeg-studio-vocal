@@ -1,38 +1,51 @@
-import tempfile, unittest, subprocess
+import tempfile,unittest,zipfile
 from pathlib import Path
 from muse_studio import *
-
-class TestMission(unittest.TestCase):
-    def setUp(self):
-        self.temp=tempfile.TemporaryDirectory(); self.root=Path(self.temp.name); self.source=self.root/"cours.txt"; self.source.write_text("Leçon 1"); self.p=create(ATELIERS[0],"Réalise une capsule.",[self.source],self.root/"missions")
-    def tearDown(self): self.temp.cleanup()
-    def build(self):
-        for f in documents(self.p):f.write_text("# Document de travail suffisamment long",encoding="utf-8")
-    def test_sources(self): self.assertEqual(next((self.p/"sources").iterdir()).read_text(),"Leçon 1")
-    def test_validation(self):
-        with self.assertRaises(ValueError):prompt(self.p,"produire")
-        self.build(); approve(self.p); self.assertTrue(is_validated(self.p)); documents(self.p)[0].write_text("modification"); self.assertFalse(is_validated(self.p))
-    def test_correction(self):
-        self.build(); approve(self.p); correct(self.p,"Réduire la dictée"); self.assertFalse(is_validated(self.p)); self.assertIn("Réduire la dictée",prompt(self.p,"preparer"))
-    def test_no_consent(self):
-        with self.assertRaises(ValueError):run_code(self.p,"preparer",False,executable="mock")
-    def test_preparation(self):
-        def runner(args,**kw):
-            self.assertEqual(args[1],"exec"); self.assertNotIn("--yolo",args); self.assertFalse(kw.get("shell"))
-            self.build(); return subprocess.CompletedProcess(args,0,"OK","")
-        self.assertIn("prêts",run_code(self.p,"preparer",True,executable="mock",runner=runner)); self.assertEqual(load(self.p)["phase"],"a_valider")
-    def test_false_success(self):
-        def runner(args,**kw):return subprocess.CompletedProcess(args,0,"OK","")
-        with self.assertRaises(RuntimeError):run_code(self.p,"preparer",True,executable="mock",runner=runner)
-    def test_production_acceptance(self):
-        self.build(); approve(self.p)
-        def runner(args,**kw):
-            (self.p/"resultats"/"capsule.mp4").write_bytes(b"fichier de test")
-            return subprocess.CompletedProcess(args,0,"OK","")
-        run_code(self.p,"produire",True,executable="mock",runner=runner); accept(self.p); self.assertEqual(load(self.p)["phase"],"termine")
-    def test_doc_and_audio(self):
-        for a in ATELIERS[1:]:
-            p=create(a,"produire",root=self.root/"missions")
-            self.assertEqual(len(documents(p)),1)
-            self.assertNotIn("storyboard.md",prompt(p,"preparer"))
+class TestStudio(unittest.TestCase):
+ def setUp(self):
+    self.tmp=tempfile.TemporaryDirectory();self.root=Path(self.tmp.name);self.src=self.root/"cours.txt";self.src.write_text("Leçon 1");self.p=create(ATELIERS[0],"Capsule de philosophie",[self.src],self.root/"missions")
+ def tearDown(self):self.tmp.cleanup()
+ def plan(self):
+    z=self.root/"plan.zip"
+    with zipfile.ZipFile(z,"w") as f:
+       for n in PLANS[ATELIERS[0]]:f.writestr(n+".md","Document complet pour validation humaine.")
+    return z
+ def test_export(self):
+    p,_=export(self.p,"preparer")
+    with zipfile.ZipFile(p) as z:self.assertIn("sources/001-cours.txt",z.namelist());self.assertIn("MISSION.txt",z.namelist())
+ def test_validation_required(self):
+    with self.assertRaises(ValueError):export(self.p,"produire")
+ def test_plan(self):
+    self.assertEqual(import_files(self.p,[self.plan()],"preparer"),3);approve(self.p);self.assertTrue(validated(self.p))
+    path,_=export(self.p,"produire")
+    with zipfile.ZipFile(path) as z:self.assertIn("validation/scenario.md",z.namelist())
+ def test_correction(self):
+    import_files(self.p,[self.plan()],"preparer");approve(self.p);correct(self.p,"Réduire la dictée","preparer");self.assertFalse(validated(self.p));self.assertIn("Réduire",prompt(self.p,"preparer"))
+ def test_production(self):
+    import_files(self.p,[self.plan()],"preparer");approve(self.p)
+    f=self.root/"film.mp4";f.write_bytes(b"simulation")
+    import_files(self.p,[f],"produire");accept(self.p);self.assertEqual(load(self.p)["phase"],"termine")
+    correct(self.p,"Changer le plan 4","produire");self.assertTrue(validated(self.p))
+    with self.assertRaises(ValueError):accept(self.p)
+    p,_=export(self.p,"produire")
+    with zipfile.ZipFile(p) as z:self.assertIn("resultats_precedents/film.mp4",z.namelist())
+ def test_missing_document(self):
+    f=self.root/"scenario.md";f.write_text("Texte suffisamment long.")
+    with self.assertRaises(ValueError):import_files(self.p,[f],"preparer")
+ def test_archive_path(self):
+    z=self.root/"bad.zip"
+    with zipfile.ZipFile(z,"w") as f:f.writestr("../scenario.md","x"*22)
+    with self.assertRaises(ValueError):import_files(self.p,[z],"preparer")
+ def test_digest(self):
+    import_files(self.p,[self.plan()],"preparer");approve(self.p);docs(self.p)[0].write_text("modification");self.assertFalse(validated(self.p))
+ def test_queue_round_trip(self):
+    shared=self.root/"shared";job=enqueue(self.p,"preparer",shared);req=json.loads((job/"request.json").read_text())
+    msg,changed=pending_status(self.p,shared);self.assertFalse(changed)
+    shutil.copy2(self.plan(),job/"livrables.zip")
+    write_json(job/"status.json",{"id":req["id"],"state":"completed","sha256":digest(job/"livrables.zip")})
+    msg,changed=pending_status(self.p,shared);self.assertTrue(changed);self.assertEqual(load(self.p)["phase"],"a_valider")
+ def test_wrong_queue_hash(self):
+    shared=self.root/"shared";job=enqueue(self.p,"preparer",shared)
+    shutil.copy2(self.plan(),job/"livrables.zip");write_json(job/"status.json",{"id":job.name,"state":"completed","sha256":"bad"})
+    self.assertFalse(pending_status(self.p,shared)[1])
 if __name__=="__main__":unittest.main()
