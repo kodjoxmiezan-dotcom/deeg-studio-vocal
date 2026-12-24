@@ -1,0 +1,9 @@
+ÉBOULÉ STUDIO V11.4 — recette locale
+19 tests réussis : 10 flux Muse, 4 Paperclip, 5 nouvel atelier Applications et jeux.
+Vérifications : préparation spécialisée, validation avant développement,
+livraison des sources ZIP intactes, rapports/guide obligatoires, correction
+avec les sources précédentes, protection contre les chemins d'archive dangereux,
+import par file partagée simulée, synchronisation du statut Paperclip.
+Compilation syntaxique Python réussie.
+Non qualifiés : intégration Muse.ai et serveur Paperclip réels, tests Windows,
+compilation effective d'applications cibles, installation autonome du studio.
