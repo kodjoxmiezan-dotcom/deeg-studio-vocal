@@ -1,0 +1,70 @@
+ÉBOULÉ STUDIO V11.5 — MUSE.AI EXCLUSIF
+Préparation, validation, film, contrôle et corrections.
+
+1. Décompresser le ZIP puis double-cliquer sur EBOULE_STUDIO_V11.pyw.
+   Windows : Python avec Tkinter doit être déjà installé.
+   Kit source ; aucun EXE signé ou test Windows réel à ce stade.
+2. Choisir un atelier (Films et images / Voix et musique / Documents et pédagogie / Applications et jeux).
+   Écrire la mission, joindre les sources et créer.
+3. Deux modes de transfert :
+   A. Dossier partagé : choisir un dossier PRIVÉ de Google Drive ou Dropbox
+      synchronisé localement et accessible à Muse.ai. Le studio crée des
+      instructions pour le connecteur. Connecter le dossier et autoriser
+      explicitement la lecture périodique dans Muse.ai. Le studio prépare
+      chaque demande avec un ZIP et request.json, puis attend status.json
+      et livrables.zip. Il vérifie l'identifiant et le SHA-256 avant import.
+      Le service distant, son connecteur et son déclenchement ne sont pas
+      encore configurés/testés en conditions réelles.
+   B. Navigateur : le bouton Préparer/Produire ouvre muse.ai, le dossier de
+      l'archive et copie l'instruction. Joindre le ZIP dans le chat.
+      Importer ensuite le ZIP de réponse par le bouton Recevoir.
+      Les gros fichiers peuvent dépasser les limites de téléchargement
+      indiquées par Muse ; utiliser le dossier synchronisé dans ce cas.
+4. Lire et valider la fiche, le scénario et le storyboard. Corriger au besoin.
+   Une modification des documents invalide la validation. Lancer la production
+   uniquement après validation. Importer/recevoir, contrôler puis valider.
+5. Muse.ai est le moteur général de production. VoiceStudio est le complément local de clonage vocal. Aucun autre moteur à installer.
+   Les moteurs historiques restent dans les anciens dossiers et archives
+   de sauvegarde, sans être intégrés à cette distribution.
+6. Muse indique ne pas exposer d'API entrante pour l'agent personnel.
+   Le mode partagé est une intégration inversée : Muse récupère les missions.
+   Les délais, quotas et autorisations restent ceux de Muse.ai.
+   Les 2 milliards de tokens ne sont pas un quota vidéo. Les chorégraphies,
+   le clonage vocal fidèle et la musique autonome sont à qualifier.
+7. Recette locale : 23 tests réussis (protocole et fichiers simulés), compilation
+   syntaxique Python réussie. Pas de génération réelle ni de test Windows.
+
+8. Paperclip (facultatif) permet de suivre les états, sans produire de médias.
+   Voir PAPERCLIP.txt. Le serveur Paperclip et le connecteur Muse ne sont pas inclus.
+
+9. Atelier 4 — Applications et jeux : Joindre le projet précédent (ZIP), ses
+   ressources et ses consignes, ou simplement décrire une nouvelle application.
+   Valider les trois documents (cahier_des_charges, maquettes_et_architecture,
+   plan_de_tests). Après validation, demander le développement.
+   Les livrables minimaux sont sources_application.zip, rapport_tests.md et
+   guide_utilisation.md. Les installateurs ou binaires réellement compilés
+   sont acceptés lorsqu'ils sont disponibles. Le studio conserve les archives
+   sources intactes, vérifie la structure ZIP et ne lance aucun code importé.
+   La validation humaine ne remplace pas un test sur les appareils cibles.
+   Le rapport de tests Muse ne constitue pas une vérification indépendante.
+   Les productions et corrections précédentes restent conservées localement.
+   Aucune compilation multiplateforme ni connexion Muse réelle dans cette recette.
+
+10. VoiceStudio — complément de clonage vocal local.
+    Cliquez sur VoiceStudio et ouvrez la page officielle de téléchargement.
+    Installez le logiciel et ses modèles depuis son installateur, créez les
+    profils autorisés et activez son API locale. Le studio propose ensuite
+    la détection des profils et la génération TXT par lot (une piste par ligne).
+    Les WAV et empreintes sont conservés dans Eboule Studio/Voix.
+    Aucun envoi automatique de voix à Muse.ai ; joignez les WAV autorisés
+    comme sources après les avoir écoutés. Les tests sont des simulations.
+    Le modèle OmniVoice par défaut nécessite vérification de sa licence
+    (non commercial selon le dossier V9). Pas de génération originale de musique.
+    Téléchargement et installation silencieuse intégrale non inclus.
+
+11. Agnes Video Generator : outil vidéo identifié et évalué, pas connecté.
+    Le service nécessite une clé API officielle et le quota gratuit peut être
+    limité. Candidat pour les plans d'animation à deux images et le secours
+    vidéo ; aucun appel ni transfert d'image sans autorisation de l'utilisateur.
+    https://github.com/lcy362/agnes-video-generator
+    https://wiki.agnes-ai.com/en/docs/overview
