@@ -1,0 +1,10 @@
+ÉBOULÉ STUDIO V11.3 — recette locale du 24 décembre 2026
+14 tests unitaires réussis : 10 tests du flux Muse existant + 4 tests Paperclip.
+Serveur HTTP local simulant l'API de Paperclip : création unique, synchronisation
+d'états, blocage, revue, validation finale, récupération de l'identifiant,
+absence de contenu source et de secret dans les données persistantes, refus
+d'une adresse HTTP distante et d'identifiants inclus dans l'URL.
+Compilation syntaxique Python réussie.
+Non qualifiés : serveur Paperclip réel, installation autonome Windows, interface
+graphique sous Windows, authentification réelle, service de production Muse,
+dossier privé partagé synchronisé et déclenchement périodique.
