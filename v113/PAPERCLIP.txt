@@ -1,0 +1,36 @@
+ÉBOULÉ STUDIO V11.3 — MUSE.AI + PAPERCLIP
+Architecture : ÉBOULÉ STUDIO (interface et validation) → file privée → Muse.ai (unique producteur).
+Paperclip observe les étapes de mission via son API officielle et reste facultatif.
+Références :
+https://github.com/paperclipai/paperclip
+https://docs.paperclip.ing/reference/api/issues/
+https://docs.paperclip.ing/reference/adapters/http/
+
+Activation : un serveur Paperclip déjà opérationnel et une entreprise privée avec
+clé API habilitée à créer et modifier des tâches sont nécessaires. Ouvrir
+ÉBOULÉ STUDIO, cliquer Paperclip, saisir l'adresse, l'identifiant et la clé.
+La clé n'est conservée qu'en mémoire pour la session. Aucun mot de passe
+Muse/Google à saisir dans le studio. HTTPS exigé pour un serveur distant.
+Aucun PowerShell requis à l'utilisation du studio.
+Synchronisation automatique des états toutes les 5 secondes si l'état change.
+Les seules données envoyées à Paperclip sont l'identifiant local, le nom
+de l'atelier, le statut et le nombre de corrections. Aucun contenu des
+manuels, scénario, film, voix, instruction de mission, ou secret transmis.
+Chaque mission correspond à une tâche privée, sans agent assigné.
+Paperclip ne déclenche pas Muse.ai directement. Le dossier privé partagé
+et la tâche périodique dans Muse.ai restent à configurer et valider.
+Aucun changement de statut Paperclip ne vaut validation pédagogique locale.
+En cas d'échec API, le studio reste utilisable et signale le blocage :
+rouvrir le panneau Paperclip pour réessayer. Les tâches en cours ne sont
+pas relancées automatiquement par Paperclip. Une tâche Paperclip déjà
+identifiée est réutilisée ; les cas de doublon détecté sont bloqués.
+Aucun déploiement de Paperclip, installation Windows autonome, connexion
+distante ou génération Muse réelle certifiée à ce stade.
+
+Évolution cible après qualification :
+- installation et lancement invisibles du service Paperclip depuis le studio ;
+- équipe de rôles pédagogie, scénario, réalisation, contrôle qualité, tous
+  appelant uniquement Muse.ai via le pont privé, sans abonnement concurrent ;
+- déclenchement et reprise sécurisés, journal d'activité, quota vidéo ;
+- validations obligatoires avant synthèse du film et avant livraison finale.
+Les rôles ne sont pas des agents Paperclip déployés dans ce kit.
