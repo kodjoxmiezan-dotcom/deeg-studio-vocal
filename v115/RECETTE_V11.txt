@@ -1,0 +1,10 @@
+ÉBOULÉ STUDIO V11.5 — 23 tests locaux réussis
+19 tests V11.4 + 4 tests VoiceStudio (autorisation, contrat API local, profils
+et lot sur doublure, refus de réponse non-WAV). Aucune voix humaine clonée
+pour cette recette, ni appel de production réel.
+Le connecteur réemploie les endpoints du dossier V9 (/v1/audio/voices et
+/v1/audio/speech) ; leur comportement sur la version réelle à installer reste
+à valider. Le logiciel, les modèles et les voix de référence ne sont pas inclus.
+Agnes : identifié seulement, aucun connecteur actif.
+Serveur Paperclip, Muse.ai, installation Windows autonome et compilation
+multiplateforme restent à qualifier.
