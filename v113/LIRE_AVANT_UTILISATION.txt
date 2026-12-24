@@ -1,0 +1,38 @@
+ÉBOULÉ STUDIO V11.3 — MUSE.AI EXCLUSIF
+Préparation, validation, film, contrôle et corrections.
+
+1. Décompresser le ZIP puis double-cliquer sur EBOULE_STUDIO_V11.pyw.
+   Windows : Python avec Tkinter doit être déjà installé.
+   Kit source ; aucun EXE signé ou test Windows réel à ce stade.
+2. Choisir un atelier (Films et images / Voix et musique / Documents et pédagogie).
+   Écrire la mission, joindre les sources et créer.
+3. Deux modes de transfert :
+   A. Dossier partagé : choisir un dossier PRIVÉ de Google Drive ou Dropbox
+      synchronisé localement et accessible à Muse.ai. Le studio crée des
+      instructions pour le connecteur. Connecter le dossier et autoriser
+      explicitement la lecture périodique dans Muse.ai. Le studio prépare
+      chaque demande avec un ZIP et request.json, puis attend status.json
+      et livrables.zip. Il vérifie l'identifiant et le SHA-256 avant import.
+      Le service distant, son connecteur et son déclenchement ne sont pas
+      encore configurés/testés en conditions réelles.
+   B. Navigateur : le bouton Préparer/Produire ouvre muse.ai, le dossier de
+      l'archive et copie l'instruction. Joindre le ZIP dans le chat.
+      Importer ensuite le ZIP de réponse par le bouton Recevoir.
+      Les gros fichiers peuvent dépasser les limites de téléchargement
+      indiquées par Muse ; utiliser le dossier synchronisé dans ce cas.
+4. Lire et valider la fiche, le scénario et le storyboard. Corriger au besoin.
+   Une modification des documents invalide la validation. Lancer la production
+   uniquement après validation. Importer/recevoir, contrôler puis valider.
+5. Muse.ai est le seul prestataire de production actif. Aucun autre moteur à installer.
+   Les moteurs historiques restent dans les anciens dossiers et archives
+   de sauvegarde, sans être intégrés à cette distribution.
+6. Muse indique ne pas exposer d'API entrante pour l'agent personnel.
+   Le mode partagé est une intégration inversée : Muse récupère les missions.
+   Les délais, quotas et autorisations restent ceux de Muse.ai.
+   Les 2 milliards de tokens ne sont pas un quota vidéo. Les chorégraphies,
+   le clonage vocal fidèle et la musique autonome sont à qualifier.
+7. Recette locale : 14 tests réussis (protocole et fichiers simulés), compilation
+   syntaxique Python réussie. Pas de génération réelle ni de test Windows.
+
+8. Paperclip (facultatif) permet de suivre les états, sans produire de médias.
+   Voir PAPERCLIP.txt. Le serveur Paperclip et le connecteur Muse ne sont pas inclus.
